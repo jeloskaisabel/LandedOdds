@@ -26,7 +26,7 @@ Entradas (por escenario):
 - `ivaUsd = (cifUsd + gaUsd) * 0.1494` (verificar si otros cargos entran en la base; dejarlo configurable)
 - `feesUsd` = despacho/agencia/almacenaje/verificación (por defecto 5% del FOB, rango 4–7%) + transporte interno
 - `landedUsd = cifUsd + gaUsd + ivaUsd + feesUsd`
-- `fxPay` (Bs/USD al pagar) y `fxSell` (Bs/USD equivalente al vender, 45–60 días después por barco, 7–15 por avión); el usuario da el tipo de cambio de hoy y un rango de variación (%)
+- `fxPay` (Bs/USD al pagar) y `fxSell` (Bs/USD equivalente al vender, 45–60 días después por barco, 7–15 por avión); el usuario da el tipo de cambio de hoy y un rango de variación (%). Valores por defecto en `data/fx.json` (oficial Bs 11,96 al 2 dic 2026; escenario 11,5 / 12,0 / 13,2).
 - `landedBs = landedUsd * fxPay`
 - `salePriceBs` por unidad (triangular mín/probable/máx), `unitsPerMonth` (triangular), `contrabandPressure` (0–1, baja el precio efectivo)
 - Ingresos y meses: vender `qty` a `unitsPerMonth` → `monthsToSell`; ganancia = ingresos − `landedBs`; `paybackMonths` = mes en que los ingresos acumulados superan `landedBs`
@@ -70,6 +70,7 @@ Tendencias por partida con microdatos del INE, integración con asesores, histor
 - Guía de aranceles 2026: https://www.detodoimportaciones.com/blog-aranceles-bolivia-2026.html
 - El Deber, 15 dic 2026: https://eldeber.com.bo/economia/comprar-barato-china-no-basta-claves-importar-forma-exitosa_1797337854
 - Tipo de cambio flexible (29 jun 2026): https://www.agenciabeat.com/2026/06/bolivia-abandona-el-tipo-de-cambio-fijo.html
+- Tipo de cambio dic 2026 y trayectoria desde la flotación: ver `data/fx.json` (Correo del Sur, 24 nov y 2 dic 2026).
 - Calculadora de aduana (referencia de fórmulas): https://boliviaconsulta.com/finanzas/calculadora-aduana-bolivia/
 - IBCE, importaciones a junio 2026: https://www.ibce.org.bo//images/ibcecifras_documentos/Cifras_1.442_Importaciones_junio_2026_1786979810.pdf
 - Detodo Importaciones (MSPRO): https://detodoimportaciones.com/
