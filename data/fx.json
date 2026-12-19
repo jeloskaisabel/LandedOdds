@@ -1,0 +1,19 @@
+{
+  "_note": "Official BCB rate, Bs per USD. Boliviano floated June 29, 2026. Use for FX scenario ranges.",
+  "asOf": "2026-12-02",
+  "official": 11.96,
+  "parallel": { "buy": 11.99, "sell": 12.02 },
+  "history": [
+    { "date": "2026-06-28", "rate": 6.96, "label": "fixed rate before float" },
+    { "date": "2026-06-29", "rate": 9.73, "label": "float opens" },
+    { "date": "2026-09-09", "rate": 12.64, "label": "peak" },
+    { "date": "2026-09-16", "rate": 9.83, "label": "one week later, BCB changed method" },
+    { "date": "2026-11-24", "rate": 11.78, "label": "" },
+    { "date": "2026-12-02", "rate": 11.96, "label": "" }
+  ],
+  "suggestedScenario": { "min": 11.5, "mode": 12.0, "max": 13.2, "_why": "Oct-Nov band ~3%; max allows a repeat of the Sept spike (+10%). Assumption, user can edit." },
+  "sources": [
+    "https://correodelsur.com/economia/20261202/vuelve-a-subir-el-dolar-oficial-y-se-acerca-a-los-12-bolivianos.html",
+    "https://correodelsur.com/economia/20261124/el-boliviano-es-la-moneda-mas-depreciada-del-mundo-frente-al-dolar-en-2026-segun-bloomberg.html"
+  ]
+}

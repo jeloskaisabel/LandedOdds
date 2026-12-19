@@ -1,0 +1,385 @@
+{
+  "_note": "ILLUSTRATIVE dataset for the naive-vs-real measurement. FOB ranges are typical Alibaba-style wholesale estimates and sale prices are assumed Bolivian retail prices (Bs). NOT verified listings: before the demo, replace at least 5 rows with real prices (Alibaba link + Facebook Marketplace/store price in La Paz/El Alto) and set verified=true with sources. Freight per unit comes from category transport assumptions.",
+  "products": [
+    {
+      "id": 1,
+      "name": "Audífonos bluetooth TWS",
+      "category": "electronics_small",
+      "units": 200,
+      "fobUsd": {
+        "min": 2.8,
+        "mode": 3.2,
+        "max": 4.0
+      },
+      "salePriceBs": {
+        "min": 60,
+        "mode": 80,
+        "max": 100
+      },
+      "salesPerMonth": 40,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 2,
+      "name": "Smartwatch básico",
+      "category": "electronics_small",
+      "units": 100,
+      "fobUsd": {
+        "min": 6.0,
+        "mode": 7.5,
+        "max": 9.0
+      },
+      "salePriceBs": {
+        "min": 150,
+        "mode": 180,
+        "max": 220
+      },
+      "salesPerMonth": 20,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 3,
+      "name": "Cargador rápido USB-C 20W",
+      "category": "electronics_small",
+      "units": 300,
+      "fobUsd": {
+        "min": 1.2,
+        "mode": 1.5,
+        "max": 2.0
+      },
+      "salePriceBs": {
+        "min": 35,
+        "mode": 45,
+        "max": 60
+      },
+      "salesPerMonth": 60,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 4,
+      "name": "Parlante bluetooth mini",
+      "category": "electronics_small",
+      "units": 150,
+      "fobUsd": {
+        "min": 3.5,
+        "mode": 4.5,
+        "max": 5.5
+      },
+      "salePriceBs": {
+        "min": 70,
+        "mode": 90,
+        "max": 120
+      },
+      "salesPerMonth": 25,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 5,
+      "name": "Aro de luz LED 26 cm con trípode",
+      "category": "electronics_small",
+      "units": 100,
+      "fobUsd": {
+        "min": 4.0,
+        "mode": 5.0,
+        "max": 6.5
+      },
+      "salePriceBs": {
+        "min": 90,
+        "mode": 110,
+        "max": 140
+      },
+      "salesPerMonth": 15,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 6,
+      "name": "Funda de celular silicona",
+      "category": "electronics_small",
+      "units": 500,
+      "fobUsd": {
+        "min": 0.3,
+        "mode": 0.5,
+        "max": 0.8
+      },
+      "salePriceBs": {
+        "min": 15,
+        "mode": 20,
+        "max": 30
+      },
+      "salesPerMonth": 120,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 7,
+      "name": "Bloques de construcción 500 piezas",
+      "category": "toys",
+      "units": 100,
+      "fobUsd": {
+        "min": 4.5,
+        "mode": 6.0,
+        "max": 7.5
+      },
+      "salePriceBs": {
+        "min": 100,
+        "mode": 130,
+        "max": 170
+      },
+      "salesPerMonth": 15,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 8,
+      "name": "Peluche 30 cm",
+      "category": "toys",
+      "units": 200,
+      "fobUsd": {
+        "min": 1.5,
+        "mode": 2.2,
+        "max": 3.0
+      },
+      "salePriceBs": {
+        "min": 40,
+        "mode": 55,
+        "max": 70
+      },
+      "salesPerMonth": 30,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 9,
+      "name": "Auto a control remoto",
+      "category": "toys",
+      "units": 80,
+      "fobUsd": {
+        "min": 6.0,
+        "mode": 8.0,
+        "max": 10.0
+      },
+      "salePriceBs": {
+        "min": 150,
+        "mode": 190,
+        "max": 240
+      },
+      "salesPerMonth": 10,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 10,
+      "name": "Juego de destornilladores 24 en 1",
+      "category": "tools",
+      "units": 200,
+      "fobUsd": {
+        "min": 1.8,
+        "mode": 2.5,
+        "max": 3.2
+      },
+      "salePriceBs": {
+        "min": 45,
+        "mode": 60,
+        "max": 80
+      },
+      "salesPerMonth": 30,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 11,
+      "name": "Taladro inalámbrico 12V",
+      "category": "tools",
+      "units": 50,
+      "fobUsd": {
+        "min": 14.0,
+        "mode": 17.0,
+        "max": 21.0
+      },
+      "salePriceBs": {
+        "min": 320,
+        "mode": 380,
+        "max": 450
+      },
+      "salesPerMonth": 8,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 12,
+      "name": "Cinta métrica 5 m",
+      "category": "tools",
+      "units": 300,
+      "fobUsd": {
+        "min": 0.5,
+        "mode": 0.7,
+        "max": 1.0
+      },
+      "salePriceBs": {
+        "min": 15,
+        "mode": 20,
+        "max": 25
+      },
+      "salesPerMonth": 50,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 13,
+      "name": "Leggings deportivos mujer",
+      "category": "apparel",
+      "units": 300,
+      "fobUsd": {
+        "min": 2.5,
+        "mode": 3.2,
+        "max": 4.0
+      },
+      "salePriceBs": {
+        "min": 55,
+        "mode": 70,
+        "max": 90
+      },
+      "salesPerMonth": 50,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 14,
+      "name": "Polera básica algodón",
+      "category": "apparel",
+      "units": 500,
+      "fobUsd": {
+        "min": 1.8,
+        "mode": 2.4,
+        "max": 3.0
+      },
+      "salePriceBs": {
+        "min": 35,
+        "mode": 45,
+        "max": 60
+      },
+      "salesPerMonth": 80,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 15,
+      "name": "Chamarra puffer",
+      "category": "apparel",
+      "units": 150,
+      "fobUsd": {
+        "min": 9.0,
+        "mode": 12.0,
+        "max": 15.0
+      },
+      "salePriceBs": {
+        "min": 220,
+        "mode": 280,
+        "max": 350
+      },
+      "salesPerMonth": 20,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 16,
+      "name": "Zapatillas urbanas",
+      "category": "apparel",
+      "units": 120,
+      "fobUsd": {
+        "min": 8.0,
+        "mode": 10.0,
+        "max": 13.0
+      },
+      "salePriceBs": {
+        "min": 200,
+        "mode": 250,
+        "max": 320
+      },
+      "salesPerMonth": 15,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 17,
+      "name": "Mochila escolar",
+      "category": "apparel",
+      "units": 200,
+      "fobUsd": {
+        "min": 3.5,
+        "mode": 4.5,
+        "max": 6.0
+      },
+      "salePriceBs": {
+        "min": 80,
+        "mode": 100,
+        "max": 130
+      },
+      "salesPerMonth": 30,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 18,
+      "name": "Selladora al vacío doméstica",
+      "category": "machinery",
+      "units": 60,
+      "fobUsd": {
+        "min": 9.0,
+        "mode": 11.0,
+        "max": 14.0
+      },
+      "salePriceBs": {
+        "min": 200,
+        "mode": 250,
+        "max": 300
+      },
+      "salesPerMonth": 8,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 19,
+      "name": "Máquina de coser portátil",
+      "category": "machinery",
+      "units": 40,
+      "fobUsd": {
+        "min": 18.0,
+        "mode": 22.0,
+        "max": 27.0
+      },
+      "salePriceBs": {
+        "min": 400,
+        "mode": 480,
+        "max": 580
+      },
+      "salesPerMonth": 5,
+      "verified": false,
+      "sources": []
+    },
+    {
+      "id": 20,
+      "name": "Bolsas ecológicas TNT (paquete 100)",
+      "category": "raw_materials",
+      "units": 200,
+      "fobUsd": {
+        "min": 3.0,
+        "mode": 4.0,
+        "max": 5.0
+      },
+      "salePriceBs": {
+        "min": 60,
+        "mode": 75,
+        "max": 95
+      },
+      "salesPerMonth": 25,
+      "verified": false,
+      "sources": []
+    }
+  ]
+}
