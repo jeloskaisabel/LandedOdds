@@ -1,0 +1,22 @@
+{
+  "_source": "Rangos de arancel (GA) de la guía de aranceles 2026 de Detodo Importaciones (https://www.detodoimportaciones.com/blog-aranceles-bolivia-2026.html). Son rangos por categoría, no partidas exactas: confirmar con despachante o Aduana Nacional. Los campos de logística y riesgo de contrabando son supuestos editables para el demo y deben mostrarse como tales.",
+  "ivaRate": 0.1494,
+  "defaults": { "insurancePctOfFob": 0.02, "feesPctOfFobRange": [0.04, 0.07] },
+  "categories": [
+    { "id": "electronics_small", "es": "Electrónica de consumo pequeña (audífonos, relojes, accesorios)", "en": "Small consumer electronics", "gaRange": [0.10, 0.20], "transport": "air_or_courier", "contrabandRisk": "high", "assumption": true },
+    { "id": "toys", "es": "Juguetes", "en": "Toys", "gaRange": [0.10, 0.20], "transport": "sea_consolidated", "contrabandRisk": "medium", "assumption": true },
+    { "id": "tools_hardware", "es": "Ferretería y herramientas", "en": "Hardware and tools", "gaRange": [0.05, 0.15], "transport": "sea_consolidated", "contrabandRisk": "medium", "assumption": true },
+    { "id": "apparel", "es": "Ropa y textiles", "en": "Apparel and textiles", "gaRange": [0.20, 0.40], "transport": "sea_consolidated", "contrabandRisk": "high", "assumption": true },
+    { "id": "machinery", "es": "Maquinaria y bienes de capital", "en": "Machinery and capital goods", "gaRange": [0.00, 0.10], "transport": "sea_container", "contrabandRisk": "low", "assumption": true },
+    { "id": "raw_materials", "es": "Materias primas e insumos", "en": "Raw materials and inputs", "gaRange": [0.00, 0.05], "transport": "sea_container", "contrabandRisk": "low", "assumption": true }
+  ],
+  "importTrends_IBCE_JanJun2026_vs_2025": {
+    "_source": "IBCE Cifras 1.442, importaciones enero-junio 2026: https://www.ibce.org.bo//images/ibcecifras_documentos/Cifras_1.442_Importaciones_junio_2026_1786979810.pdf",
+    "equipo_de_transporte": 0.38,
+    "bienes_de_capital": 0.22,
+    "articulos_de_consumo": 0.01,
+    "alimentos_y_bebidas": -0.02,
+    "suministros_industriales": -0.06,
+    "combustibles_y_lubricantes": -0.11
+  }
+}
