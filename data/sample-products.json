@@ -1,43 +1,69 @@
 {
-  "_note": "ILLUSTRATIVE dataset for the naive-vs-real measurement. FOB ranges are typical Alibaba-style wholesale estimates and sale prices are assumed Bolivian retail prices (Bs). NOT verified listings: before the demo, replace at least 5 rows with real prices (Alibaba link + Facebook Marketplace/store price in La Paz/El Alto) and set verified=true with sources. Freight per unit comes from category transport assumptions.",
+  "_note": "Dataset for the naive-vs-real measurement. 5 rows (ids 1, 2, 5, 8, 13) were verified on 2026-12-20 with live Alibaba supplier prices (via /api/alibaba) and Bolivian retail listings (Mercado Libre Bolivia / Facebook Marketplace) recorded in each row's sources. Remaining rows are illustrative estimates and keep verified=false. Freight per unit comes from category/shipping assumptions.",
   "products": [
     {
       "id": 1,
-      "name": "Audífonos bluetooth TWS",
+      "name": "Audífonos bluetooth TWS (SHINECON)",
       "category": "electronics_small",
       "units": 200,
       "fobUsd": {
-        "min": 2.8,
-        "mode": 3.2,
-        "max": 4.0
+        "min": 2.2,
+        "mode": 2.5,
+        "max": 3.0
       },
       "salePriceBs": {
-        "min": 60,
+        "min": 30,
         "mode": 80,
-        "max": 100
+        "max": 105
       },
       "salesPerMonth": 40,
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        {
+          "type": "supplier",
+          "source": "Alibaba live search via /api/alibaba?q=bluetooth%20earbuds",
+          "detail": "SHINECON INDUSTRIAL CO., LIMITED — tiers $3.00 (1–99), $2.50 (100–4,999), $2.20 (≥5,000)",
+          "date": "2026-12-20"
+        },
+        {
+          "type": "retail",
+          "source": "https://listado.mercadolibre.com.bo/audifonos-inalambricos",
+          "detail": "Mercado Libre Bolivia generic TWS listings Bs 30–105 (e.g. Bs 80)",
+          "date": "2026-12-20"
+        }
+      ]
     },
     {
       "id": 2,
-      "name": "Smartwatch básico",
+      "name": "Smartwatch básico (round dial)",
       "category": "electronics_small",
       "units": 100,
       "fobUsd": {
-        "min": 6.0,
-        "mode": 7.5,
-        "max": 9.0
+        "min": 5.35,
+        "mode": 5.35,
+        "max": 14.22
       },
       "salePriceBs": {
         "min": 150,
-        "mode": 180,
-        "max": 220
+        "mode": 200,
+        "max": 315
       },
       "salesPerMonth": 20,
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        {
+          "type": "supplier",
+          "source": "Alibaba live search via /api/alibaba?q=smartwatch",
+          "detail": "Shenzhen Chodaar Technology Co., Ltd. — $5.35 basic round dial; $14.22 square LED model",
+          "date": "2026-12-20"
+        },
+        {
+          "type": "retail",
+          "source": "https://listado.mercadolibre.com.bo/smart-watch",
+          "detail": "Mercado Libre Bolivia basic smartwatches Bs 150–315 (e.g. Senbono L28 Bs 200)",
+          "date": "2026-12-20"
+        }
+      ]
     },
     {
       "id": 3,
@@ -83,18 +109,31 @@
       "category": "electronics_small",
       "units": 100,
       "fobUsd": {
-        "min": 4.0,
-        "mode": 5.0,
-        "max": 6.5
+        "min": 11.2,
+        "mode": 11.2,
+        "max": 11.2
       },
       "salePriceBs": {
-        "min": 90,
-        "mode": 110,
-        "max": 140
+        "min": 120,
+        "mode": 140,
+        "max": 160
       },
       "salesPerMonth": 15,
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        {
+          "type": "supplier",
+          "source": "Alibaba live search via /api/alibaba?q=ring%20light%20tripod",
+          "detail": "Zhongshan Zhuxin Lighting Co., Ltd. — $11.20, MOQ 3",
+          "date": "2026-12-20"
+        },
+        {
+          "type": "retail",
+          "source": "https://www.facebook.com/marketplace/item/1753173735295621/",
+          "detail": "Facebook Marketplace Santa Cruz — Aro de Luz 26 cm + trípode Bs 140",
+          "date": "2026-12-20"
+        }
+      ]
     },
     {
       "id": 6,
@@ -140,18 +179,31 @@
       "category": "toys",
       "units": 200,
       "fobUsd": {
-        "min": 1.5,
-        "mode": 2.2,
-        "max": 3.0
+        "min": 2.38,
+        "mode": 3.98,
+        "max": 4.28
       },
       "salePriceBs": {
-        "min": 40,
-        "mode": 55,
-        "max": 70
+        "min": 30,
+        "mode": 75,
+        "max": 120
       },
       "salesPerMonth": 30,
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        {
+          "type": "supplier",
+          "source": "Alibaba live search via /api/alibaba?q=plush%20toy%2030cm",
+          "detail": "Yangzhou Kusibei Toy Co., Ltd. — $4.28 (1–98), $3.98 (99–499), $3.38 (500–799), $2.38 (≥800)",
+          "date": "2026-12-20"
+        },
+        {
+          "type": "retail",
+          "source": "https://www.facebook.com/marketplace/item/468945762369728/",
+          "detail": "Facebook Marketplace La Paz — peluche 30 cm Bs 30–120 (e.g. Bs 75)",
+          "date": "2026-12-20"
+        }
+      ]
     },
     {
       "id": 9,
@@ -231,22 +283,35 @@
     },
     {
       "id": 13,
-      "name": "Leggings deportivos mujer",
+      "name": "Leggings deportivos mujer (yoga set)",
       "category": "apparel",
       "units": 300,
       "fobUsd": {
-        "min": 2.5,
-        "mode": 3.2,
-        "max": 4.0
+        "min": 7.16,
+        "mode": 7.55,
+        "max": 7.95
       },
       "salePriceBs": {
-        "min": 55,
-        "mode": 70,
-        "max": 90
+        "min": 50,
+        "mode": 65,
+        "max": 110
       },
       "salesPerMonth": 50,
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        {
+          "type": "supplier",
+          "source": "Alibaba live search via /api/alibaba?q=leggings%20women%20sports",
+          "detail": "Evascent (Hunchun) Garment Manufacturing Co., Ltd. — $7.95 (50–99), $7.55 (100–499), $7.16 (≥500)",
+          "date": "2026-12-20"
+        },
+        {
+          "type": "retail",
+          "source": "https://www.facebook.com/marketplace/item/844987984425206/",
+          "detail": "Facebook Marketplace La Paz — leggings Bs 50–110 (e.g. Bs 65)",
+          "date": "2026-12-20"
+        }
+      ]
     },
     {
       "id": 14,
