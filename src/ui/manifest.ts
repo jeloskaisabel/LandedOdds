@@ -1,6 +1,6 @@
 import { landedCost } from "../engine";
 import type { Plan } from "./plan";
-import type { FormState } from "./SimulatorForm";
+import type { FormState } from "./form";
 
 export type ManifestKey =
   | "fob"

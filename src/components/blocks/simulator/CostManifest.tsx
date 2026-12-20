@@ -25,10 +25,14 @@ export function CostManifest({
   manifest,
   strings,
   lang,
+  gaRatePct,
+  gaDecree,
 }: {
   manifest: Manifest;
   strings: Strings;
   lang: Lang;
+  gaRatePct: number;
+  gaDecree: string;
 }) {
   const t = strings.results.manifest;
   const m = strings.results.manifest as Record<ManifestKey, string> & typeof t;
@@ -73,6 +77,8 @@ export function CostManifest({
                     <TooltipContent>
                       {fill((t.tips as Record<ManifestKey, string>)[l.key], {
                         units: String(manifest.units),
+                        rate: String(gaRatePct),
+                        decree: gaDecree,
                       })}
                     </TooltipContent>
                   </UiTooltip>

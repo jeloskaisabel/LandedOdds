@@ -2,8 +2,10 @@ import { CalendarCheck2, Target, TrendingDown } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import type { SimOutputs } from "@/engine";
-import { months, num } from "@/ui/format";
+import { num } from "@/ui/format";
 import { fill, type Lang, type Strings } from "@/ui/i18n";
+import { paybackSummary } from "@/ui/live";
+import { prefersReducedMotion } from "@/ui/motion";
 
 import { SplitFlapText } from "./SplitFlapText";
 
@@ -27,8 +29,8 @@ const toneBorder = {
   no: "border-destructive-text text-destructive-text",
 } as const;
 
-/** A simple outlined container glyph, corrugated like the real thing. */
-function ContainerGlyph({ win, i }: { win: boolean; i: number }) {
+/** A simple outlined container glyph: filled when the scenario wins, empty when it loses. */
+function ContainerGlyph({ win, i, reduce }: { win: boolean; i: number; reduce: boolean }) {
   return (
     <svg
       viewBox="0 0 24 16"
@@ -43,9 +45,10 @@ function ContainerGlyph({ win, i }: { win: boolean; i: number }) {
         height="14.5"
         rx="1"
         fill="currentColor"
-        fillOpacity={win ? 0.16 : 0.14}
+        fillOpacity={win ? 0.85 : 0}
         stroke="currentColor"
         strokeWidth="1.5"
+        style={{ transition: reduce ? "none" : "fill-opacity 220ms ease" }}
       />
       {[4, 8, 12, 16, 20].map((x) => (
         <line
@@ -54,9 +57,9 @@ function ContainerGlyph({ win, i }: { win: boolean; i: number }) {
           y1="2.5"
           x2={x}
           y2="13.5"
-          stroke="currentColor"
+          stroke={win ? "var(--card)" : "currentColor"}
           strokeWidth="1"
-          strokeOpacity="0.55"
+          strokeOpacity={win ? 0.65 : 0.4}
         />
       ))}
       <title>{String(i + 1)}</title>
@@ -68,6 +71,7 @@ function ContainerGlyph({ win, i }: { win: boolean; i: number }) {
 function Stamp({ label, tone }: { label: string; tone: Tone }) {
   return (
     <div
+      key={tone}
       className={`stamp-in pointer-events-none absolute -top-3 right-4 z-10 rotate-[-2deg] select-none rounded-[var(--radius-sm)] border-[3px] px-3 py-1 font-mono text-sm font-bold uppercase tracking-wide ${toneBorder[tone]}`}
       style={{ boxShadow: "var(--stamp-shadow)" }}
     >
@@ -92,25 +96,27 @@ export function VerdictCard({
   targetPct: number;
 }) {
   const t = strings.results;
+  const reduce = prefersReducedMotion();
   const winShare = 1 - out.probLoss;
   const wins = Math.round(winShare * 10);
   const losses = Math.round(out.probLoss * 10);
   const targetWins = Math.round(out.probTarget * 10);
-  const neverN = Math.round(out.paybackNeverPct * 10);
   const tone = verdictTone(wins / 10);
-  const payback = out.paybackMonths.p50;
+  const payback = paybackSummary(out, lang, strings);
 
   return (
     <Card className="relative overflow-visible border-border bg-card pt-6">
-      <Stamp label={t.stamps[tone]} tone={tone} />
+      <Stamp key={tone} label={t.stamps[tone]} tone={tone} />
 
-      <CardContent className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <CardContent className="grid gap-6">
         <div className="flex flex-col gap-5">
           <div>
             <SplitFlapText
               text={`${wins}/10`}
+              flipIndices={[0]}
+              glyphs="0123456789"
               className="font-mono font-bold leading-none tracking-tight"
-              cellClassName="rounded-[var(--radius-sm)] bg-primary text-primary-foreground px-1.5 py-0.5 text-[2.75rem] leading-none lg:text-[4.5rem] mx-0.5 first:ml-0 tabular-nums"
+              cellClassName="rounded-[var(--radius-sm)] bg-primary text-primary-foreground px-1.5 py-0.5 text-[2.75rem] leading-none lg:text-[4rem] mx-0.5 first:ml-0 tabular-nums"
             />
             <p className="mt-3 text-base font-medium text-foreground">
               {fill(t.winSentence, { n: wins })}
@@ -122,27 +128,20 @@ export function VerdictCard({
 
           <div className="grid w-full max-w-[22rem] grid-cols-10 gap-1 sm:gap-1.5" aria-hidden>
             {Array.from({ length: 10 }, (_, i) => (
-              <ContainerGlyph key={i} win={i < wins} i={i} />
+              <ContainerGlyph key={i} win={i < wins} i={i} reduce={reduce} />
             ))}
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 lg:border-l lg:border-border lg:pl-10">
-          <div className="flex items-start gap-2 border-t border-border pt-4 lg:border-t-0 lg:pt-0">
+        <div className="flex flex-col gap-4">
+          <div className="flex items-start gap-2 border-t border-border pt-4">
             <CalendarCheck2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-            <p className="text-sm text-foreground">
-              {payback === null
-                ? t.paybackNever
-                : fill(t.payback, { n: months(payback, lang) })}
-              {out.paybackNeverPct > 0 ? (
-                <span className="text-muted-foreground">
-                  {" · "}
-                  {neverN >= 1
-                    ? fill(t.neverPct, { n: neverN })
-                    : t.neverRare}
-                </span>
+            <div className="flex flex-col gap-0.5">
+              <p className="text-sm text-foreground">{payback.main}</p>
+              {payback.never ? (
+                <p className="text-xs text-muted-foreground">{payback.never}</p>
               ) : null}
-            </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">

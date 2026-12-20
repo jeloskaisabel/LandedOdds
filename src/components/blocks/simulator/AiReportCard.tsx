@@ -16,6 +16,8 @@ interface ReportState {
   offline?: boolean;
 }
 
+const EXPLAIN_TIMEOUT_MS = 8000;
+
 /**
  * The plain-language report. /api/explain writes it from the engine JSON
  * only; the badge shows the model name and response time in ms. If the API
@@ -33,11 +35,14 @@ export function AiReportCard({ strings, report }: { strings: Strings; report: Re
     setLoading(true);
     setCopied(false);
     const t0 = performance.now();
+    const controller = new AbortController();
+    const timer = globalThis.setTimeout(() => controller.abort(), EXPLAIN_TIMEOUT_MS);
     try {
       const res = await fetch("/api/explain", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ report }),
+        signal: controller.signal,
       });
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as ReportState;
@@ -45,12 +50,13 @@ export function AiReportCard({ strings, report }: { strings: Strings; report: Re
     } catch {
       setState({
         text: templateReport(report),
-        model: "plantilla del motor",
+        model: strings.results.ai.templateModel,
         ms: Math.round(performance.now() - t0),
         source: "template",
         offline: true,
       });
     } finally {
+      globalThis.clearTimeout(timer);
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

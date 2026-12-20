@@ -105,11 +105,14 @@ function ResultCard({
  */
 export function ProductSearch({
   query,
+  autoQuery = query,
   lang,
   strings,
   onPick,
 }: {
   query: string;
+  /** Only user-typed text auto-searches; examples and AI fills do not. */
+  autoQuery?: string | null;
   lang: Lang;
   strings: Strings;
   onPick: (card: AlibabaCard) => void;
@@ -150,7 +153,7 @@ export function ProductSearch({
   };
 
   useEffect(() => {
-    const q = query.trim();
+    const q = (autoQuery ?? "").trim();
     if (q.length < ALIBABA_MIN_QUERY) {
       abortRef.current?.abort();
       setStatus("idle");
@@ -166,7 +169,7 @@ export function ProductSearch({
     }, ALIBABA_DEBOUNCE_MS);
     return () => globalThis.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
+  }, [autoQuery]);
 
   useEffect(
     () => () => {

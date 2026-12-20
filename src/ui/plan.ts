@@ -12,9 +12,8 @@ import {
   courierEligible,
   landedCost,
   maxUnitsForCapital,
-  shippingModeForFob,
 } from "../engine";
-import type { FormState } from "./SimulatorForm";
+import { effectiveShippingMode, type FormState } from "./form";
 
 /** Today in La Paz (YYYY-MM-DD), used for the arrival date of the cargo. */
 export const TODAY_ISO = new Date().toISOString().slice(0, 10);
@@ -38,18 +37,6 @@ export interface Plan {
   feesPctOfFobMode: number;
   fobTotal: number;
   courierOk: boolean;
-}
-
-export function effectiveShippingMode(f: FormState): ShippingMode {
-  if (f.shippingMode !== "auto") return f.shippingMode;
-  return shippingModeForFob(f.units * f.fobMode, SHIPPING.thresholds);
-}
-
-/** Freight range for the effective mode: courier has its own assumed range, sea uses the category. */
-export function freightRangeFor(f: FormState): [number, number, number] {
-  const cat = categoryById(f.categoryId) ?? CATEGORIES[0];
-  const mode = effectiveShippingMode(f);
-  return SHIPPING.modes[mode].freightUsdRange ?? cat.freightUsdRange;
 }
 
 export function planFor(f: FormState, todayIso: string): Plan {

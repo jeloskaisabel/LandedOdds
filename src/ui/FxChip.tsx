@@ -1,29 +1,32 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { fetchFx, FX_FALLBACK, type FxRate } from "./fx";
+import { FX_FALLBACK, type FxRate } from "./fx";
 import { fill, type Lang, type Strings } from "./i18n";
 import { fxRate, shortDate } from "./format";
 
 /**
- * Slim header chip with the official BCB dollar rate: "Dólar 11,74 · BCB 20/12/2026".
- * Reads /api/fx once on mount; falls back to data/fx.json's rate and date.
+ * Slim header chip with the official BCB dollar rate.
+ * Live rate: "Dólar BCB 11,74 · hoy". Fallback: "Dólar BCB 11,96 · 02/12/2026".
  * Pulses subtly once when the rate arrives (disabled for reduced motion).
  */
-export function FxChip({ lang, strings }: { lang: Lang; strings: Strings }) {
-  const [fx, setFx] = useState<FxRate | null>(null);
+export function FxChip({
+  lang,
+  strings,
+  fx,
+}: {
+  lang: Lang;
+  strings: Strings;
+  fx: FxRate | null;
+}) {
   const [pulse, setPulse] = useState(false);
+  const hadRate = useRef(false);
 
   useEffect(() => {
-    let alive = true;
-    void fetchFx().then((r) => {
-      if (!alive) return;
-      setFx(r);
+    if (fx && !hadRate.current) {
+      hadRate.current = true;
       setPulse(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
+    }
+  }, [fx]);
 
   useEffect(() => {
     if (!pulse) return;
@@ -32,10 +35,12 @@ export function FxChip({ lang, strings }: { lang: Lang; strings: Strings }) {
   }, [pulse]);
 
   const rate = fx ?? FX_FALLBACK;
-  const label = fill(strings.fx.chip, {
-    rate: fxRate(rate.rate, lang),
-    date: shortDate(rate.rate_date, lang),
-  });
+  const label = fx
+    ? fill(rate.stale ? strings.fx.chipFallback : strings.fx.chipLive, {
+        rate: fxRate(rate.rate, lang),
+        date: shortDate(rate.rate_date, lang),
+      })
+    : strings.fx.loading;
 
   return (
     <span
@@ -46,7 +51,7 @@ export function FxChip({ lang, strings }: { lang: Lang; strings: Strings }) {
       aria-live="polite"
       data-fx-stale={rate.stale ? "true" : "false"}
     >
-      {fx ? label : strings.fx.loading}
+      {label}
     </span>
   );
 }

@@ -31,6 +31,9 @@ export function WhatIfCard({
 }) {
   const t = strings.results.whatIf;
   const changed = value.fxDelta !== 0 || value.discountPct !== 0;
+  const fxLabel = value.fxDelta === 0 ? t.same : fill(t.fxValue, { v: num(value.fxDelta, lang, 1) });
+  const saleLabel =
+    value.discountPct === 0 ? t.same : fill(t.saleValue, { v: num(value.discountPct, lang, 0) });
 
   return (
     <Card>
@@ -52,8 +55,12 @@ export function WhatIfCard({
           <label className="flex flex-col gap-2">
             <span className="flex items-baseline justify-between gap-2 text-sm font-medium text-foreground">
               {t.fx}
-              <span className="font-mono text-xs tabular-nums text-primary-text">
-                {fill(t.fxValue, { v: num(value.fxDelta, lang, 1) })}
+              <span
+                className={`font-mono text-xs tabular-nums ${
+                  value.fxDelta === 0 ? "text-muted-foreground" : "text-primary-text"
+                }`}
+              >
+                {fxLabel}
               </span>
             </span>
             <input
@@ -70,8 +77,12 @@ export function WhatIfCard({
           <label className="flex flex-col gap-2">
             <span className="flex items-baseline justify-between gap-2 text-sm font-medium text-foreground">
               {t.sale}
-              <span className="font-mono text-xs tabular-nums text-primary-text">
-                {fill(t.saleValue, { v: num(value.discountPct, lang, 0) })}
+              <span
+                className={`font-mono text-xs tabular-nums ${
+                  value.discountPct === 0 ? "text-muted-foreground" : "text-primary-text"
+                }`}
+              >
+                {saleLabel}
               </span>
             </span>
             <input
