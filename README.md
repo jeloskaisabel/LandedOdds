@@ -14,6 +14,18 @@ LandedOdds is a profit-and-risk simulator for first-time importers and import ad
 4. You get naive margin vs. real margin, probability of loss, payback months and what moves the result most.
 5. The open model writes a plain-Spanish report **only from the engine's numbers**. It never computes or invents figures.
 
+## Measured number
+
+`npm run measure` runs the deterministic engine and 10,000 seeded Monte Carlo scenarios (seed 42) over 20 typical beginner imports. Five rows use sourced live prices checked on 20 Dec 2026 (Alibaba supplier tiers plus Mercado Libre Bolivia / Facebook Marketplace retail listings); the other 15 remain illustrative.
+
+- Naive margin average: **97.4%**.
+- Real margin p50 average: **−9.7%**.
+- The naive calculation overstates the typical real margin by **107.1 percentage points** on average.
+- **17 of 20** products have more than a 30% probability of losing money.
+- The top risk driver is **sale price** in **20 of 20** products.
+
+These are educational estimates from stated assumptions, not investment advice.
+
 ## Status
 
 Work in progress. See [SPEC.md](SPEC.md) for the full spec and [CLAUDE.md](CLAUDE.md) for development rules.

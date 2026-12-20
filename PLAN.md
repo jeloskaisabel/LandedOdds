@@ -115,9 +115,10 @@ Why: the 3-step stepper + 5 sub-questions with a "Siguiente" inside each step fe
 - Check: `/demo-check` against the public URL
 
 ## M6 — Measured number (target: 45 min)
-- [ ] `scripts/naive-vs-real.ts` over `data/sample-products.json` → table + summary (e.g., "naive margin overstates real margin by X points on average; Y of 20 products have >30% chance of loss")
-- [ ] Replace ≥5 illustrative products with real prices (sources in JSON)
+- [x] `scripts/naive-vs-real.ts` over `data/sample-products.json` → table + summary (e.g., "naive margin overstates real margin by X points on average; Y of 20 products have >30% chance of loss")
+- [x] Replace ≥5 illustrative products with real prices (sources in JSON)
 - Check: `npm run measure` prints the table; numbers copied to README
+- Done: `scripts/naive-vs-real.ts` prints the 20-product table and summary; 5 rows verified with live Alibaba + Bolivia retail sources; measured summary copied to README.
 
 ## M7 — Submission (target: 4 h incl. video) — agent: storyteller, then qa-expert `/ship`
 - [ ] README: overview, screenshot, how it works, measured number, how Nexus was used, limits
