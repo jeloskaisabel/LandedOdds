@@ -17,7 +17,7 @@ Setup: Claude Code connected with `nexus claude` (provider Fireworks, model `aut
 | D3 Live builder | One-screen editable sentence, live bento verdict, scrub chips, assumptions, mobile bar | deepseek-v4p1-flash-1214-ultrafast (48%), kimi-k3p1-pro-ultrafast (52%) | session 790a1264 cumulative: 209 calls | $0.7166 | frontend-developer subagent; browser checks at 1280/375; split-flap and narrow verdict layout fixed |
 | P Polish | Honest expiry headline, sentence-first builder, localized notes, rounded guard + reasoning disabled, real Alibaba fixture | deepseek-v4p1-flash-1214-ultrafast (61%), kimi-k3p1-pro-ultrafast (39%) | session 790a1264 cumulative: 381 calls | $0.9496 | frontend-developer + ai-engineer subagents; live Ultra-fast explain 0 retries 750–933 ms; live Alibaba search saved |
 | I Live data | FX + Alibaba endpoints, fallbacks, header FX chip, Alibaba cards | deepseek-v4p1-flash-1214-ultrafast (24%), kimi-k3p1-pro-ultrafast (76%) | session 790a1264: 86 calls | $0.4869 | Two subagents (ai-engineer, frontend-developer); Playwright checked fallback FX chip and 5 search cards |
-| M5 Deploy | | | | | |
+| M5 Deploy | Vercel production with live keys, public demo verified in browser | deepseek-v4p1-flash-1214-ultrafast (64%), kimi-k3p1-pro-ultrafast (36%) | session 790a1264 cumulative: 440 calls | $1.0284 | Public FX live BCB 11.74; Alibaba live; classify 580 ms; explain 456 ms, 0 retries | |
 | M6 Measure | | | | | |
 
 ## In the app itself
