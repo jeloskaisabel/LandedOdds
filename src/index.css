@@ -492,9 +492,25 @@
   }
 }
 
+/* Header FX chip: subtle single pulse when the live BCB rate arrives. */
+@keyframes fx-chip-pulse {
+  0% {
+    border-color: var(--primary);
+    background-color: color-mix(in oklab, var(--primary) 12%, var(--card));
+  }
+  100% {
+    border-color: var(--border);
+    background-color: var(--card);
+  }
+}
+.fx-chip-pulse {
+  animation: fx-chip-pulse 700ms ease-out 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stamp-in,
-  .manifest-line-in {
+  .manifest-line-in,
+  .fx-chip-pulse {
     animation: none;
   }
 }

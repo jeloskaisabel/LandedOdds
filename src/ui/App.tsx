@@ -22,6 +22,7 @@ import {
   type FormState,
 } from "./SimulatorForm";
 import { Results } from "./Results";
+import { FxChip } from "./FxChip";
 import { planFor, TODAY_ISO, type Plan } from "./plan";
 import { isBlocked, legalCheck } from "../data/legal";
 import { routeById } from "../data/routes";
@@ -207,13 +208,16 @@ export function App() {
                 {t.route}
               </span>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setLang(lang === "es" ? "en" : "es")}
-            >
-              {t.langToggle}
-            </Button>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <FxChip lang={lang} strings={t} />
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLang(lang === "es" ? "en" : "es")}
+              >
+                {t.langToggle}
+              </Button>
+            </div>
           </div>
         </header>
 

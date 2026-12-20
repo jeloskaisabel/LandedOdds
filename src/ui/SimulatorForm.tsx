@@ -29,6 +29,8 @@ import {
   type Route,
 } from "../data/routes";
 import { fill, type Lang, type Strings } from "./i18n";
+import { priceRange, type AlibabaCard } from "./alibaba";
+import { ProductSearch } from "./ProductSearch";
 import {
   affordableUnits,
   freightRangeFor,
@@ -477,6 +479,25 @@ export function SimulatorForm({
     setForm(normalize({ ...f, units: chip.units, productText: chip.text, moq: 0 }));
   };
 
+  /** Picking an Alibaba card fills the product name, FOB tiers and MOQ. */
+  const pickAlibaba = (card: AlibabaCard) => {
+    const range = priceRange(card);
+    let f: FormState = {
+      ...form,
+      productText: card.title,
+      moq: card.minimum_order > 0 ? card.minimum_order : form.moq,
+    };
+    if (range) {
+      f = {
+        ...f,
+        fobMin: round2(range.min),
+        fobMode: round2((range.min + range.max) / 2),
+        fobMax: round2(range.max),
+      };
+    }
+    setForm(normalize(f));
+  };
+
   return (
     <form
       className="flex flex-col gap-6"
@@ -548,6 +569,12 @@ export function SimulatorForm({
             {ai.state === "error" ? (
               <p className="text-xs font-medium text-destructive-text">{ai.error}</p>
             ) : null}
+            <ProductSearch
+              query={form.productText}
+              lang={lang}
+              strings={strings}
+              onPick={pickAlibaba}
+            />
           </div>
 
           <fieldset className="flex flex-col gap-2">

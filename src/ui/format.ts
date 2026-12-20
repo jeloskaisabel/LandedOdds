@@ -42,6 +42,23 @@ export function pts(v: number | null | undefined, lang: Lang, digits = 1): strin
   return `${sign}${body} pts`;
 }
 
+/** Exchange rate with two decimals: "11,74" / "11.74". */
+export function fxRate(v: number | null | undefined, lang: Lang): string {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+  return new Intl.NumberFormat(lang === "es" ? "es-BO" : "en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(v);
+}
+
+/** ISO date "2026-12-20" → "20/12/2026" (ES) / "12/20/2026" (EN). */
+export function shortDate(iso: string, lang: Lang): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!m) return iso;
+  const [, y, mo, d] = m;
+  return lang === "es" ? `${d}/${mo}/${y}` : `${mo}/${d}/${y}`;
+}
+
 /** "2027-02-03" → "3 de febrero de 2027" / "February 3, 2027". */
 export function dateLong(iso: string, lang: Lang): string {
   const [y, m, d] = iso.split("-").map(Number);
