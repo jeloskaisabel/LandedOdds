@@ -53,13 +53,21 @@ Decisiones visuales: `DESIGN.md`. Evidencia de Nexus para los jueces: `docs/NEXU
 - `qa-expert`: tests del motor, pruebas de punta a punta en el navegador, revisión antes de cada entrega.
 
 ## Comandos de Claude Code (`.claude/commands/`)
-- `/next` — toma el siguiente ítem de PLAN.md, lo implementa, lo verifica y hace commit
+- `/next` — completa el siguiente hito de PLAN.md, lo verifica, hace commit y push
 - `/check` — tipos, tests, build y búsqueda de claves filtradas
 - `/demo-check` — recorre el flujo del demo como un juez
 - `/persona-test` — prueba con personas simuladas (Doña Rosa, Marco)
 - `/design-review` — capturas a 375/1280 px contra `DESIGN.md`
 - `/measure` — corre la medición ingenuo vs real y actualiza el README
 - `/ship` — revisión final antes de hacer público el repo
+
+## Gotchas (errores frecuentes; agrega aquí los que se repitan)
+- Tailwind v4 no usa `tailwind.config.js`: se instala con `@tailwindcss/vite` y `@import "tailwindcss";` en el CSS. Consulta context7 antes de configurar.
+- shadcn en Vite necesita el alias `@/` en `tsconfig.json` y `vite.config.ts` antes de `npx shadcn@latest init`.
+- Funciones de Vercel en un proyecto Vite: archivos en `api/*.ts` en la raíz; en local se prueban con `vercel dev`, no con `npm run dev`.
+- El modelo tiende a "redondear" o inventar cifras en el reporte: la guardia de cifras de `ai-engineer` es obligatoria.
+- Recharts 3 cambió algunas props respecto a la v2: verifica con context7.
+- Al terminar trabajo de UI, revisa con un agente en contexto limpio (`qa-expert` o `/code-review`), no con el mismo que lo escribió.
 
 ## Datos
 - `data/categories.json` — aranceles por categoría, IVA, comisiones (supuestos marcados)

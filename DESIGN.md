@@ -28,7 +28,8 @@ Someone who has never imported understands in 3 seconds whether it is worth it. 
 Count-up on the key numbers (<600 ms), fade + 8 px slide when revealing results, histogram bars growing from 0. Respect `prefers-reduced-motion`.
 
 ## Stack
-Tailwind v4 + shadcn/ui (card, button, input, select, tabs, badge, progress, tooltip, slider) + shadcn charts (Recharts) + lucide-react icons. No other libraries.
+Tailwind v4 + shadcn/ui (card, button, input, select, tabs, badge, progress, tooltip, slider) + shadcn charts (Recharts) + lucide-react icons.
+Allowed extras (installed through the shadcn CLI, they are copy-in components, not new dependencies): Magic UI `number-ticker` for the count-up (`npx shadcn@latest add "https://magicui.design/r/number-ticker"`). Theme variables may be generated with tweakcn (tweakcn.com) from the tokens above. No other libraries.
 
 ## Accessibility
 WCAG AA contrast, visible focus, labels on every input, color is never the only signal (icons + text for win/loss).
