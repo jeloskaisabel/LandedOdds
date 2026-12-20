@@ -1,0 +1,21 @@
+{
+  "imports2026": {
+    "janOctUsdM": 9413.5,
+    "janOct2025UsdM": 8223.4,
+    "growthPct": 14.5,
+    "october": {
+      "totalUsdM": 1267.7,
+      "rawAndIntermediateUsdM": 817.1,
+      "consumerUsdM": 212.2,
+      "capitalUsdM": 233.8
+    },
+    "source": "https://eldeber.com.bo/economia/superavit-comercial-bolivia-cae-42-octubre-repunte-importaciones_1796224818"
+  },
+  "ibceJanJun2026": "see data/categories.json importTrends",
+  "freightChinaChileContainerUsd": {
+    "min": 6000,
+    "max": 10000,
+    "asOf": "2026-12-15",
+    "source": "El Deber, Dec 15 2026 (cited in project notes)"
+  }
+}

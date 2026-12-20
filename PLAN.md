@@ -49,8 +49,10 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - Done 15:47 (before the 16:45 cut): journey animation kept. Note: route delay risk now widens inland transport, so the earbuds example reads 3/10 instead of 5/10.
 - Check: a new user reaches a verdict answering ≤4 questions; `/persona-test` with Doña Rosa; tsc, tests, build green.
 
-## L — Legal and money checks (target: 45 min) — agents: frontend-developer, ux-researcher; engine change needs tests
+## L — Legal and money checks (target: 60 min) — agents: frontend-developer, ux-researcher; engine change needs tests
 - [ ] "¿Se puede importar?" check before simulating, from data/legal.json: new vs used (used clothing → blocked with the rule and source), prior authorization notice (SENASAG/AGEMED, marked "confirma"), ICE products out of scope.
+- [ ] **Engine: 2026 tariff law (with tests).** Effective GA = max(0, base − 5 pp) (DS 5646, until 2027-12-31). GA base = FOB + 10 % of freight + 10 % of insurance (DS 5646); IVA stays 14.94 % on CIF + GA (assumption, configurable). Temporary 0 % benefits (DS 5518/5516) override until their validUntil.
+- [ ] Courier rule: FOB ≤ $us 1,000 and ≤ 40 kg → express courier, no despachante (fee ranges change); above → despachante. Warn about the ~$us 4,000/year cap for occasional importers (marked "verifica").
 - [ ] Zero-tariff benefits from `gaBenefit` in data/categories.json (DS 5518 electronics, DS 5516 machinery). Arrival date = today + transit days of the route/mode. If arrival is after `validUntil`, simulate BOTH: "si el beneficio se renueva" (GA 0 %) and "si vence" (category range), and say it plainly: "Tu carga llega en febrero 2027; el arancel 0 % vence el 31/12/2026". This is a headline insight for the demo.
 - [ ] Capital first: ask "¿Cuánto puedes invertir? ($us)" and derive max units from the engine's landed cost per unit; warn if the supplier MOQ (from the pasted listing) is above that.
 - [ ] Shipping mode from order size (assumption, editable): < $us 1,000 FOB → courier/air; up to one container → consolidated sea (LCL); above → container. Mode sets freight range and transit days.

@@ -146,5 +146,6 @@
     "alimentos_y_bebidas": -0.02,
     "suministros_industriales": -0.06,
     "combustibles_y_lubricantes": -0.11
-  }
+  },
+  "_gaNote": "gaRange is the base 2007 structure. Effective GA in 2026–2027 = max(0, base − 5 pp) under DS 5646, unless a lower temporary benefit (gaBenefit) applies until its validUntil."
 }

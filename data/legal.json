@@ -47,5 +47,31 @@
       "authority": "AGEMED",
       "verify": true
     }
-  ]
+  ],
+  "generalRegime2026": {
+    "decree": "DS 5646",
+    "signed": "2026-06-29",
+    "validFrom": "2026-07-06",
+    "validUntil": "2027-12-31",
+    "gaCutPoints": 5,
+    "rule": "Every GA rate is reduced by 5 percentage points (40→35, 30→25, 10→5, 5→0). Goods with a lower temporary rate (e.g. DS 5518/5516) keep it until that decree expires, then this regime applies.",
+    "gaBase": {
+      "freightShare": 0.1,
+      "insuranceShare": 0.1,
+      "rule": "For the GA base only, 10% of transport and insurance costs up to the border customs are included (air: 10% of the freight actually paid). IVA base not stated in the decree: we keep CIF + GA (assumption)."
+    },
+    "source": "https://estaticos.unitel.bo/binrepository/decreto-supremo-5646-de-reduccion-de-impues_101-15983392_20260630180144.pdf",
+    "summary": "https://www.ferrere.com/es/novedades/medidas-arancelarias-para-mitigar-el-impacto-del-nuevo-regimen-cambiario/"
+  },
+  "courier": {
+    "maxFobUsdPerShipment": 1000,
+    "maxKg": 40,
+    "mode": "air express",
+    "declarant": "The express company declares for the recipient; no despachante needed under the limits.",
+    "above": "Standard import regime through a despachante.",
+    "source": "https://www.aduana.gob.bo/sites/default/files/ReglamentoVigente/RD%2001-064-25%20%20=%20%2029_08_2025%20REGLAMENTO%20PARA%20EL%20SERVICIO%20EXPRESO%20-%20COURIERV2.pdf",
+    "nonHabitualAnnualCapUsd": 4000,
+    "annualCapNote": "Occasional (non-habitual) importers: about USD 4,000 per year across courier/menor cuantía per a 2014 guide; verify current rule. Repeat importers must register as habitual importers.",
+    "annualCapVerify": true
+  }
 }
