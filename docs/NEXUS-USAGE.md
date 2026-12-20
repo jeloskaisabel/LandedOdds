@@ -6,9 +6,9 @@ Setup: Claude Code connected with `nexus claude` (provider Fireworks, model `aut
 
 | Milestone | What was built | Models Auto chose (from `nexus claude usage`) | Turns | Est. cost | Notes (ultra-fast moments, subagents used) |
 |---|---|---|---|---|---|
-| M1 Scaffold | Vite + React + TS, vitest | | | | |
-| M2 Engine | Landed cost + Monte Carlo + Spearman drivers, 22 tests | | | | qa-expert review found 8 issues, all fixed |
-| M3 Flow | Form, results, histogram, ES/EN | | | | /demo-check in a real browser |
+| M1 Scaffold | Vite + React + TS, vitest | DeepSeek V4.1 | session 30bfe1eb (M1–M3): 77 calls | $1.61 for M1–M3 | Cache hit 72–97 % on long turns |
+| M2 Engine | Landed cost + Monte Carlo + Spearman drivers, 22 tests | DeepSeek V4.1 | (same session) | (incl. above) | One turn built M1+M2 (64k uncached / 824k cached input, 22.5k output, $0.026); qa-expert review found 8 issues, all fixed |
+| M3 Flow | Form, results, histogram, ES/EN | GLM 5 + DeepSeek V4.1 (Auto mixed models) | (same session) | (incl. above) | Most expensive turn of M1–M3 ($0.44): form + results + /demo-check in a real browser |
 | Design pass | Better Design custom system "LandedOdds Manifest" + React kit, Tailwind v4 + shadcn/ui, Manifest UI (split-flap, stamp, manifest, waterfall) | glm-5p3 (96%), deepseek-v4p1-flash-1214-ultra-fast (4%) | 119 calls | ~$1.95 | session 71db57fc; Better Design MCP review (screen-structure PASS, comprehension, spacing blocked) |
 | M4 AI | classify + explain via Fireworks API | | | | |
 | M5 Deploy | | | | | |
