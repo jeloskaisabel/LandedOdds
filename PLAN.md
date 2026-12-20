@@ -50,7 +50,7 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - Check: a new user reaches a verdict answering ≤4 questions; `/persona-test` with Doña Rosa; tsc, tests, build green.
 
 ## V — Voice pass (target: 20 min, right after D2) — agent: ux-researcher
-- [ ] Apply docs/VOICE.md: rewrite src/ui/i18n.ts (ES and EN) with the glossary and the rewrite table; technical terms only in "Detalle avanzado"; AI report prompt follows the voice section.
+- [x] Apply docs/VOICE.md: rewrite src/ui/i18n.ts (ES and EN) with the glossary and the rewrite table; technical terms only in "Detalle avanzado"; AI report prompt follows the voice section. (AI prompt pending: api/explain.ts arrives in M4 and will follow docs/VOICE.md "AI report voice".)
 - Check: no FOB/CIF/GA/landed/mediana/escenario/ρ on the main flow (`grep` the rendered main screens via Playwright); `/persona-test` Doña Rosa understands every screen.
 
 ## L — Legal and money checks (target: 60 min) — agents: frontend-developer, ux-researcher; engine change needs tests

@@ -31,7 +31,7 @@ export function Journey({
 
   // Checkpoints along the line (fractions of its width) and the cost each stamps.
   const stops = [
-    { at: 0, place: t.origin, label: "FOB", value: amount(["fob"]) },
+    { at: 0, place: t.origin, label: t.china, value: amount(["fob"]) },
     { at: 0.5, place: portLabel, label: t.sea, value: amount(["freight", "insurance"]) },
     { at: 0.5, place: "", label: t.customs, value: amount(["ga", "iva", "fees"]) },
     { at: 1, place: t.destination, label: t.inland, value: amount(["transport"]) },

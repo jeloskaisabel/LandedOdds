@@ -444,7 +444,10 @@ export function SimulatorForm({
                       {(lang === "es" ? c.es : c.en).split(" (")[0]}
                     </span>
                     <span className="font-mono text-[0.6875rem] text-muted-foreground">
-                      GA {Math.round(c.gaRange[0] * 100)}–{Math.round(c.gaRange[1] * 100)}%
+                      {fill(t.q1.categoryDuty, {
+                        min: Math.round(c.gaRange[0] * 100),
+                        max: Math.round(c.gaRange[1] * 100),
+                      })}
                     </span>
                   </button>
                 );
@@ -591,6 +594,7 @@ export function SimulatorForm({
                 labels={labels}
                 step={0.1}
               />
+              <p className="-mt-2 text-xs leading-snug text-muted-foreground">{t.fobHint}</p>
               <TriField
                 id="sale"
                 label={t.salePrice}

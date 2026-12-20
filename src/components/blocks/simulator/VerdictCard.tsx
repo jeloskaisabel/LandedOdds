@@ -2,7 +2,7 @@ import { CalendarCheck2, Target, TrendingDown } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import type { SimOutputs } from "@/engine";
-import { months, num, pct } from "@/ui/format";
+import { months, num } from "@/ui/format";
 import { fill, type Lang, type Strings } from "@/ui/i18n";
 
 import { SplitFlapText } from "./SplitFlapText";
@@ -94,6 +94,9 @@ export function VerdictCard({
   const t = strings.results;
   const winShare = 1 - out.probLoss;
   const wins = Math.round(winShare * 10);
+  const losses = Math.round(out.probLoss * 10);
+  const targetWins = Math.round(out.probTarget * 10);
+  const neverN = Math.round(out.paybackNeverPct * 10);
   const tone = verdictTone(wins / 10);
   const payback = out.paybackMonths.p50;
 
@@ -132,7 +135,12 @@ export function VerdictCard({
                 ? t.paybackNever
                 : fill(t.payback, { n: months(payback, lang) })}
               {out.paybackNeverPct > 0 ? (
-                <span className="text-muted-foreground"> · {fill(t.neverPct, { pct: pct(out.paybackNeverPct, lang, 0) })}</span>
+                <span className="text-muted-foreground">
+                  {" · "}
+                  {neverN >= 1
+                    ? fill(t.neverPct, { n: neverN })
+                    : t.neverRare}
+                </span>
               ) : null}
             </p>
           </div>
@@ -143,7 +151,7 @@ export function VerdictCard({
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">{t.probLoss}</p>
                 <p className="font-mono text-lg font-medium tabular-nums text-destructive-text">
-                  {pct(out.probLoss, lang, 0)}
+                  {fill(t.ofTen, { n: losses })}
                 </p>
               </div>
             </div>
@@ -154,7 +162,7 @@ export function VerdictCard({
                   {fill(t.probTarget, { target: num(targetPct, lang, 0) })}
                 </p>
                 <p className="font-mono text-lg font-medium tabular-nums text-foreground">
-                  {pct(out.probTarget, lang, 0)}
+                  {fill(t.ofTen, { n: targetWins })}
                 </p>
               </div>
             </div>

@@ -89,7 +89,7 @@ export function Results({
       </Tabs>
 
       <p className="text-xs text-muted-foreground">
-        {fill(r.source, { seed: out.seed, n: out.n.toLocaleString(lang === "es" ? "es-BO" : "en-US") })}
+        {fill(r.source, { n: out.n.toLocaleString(lang === "es" ? "es-BO" : "en-US") })}
       </p>
     </div>
   );

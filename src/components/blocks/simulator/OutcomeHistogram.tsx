@@ -72,7 +72,7 @@ export function OutcomeHistogram({
               />
               <YAxis hide />
               <Tooltip
-                formatter={(v) => [String(v), lang === "es" ? "escenarios" : "scenarios"]}
+                formatter={(v) => [String(v), t.histogramCases]}
                 labelFormatter={(v) => `${t.histogramAxis}: ${pct(Number(v), lang, 1)}`}
                 contentStyle={{
                   background: "var(--popover)",
