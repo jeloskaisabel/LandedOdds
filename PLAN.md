@@ -17,9 +17,9 @@ Run `/next` in Claude Code to pick up the first unchecked item.
 - Check: `npm test` green; use the `qa-expert` agent to review the formulas against SPEC.md
 
 ## M3 — One end-to-end flow, no AI yet (target: 2 h)
-- [ ] Form: product text, category (manual select), units, FOB min/mode/max, sale price min/mode/max, sales/month, FX from `data/fx.json`
-- [ ] Results: naive vs real margin card, probability of loss, payback, histogram, drivers
-- [ ] Spanish by default, English toggle if time allows
+- [x] Form: product text, category (manual select), units, FOB min/mode/max, sale price min/mode/max, sales/month, FX from `data/fx.json`
+- [x] Results: naive vs real margin card, probability of loss, payback, histogram, drivers
+- [x] Spanish by default, English toggle if time allows
 - Check: run the `/demo-check` command
 
 ## M4 — Open models via Fireworks (target: 1.5 h)

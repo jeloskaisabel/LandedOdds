@@ -3,6 +3,19 @@ import type { SimOutputs } from "../engine";
 import { months, num, pct } from "./format";
 import { fill, type Lang, type Strings } from "./i18n";
 
+function niceTicks(min: number, max: number, target = 4): number[] {
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return [];
+  if (min === max) return [min];
+  const raw = (max - min) / target;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const norm = raw / mag;
+  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag;
+  const start = Math.ceil(min / step) * step;
+  const ticks: number[] = [];
+  for (let v = start; v <= max + step * 1e-9; v += step) ticks.push(Number(v.toPrecision(12)));
+  return ticks;
+}
+
 export function Results({
   out,
   strings,
@@ -19,6 +32,9 @@ export function Results({
     label: (b.x0 + b.x1) / 2,
     count: b.count,
   }));
+  const histLo = out.marginHistogram[0]?.x0 ?? 0;
+  const histHi = out.marginHistogram[out.marginHistogram.length - 1]?.x1 ?? 0;
+  const histTicks = niceTicks(histLo, histHi);
 
   return (
     <section aria-labelledby="results-heading">
@@ -80,8 +96,9 @@ export function Results({
                 dataKey="label"
                 tickFormatter={(v: number) => pct(v, lang, 0)}
                 type="number"
-                domain={["dataMin", "dataMax"]}
-                tickCount={5}
+                domain={[histLo, histHi]}
+                ticks={histTicks}
+                tick={{ fontSize: 11 }}
               />
               <YAxis hide />
               <Tooltip

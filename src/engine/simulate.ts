@@ -127,27 +127,30 @@ function checkRange(
 ): void {
   const values = isTri(r) ? [r.min, r.mode, r.max] : [r];
   if (values.some((v) => !Number.isFinite(v))) {
-    errors.push(`${name} must be finite`);
+    errors.push(`${name}:finite`);
     return;
   }
   if (opts.min !== undefined && values.some((v) => v < opts.min!)) {
-    errors.push(`${name} must be >= ${opts.min}`);
+    errors.push(`${name}:min:${opts.min}`);
   }
   if (opts.max !== undefined && values.some((v) => v > opts.max!)) {
-    errors.push(`${name} must be <= ${opts.max}`);
+    errors.push(`${name}:max:${opts.max}`);
   }
   if (opts.gt !== undefined && values.some((v) => v <= opts.gt!)) {
-    errors.push(`${name} must be > ${opts.gt}`);
+    errors.push(`${name}:gt:${opts.gt}`);
   }
   if (isTri(r) && (r.min > r.mode || r.mode > r.max)) {
-    errors.push(`${name} must satisfy min <= mode <= max`);
+    errors.push(`${name}:order`);
   }
 }
 
-/** Returns human-readable validation errors; empty array means valid. */
+/**
+ * Returns machine-readable validation error codes ("field:rule[:value]"), empty when valid.
+ * The UI localizes them; simulate() throws with the same codes.
+ */
 export function validateInputs(inputs: SimInputs): string[] {
   const errors: string[] = [];
-  if (!Number.isFinite(inputs.qty) || inputs.qty < 0) errors.push("qty must be >= 0");
+  if (!Number.isFinite(inputs.qty) || inputs.qty < 0) errors.push("qty:min:0");
   checkRange(errors, "fxToday", inputs.fxToday, { gt: 0 });
   checkRange(errors, "fxPay", inputs.fxPay, { gt: 0 });
   if (inputs.fxSell !== undefined) checkRange(errors, "fxSell", inputs.fxSell, { gt: 0 });
@@ -162,7 +165,7 @@ export function validateInputs(inputs: SimInputs): string[] {
     checkRange(errors, "feesPctOfFob", inputs.feesPctOfFob, { min: 0, max: 1 });
   }
   if (inputs.internalTransportUsd !== undefined && inputs.internalTransportUsd < 0) {
-    errors.push("internalTransportUsd must be >= 0");
+    errors.push("internalTransportUsd:min:0");
   }
   checkRange(errors, "salePriceBs", inputs.salePriceBs, { min: 0 });
   checkRange(errors, "unitsPerMonth", inputs.unitsPerMonth, { min: 0 });
@@ -170,7 +173,7 @@ export function validateInputs(inputs: SimInputs): string[] {
     checkRange(errors, "contrabandPressure", inputs.contrabandPressure, { min: 0, max: 1 });
   }
   if (inputs.targetMarginPct !== undefined && !Number.isFinite(inputs.targetMarginPct)) {
-    errors.push("targetMarginPct must be finite");
+    errors.push("targetMarginPct:finite");
   }
   return errors;
 }

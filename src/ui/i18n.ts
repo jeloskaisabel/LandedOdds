@@ -53,6 +53,34 @@ const es = {
     limits:
       "Los aranceles son rangos por categoría: confirma con un despachante. No modela stock sin vender, almacenaje ni crédito fiscal del IVA. No es asesoría financiera ni legal.",
   },
+  validation: {
+    fields: {
+      qty: "Unidades a importar",
+      fxToday: "Tipo de cambio hoy",
+      fxPay: "Tipo de cambio al pagar",
+      fxSell: "Tipo de cambio al vender",
+      fobUnitUsd: "Precio FOB",
+      freightUsd: "Flete internacional",
+      gaRate: "Arancel (GA)",
+      ivaRate: "IVA",
+      insurancePctOfFob: "Seguro",
+      feesPctOfFob: "Gastos de despacho",
+      internalTransportUsd: "Transporte interno",
+      salePriceBs: "Precio de venta",
+      unitsPerMonth: "Ventas por mes",
+      contrabandPressure: "Presión de contrabando",
+      targetMarginPct: "Margen objetivo",
+    },
+    rules: {
+      finite: "debe ser un número",
+      min: "no puede ser menor que {v}",
+      max: "no puede ser mayor que {v}",
+      gt: "debe ser mayor que {v}",
+      order: "debe cumplir mín ≤ probable ≤ máx",
+    },
+    unitsAtLeast1: "Unidades a importar: ingresa al menos 1 unidad",
+  },
+  stale: "Cambiaste los datos: vuelve a simular para actualizar el resultado.",
   drivers: {
     salePriceBs: "Precio de venta",
     unitsPerMonth: "Ventas por mes",
@@ -120,6 +148,34 @@ const en: Strings = {
     limits:
       "Duty rates are category ranges: confirm with a customs agent. Does not model unsold stock, warehousing or input VAT credit. Not financial or legal advice.",
   },
+  validation: {
+    fields: {
+      qty: "Units to import",
+      fxToday: "Exchange rate today",
+      fxPay: "Exchange rate at payment",
+      fxSell: "Exchange rate at sale",
+      fobUnitUsd: "FOB price",
+      freightUsd: "International freight",
+      gaRate: "Duty (GA)",
+      ivaRate: "VAT",
+      insurancePctOfFob: "Insurance",
+      feesPctOfFob: "Customs fees",
+      internalTransportUsd: "Inland transport",
+      salePriceBs: "Sale price",
+      unitsPerMonth: "Sales per month",
+      contrabandPressure: "Contraband pressure",
+      targetMarginPct: "Target margin",
+    },
+    rules: {
+      finite: "must be a number",
+      min: "cannot be less than {v}",
+      max: "cannot be greater than {v}",
+      gt: "must be greater than {v}",
+      order: "must satisfy min ≤ likely ≤ max",
+    },
+    unitsAtLeast1: "Units to import: enter at least 1 unit",
+  },
+  stale: "You changed the inputs: simulate again to update the result.",
   drivers: {
     salePriceBs: "Sale price",
     unitsPerMonth: "Sales per month",
@@ -136,4 +192,12 @@ export const strings: Record<Lang, Strings> = { es, en };
 
 export function fill(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
+}
+
+/** Turn an engine validation code ("field:rule[:value]") into a localized sentence. */
+export function localizeError(code: string, t: Strings): string {
+  const [field, rule, value] = code.split(":");
+  const label = (t.validation.fields as Record<string, string>)[field] ?? field;
+  const ruleText = (t.validation.rules as Record<string, string>)[rule] ?? rule;
+  return `${label}: ${fill(ruleText, { v: value ?? "" })}`;
 }

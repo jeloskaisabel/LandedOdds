@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { simulate, validateInputs, type SimInputs, type SimOutputs } from "../engine";
-import { fill, strings, type Lang } from "./i18n";
+import { localizeError, strings, type Lang } from "./i18n";
 import { initialForm, SimulatorForm, type FormState } from "./SimulatorForm";
 import { Results } from "./Results";
 
@@ -22,16 +22,31 @@ function toSimInputs(f: FormState): SimInputs {
 
 export function App() {
   const [lang, setLang] = useState<Lang>("es");
-  const [form, setForm] = useState(initialForm);
+  const [form, setFormState] = useState(initialForm);
   const [errors, setErrors] = useState<string[]>([]);
   const [out, setOut] = useState<SimOutputs | null>(null);
+  const [stale, setStale] = useState(false);
   const t = strings[lang];
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  const setForm = (f: FormState) => {
+    setFormState(f);
+    if (out) setStale(true);
+  };
 
   const onSubmit = () => {
     const inputs = toSimInputs(form);
-    const errs = validateInputs(inputs);
-    setErrors(errs);
-    setOut(errs.length === 0 ? simulate(inputs) : null);
+    const codes = validateInputs(inputs);
+    if (form.units < 1) codes.unshift("ui:unitsAtLeast1");
+    const localized = codes.map((c) =>
+      c === "ui:unitsAtLeast1" ? t.validation.unitsAtLeast1 : localizeError(c, t),
+    );
+    setErrors(localized);
+    setStale(false);
+    setOut(codes.length === 0 ? simulate(inputs) : null);
   };
 
   return (
@@ -55,8 +70,9 @@ export function App() {
           errors={errors}
           onSubmit={onSubmit}
         />
+        {out && stale ? <p className="stale">{t.stale}</p> : null}
         {out ? (
-          <div aria-live="polite">
+          <div aria-live="polite" className={stale ? "outdated" : undefined}>
             <Results out={out} strings={t} lang={lang} targetPct={form.targetPct} />
           </div>
         ) : null}
@@ -64,12 +80,9 @@ export function App() {
 
       <footer>
         <p className="fineprint">
-          {fill(
-            lang === "es"
-              ? "IVA de importación 14,94% sobre CIF+GA. Semilla fija para un demo reproducible."
-              : "Import VAT 14.94% on CIF+GA. Fixed seed for a reproducible demo.",
-            {},
-          )}
+          {lang === "es"
+            ? "IVA de importación 14,94% sobre CIF+GA. Semilla fija para un demo reproducible."
+            : "Import VAT 14.94% on CIF+GA. Fixed seed for a reproducible demo."}
         </p>
       </footer>
     </div>

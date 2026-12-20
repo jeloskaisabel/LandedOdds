@@ -48,6 +48,7 @@ h1 {
   background: #fff;
   border-radius: 8px;
   padding: 6px 10px;
+  min-height: 36px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -180,6 +181,23 @@ button.primary {
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px;
   margin-bottom: 12px;
+}
+
+.card small {
+  display: block;
+}
+
+.stale {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.outdated {
+  opacity: 0.55;
 }
 
 .card .big {
