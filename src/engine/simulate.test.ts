@@ -6,7 +6,8 @@ import type { SimInputs } from "./types";
 /**
  * Apparel example: FOB 10,000 USD (10 x 1000 units), GA 30%, IVA 14.94% on CIF+GA.
  * Freight of 1,500 USD is an assumed figure (the Detodo guide gives only FOB and GA).
- * Hand-checked landed cost: CIF 11,700; GA 3,510; IVA 2,272.374; fees 500; landed 17,982.374.
+ * Under DS 5646 (2026): CIF 11,700; GA 30%−5pp=25% on 10,000+150+20=10,170 -> 2,542.5;
+ * IVA 14.94% of 14,242.5 = 2,127.8295; fees 500; landed 16,870.3295.
  */
 const apparel: SimInputs = {
   fobUnitUsd: 10,
@@ -84,17 +85,17 @@ describe("simulate", () => {
   });
 
   it("computes real margin, probLoss, probTarget and payback for fixed inputs", () => {
-    // Hand check: landedUsd = 17,982.374; landedBs = 17,982.374 * 12 = 215,788.488.
-    // Revenue = 260,000 Bs. Profit = 44,211.512 Bs. Margin = 0.2048835...
-    // Payback = 215,788.488 / (260 * 100) = 8.299557 months (<= 10 months to sell).
+    // Hand check: landedUsd = 16,870.3295; landedBs = 16,870.3295 * 12 = 202,443.954.
+    // Revenue = 260,000 Bs. Margin = (260,000 − 202,443.954) / 202,443.954.
+    // Payback = 202,443.954 / (260 * 100) = 7.7863 months (<= 10 months to sell).
     const out = simulate({ ...apparel, feesPctOfFob: 0.05 }, { n: 500, seed: 1 });
-    const margin = (260000 - 215788.488) / 215788.488;
+    const margin = (260000 - 202443.954) / 202443.954;
     expect(out.realMargin.p10).toBeCloseTo(margin, 8);
     expect(out.realMargin.p50).toBeCloseTo(margin, 8);
     expect(out.realMargin.p90).toBeCloseTo(margin, 8);
     expect(out.probLoss).toBe(0);
     expect(out.probTarget).toBe(1);
-    expect(out.paybackMonths.p50).toBeCloseTo(215788.488 / 26000, 6);
+    expect(out.paybackMonths.p50).toBeCloseTo(202443.954 / 26000, 6);
     expect(out.paybackNeverPct).toBe(0);
     expect(out.drivers).toEqual([]); // nothing random
   });
@@ -111,14 +112,14 @@ describe("simulate", () => {
   });
 
   it("payback and probLoss agree when fxPay differs from fxSell", () => {
-    // Price 230 Bs: revenue 230,000 Bs > landedBs 215,788.488 -> profit and a finite payback.
+    // Price 230 Bs: revenue 230,000 Bs > landedBs 202,443.954 -> profit and a finite payback.
     // fxSell is not used by SPEC's core formulas.
     const out = simulate(
       { ...apparel, feesPctOfFob: 0.05, salePriceBs: 230, fxSell: 13.2 },
       { n: 100 },
     );
     expect(out.probLoss).toBe(0);
-    expect(out.paybackMonths.p50).toBeCloseTo(215788.488 / 23000, 6);
+    expect(out.paybackMonths.p50).toBeCloseTo(202443.954 / 23000, 6);
     expect(out.realMargin.p50).toBeGreaterThan(0);
   });
 
@@ -168,15 +169,15 @@ describe("simulate", () => {
     const base = simulate({ ...apparel, feesPctOfFob: 0.05 }, { n: 10 });
     const weakerBs = simulate({ ...apparel, feesPctOfFob: 0.05, fxPay: 13.2 }, { n: 10 });
     expect(weakerBs.realMargin.p50).toBeLessThan(base.realMargin.p50);
-    // landedBs = 17,982.374 * 13.2 = 237,367.3368; margin = (260,000 - 237,367.3368) / 237,367.3368.
-    expect(weakerBs.realMargin.p50).toBeCloseTo((260000 - 237367.3368) / 237367.3368, 8);
+    // landedBs = 16,870.3295 * 13.2 = 222,688.3494; margin = (260,000 - 222,688.3494) / 222,688.3494.
+    expect(weakerBs.realMargin.p50).toBeCloseTo((260000 - 222688.3494) / 222688.3494, 8);
 
     const pressured = simulate(
-      { ...apparel, feesPctOfFob: 0.05, contrabandPressure: 0.2 },
+      { ...apparel, feesPctOfFob: 0.05, contrabandPressure: 0.3 },
       { n: 10 },
     );
-    // Revenue drops 20%: 208,000 Bs < landedBs 215,788.488.
-    expect(pressured.realMargin.p50).toBeCloseTo((208000 - 215788.488) / 215788.488, 8);
+    // Revenue drops 30%: 182,000 Bs < landedBs 202,443.954.
+    expect(pressured.realMargin.p50).toBeCloseTo((182000 - 202443.954) / 202443.954, 8);
     expect(pressured.probLoss).toBe(1);
   });
 
@@ -186,7 +187,7 @@ describe("simulate", () => {
       expect(Number.isNaN(x)).toBe(false);
       expect(Number.isFinite(x)).toBe(true);
     }
-    expect(out.probLoss).toBe(0); // 600,000 Bs vs landedBs 431,576.976
+    expect(out.probLoss).toBe(0); // 600,000 Bs vs landedBs 404,887.9
     expect(out.realMargin.p50).toBeGreaterThan(0);
   });
 

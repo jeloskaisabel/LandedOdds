@@ -246,6 +246,10 @@ export function simulate(inputs: SimInputs, options: SimOptions = {}): SimOutput
       ivaRate: inputs.ivaRate,
       feesPctOfFob: v.feesPctOfFob,
       internalTransportUsd: transportUsd,
+      applyGeneralRegime: inputs.applyGeneralRegime,
+      gaCutPoints: inputs.gaCutPoints,
+      gaBaseFreightShare: inputs.gaBaseFreightShare,
+      gaBaseInsuranceShare: inputs.gaBaseInsuranceShare,
     });
 
     const pressure = Math.min(Math.max(v.contrabandPressure, 0), 1);

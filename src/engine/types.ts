@@ -21,12 +21,28 @@ export interface LandedCostInputs {
   feesPctOfFob?: number;
   /** Default 0. */
   internalTransportUsd?: number;
+  /**
+   * DS 5646 general regime (default true): GA = max(0, gaRate − gaCutPoints)
+   * over a GA base of FOB + 10% of freight + 10% of insurance. Set false for
+   * the plain SPEC formula (GA on CIF, no cut).
+   */
+  applyGeneralRegime?: boolean;
+  /** Percentage points cut from the nominal GA rate (default 0.05, DS 5646). */
+  gaCutPoints?: number;
+  /** Share of freight in the GA base (default 0.1, DS 5646). */
+  gaBaseFreightShare?: number;
+  /** Share of insurance in the GA base (default 0.1, DS 5646). */
+  gaBaseInsuranceShare?: number;
 }
 
 export interface LandedCostBreakdown {
   fobUsd: number;
   insuranceUsd: number;
   cifUsd: number;
+  /** GA base actually used (CIF, or FOB + 10% freight + 10% insurance under DS 5646). */
+  gaBaseUsd: number;
+  /** GA rate actually applied after the DS 5646 cut. */
+  effectiveGaRate: number;
   gaUsd: number;
   ivaUsd: number;
   feesUsd: number;
@@ -40,8 +56,13 @@ export interface SimInputs {
   /** Total freight in USD. */
   freightUsd: Range;
   insurancePctOfFob?: number;
-  /** Duty rate for the category (0–1). */
+  /** Nominal duty rate for the category (0–1); DS 5646 cut applies inside landedCost. */
   gaRate: Range;
+  /** See LandedCostInputs. Defaults: DS 5646 on, 5 pp cut, 10%/10% base shares. */
+  applyGeneralRegime?: boolean;
+  gaCutPoints?: number;
+  gaBaseFreightShare?: number;
+  gaBaseInsuranceShare?: number;
   ivaRate?: number;
   feesPctOfFob?: Range;
   /** Inland leg to La Paz; a triangular range models route delay risk. */
