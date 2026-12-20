@@ -111,8 +111,9 @@ Why: the 3-step stepper + 5 sub-questions with a "Siguiente" inside each step fe
 - Done: honest expiry headline (7/10 main, 9/10 renewal alternative), sentence-first/collapsible product box, category+condition under assumptions, duplicate cost tab removed, change line only after chip edits, localized ES/EN legal notes, screenshot progress (~15 s), rounded-payload number guard + DeepSeek reasoning disabled (Ultra-fast explain 0 retries, <1 s handler), real live Alibaba fixture.
 
 ## M5 — Deploy (target: 45 min)
-- [ ] Vercel project, `FIREWORKS_API_KEY` env var, public URL works in incognito
+- [x] Vercel project, `FIREWORKS_API_KEY` env var, public URL works in incognito
 - Check: `/demo-check` against the public URL
+- Done: production redeployed with FIREWORKS_API_KEY, ALLRATES_KEY and SEARCHAPI_KEY; public `/api/fx` returned live BCB 11.74 (2026-12-20), Alibaba returned live 5 results, classify/explain returned DeepSeek Ultra-fast in 580/456 ms, browser demo showed 7/10 + renewal 9/10 with live FX.
 
 ## M6 — Measured number (target: 45 min)
 - [x] `scripts/naive-vs-real.ts` over `data/sample-products.json` → table + summary (e.g., "naive margin overstates real margin by X points on average; Y of 20 products have >30% chance of loss")
@@ -121,10 +122,13 @@ Why: the 3-step stepper + 5 sub-questions with a "Siguiente" inside each step fe
 - Done: `scripts/naive-vs-real.ts` prints the 20-product table and summary; 5 rows verified with live Alibaba + Bolivia retail sources; measured summary copied to README.
 
 ## M7 — Submission (target: 4 h incl. video) — agent: storyteller, then qa-expert `/ship`
-- [ ] README: overview, screenshot, how it works, measured number, how Nexus was used, limits
+- [x] README: overview, screenshot, how it works, measured number, how Nexus was used, limits
 - [ ] Nexus usage screenshot (redacted) + `nexus claude usage` summary
+  - Partial: textual summary is in `docs/NEXUS-USAGE.md`; redacted terminal screenshot still needs to be attached.
 - [ ] Video (live voice) per docs/GUIA-ENTREGA.md
+  - Pending: requires live voice recording by the presenter.
 - [ ] Repo public, HackerSquad form submitted
+  - Pending: external repository visibility and submission form action.
 
 ## After submission (do not start before)
 - Alibaba keyword search with price tiers and MOQ via SearchAPI.io `engine=alibaba_search` (needs an account/key); 1688 and AliExpress via third-party APIs

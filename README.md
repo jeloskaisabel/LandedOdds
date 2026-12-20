@@ -6,6 +6,10 @@ LandedOdds is a profit-and-risk simulator for first-time importers and import ad
 
 > Built for the Fireworks AI Ultra-fast Buildathon (Dec 14–20, 2026), Indie track, open-weight models only, using Fireworks Nexus.
 
+![LandedOdds live builder](docs/screenshot.png)
+
+Live demo: https://landedodds.vercel.app
+
 ## How it works
 
 1. Describe the product in plain words ("bluetooth earbuds, 200 units, $3.20 each on Alibaba").
@@ -60,9 +64,19 @@ The table below covers the full 20-product dataset: the 5 verified rows plus **1
 
 Illustrative-scenario summary (15 illustrative rows only): naive average 102.3% vs. real p50 average −7.7%; 13 of 15 have more than 3 of 10 cases of loss. Full 20-product dataset: naive average 97.4% vs. real p50 average −9.7%; 17 of 20 above 30% loss risk. These are educational estimates from stated assumptions, not investment advice.
 
+## How Nexus was used
+
+LandedOdds was built end-to-end with Claude Code connected through Fireworks Nexus (`nexus claude`, model `auto`, open-weight models only). `docs/NEXUS-USAGE.md` records the milestone-by-milestone evidence: models Auto chose, calls, estimated cost, subagents, and the ultra-fast moments. `nexus claude usage` was used during the build to confirm the models serving each session.
+
+In the app, the same Fireworks API powers two server-side calls:
+
+- **Classify listing text** with DeepSeek V4.1 Flash 1017 Ultra-fast (live public measurement: 580 ms in production; 952–1081 ms in local benchmarks).
+- **Explain the engine JSON** with the same Ultra-fast router and a number-fidelity guard; a live production call returned in 456 ms with 0 retries.
+- Screenshot classification uses `kimi-k3`; Alibaba search uses SearchAPI.io; the dollar rate uses AllRatesToday/BCB. Keys stay server-side.
+
 ## Status
 
-Work in progress. See [SPEC.md](SPEC.md) for the full spec and [CLAUDE.md](CLAUDE.md) for development rules.
+Feature-complete for the buildathon demo. See [SPEC.md](SPEC.md) for scope, [PLAN.md](PLAN.md) for milestone status and [docs/NEXUS-USAGE.md](docs/NEXUS-USAGE.md) for build evidence.
 
 ## Limits
 
