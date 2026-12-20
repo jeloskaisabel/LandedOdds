@@ -5,7 +5,7 @@ Run `/next` in Claude Code to pick up the first unchecked item.
 
 ## M1 — Scaffold (target: 30 min)
 - [x] Vite + React + TypeScript app, vitest, Recharts, tsx for scripts
-- [ ] Scripts: `dev`, `build`, `test`, `measure`
+- [x] Scripts: `dev`, `build`, `test`, `measure`
 - [ ] `src/engine/`, `src/ui/`, `api/`, `scripts/` folders; data imported from `data/*.json`
 - Check: `npm run build` and `npm test` pass (one placeholder test)
 
