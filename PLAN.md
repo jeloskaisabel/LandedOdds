@@ -4,7 +4,7 @@ Work top to bottom. Each milestone ends with a commit. Do not start the next one
 Run `/next` in Claude Code to finish the first unfinished milestone (all its items), verify, commit and push.
 After each milestone, add a row to docs/NEXUS-USAGE.md with the output of `nexus claude usage`.
 
-Time plan (Bolivia, Sun Dec 20): D done 14:30 · D2 15:30–16:45 · L 16:45–17:30 · M4 17:30–18:30 · M5 18:30–19:00 · M6 skipped unless time (use 3 worked examples instead) · M7 19:00–23:00 · buffer to 00:59.
+Time plan (Bolivia, Sun Dec 20): D done 14:30 · D2 15:30–16:45 · L 16:45–17:45 · M4 17:45–18:45 · I 18:45–19:30 · M5 19:30–20:00 · M6 skipped unless time (use 3 worked examples instead) · M7 20:00–23:30 (README 20–21, video 21–23, form 23–23:30) · buffer to 00:59. If I is not done by 19:30, ship with the demo fixtures and keep the live search as 'next'.
 Hard rule: if M4 is not working by 18:00, ship with the engine-only report and move on.
 
 ## M1 — Scaffold (target: 30 min)
@@ -68,6 +68,13 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - [ ] App still completes the flow with the API down (manual category + template report)
 - [ ] docs/ai-examples.md with 3 real request/response pairs (no key)
 - Check: key never in `dist/` (`grep -r fw_ dist/` empty); report contains no number that is not in the engine JSON
+
+## I — Live data integrations (target: 45 min) — agent: ai-engineer + frontend-developer
+- [ ] `api/fx.ts`: GET https://allratestoday.com/api/v1/central-bank/bcbol/latest?source=USD&target=BOB with `Authorization: Bearer $ALLRATES_KEY`. Return { rate, rate_date, stale }. Cache 6 h in memory. On failure fall back to data/fx.json and show its date. The FX chip reads "Dólar 11,74 · BCB 20/12/2026".
+- [ ] `api/alibaba.ts`: GET https://www.searchapi.io/api/v1/search?engine=alibaba_search&q=<query>&api_key=$SEARCHAPI_KEY (key server-side only). Return top 5 { title, image, price_tiers, minimum_order, unit, supplier { name, country, years, verified } }. In step 1, "Buscar en Alibaba" shows 5 cards; picking one prefills product, FOB tiers (min/max from tiers) and MOQ. Save one real response to docs/demo/alibaba-earbuds.json and use it when the key is missing or the trial is used up (the demo must never depend on the live API).
+- [ ] Rate-limit: max 1 Alibaba search per 3 s per browser, and cache identical queries for the session (trial = 100 requests).
+- [ ] Keys never reach the client: check `grep -r "SEARCHAPI\|ALLRATES" dist/` is empty.
+- Check: both endpoints work with and without keys (fallbacks), tsc/tests/build green.
 
 ## M5 — Deploy (target: 45 min)
 - [ ] Vercel project, `FIREWORKS_API_KEY` env var, public URL works in incognito
