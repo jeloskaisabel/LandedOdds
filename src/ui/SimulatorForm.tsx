@@ -1,20 +1,34 @@
-import { CATEGORIES, fxData, type Category } from "../data";
+import { useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Factory,
+  Headphones,
+  Package,
+  Puzzle,
+  Shirt,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+
+import { CATEGORIES, categoryById, fxData, type Category } from "../data";
+import {
+  DEFAULT_ROUTE_ID,
+  routeById,
+  routeTransport,
+  ROUTES,
+  type Route,
+} from "../data/routes";
 import { fill, type Lang, type Strings } from "./i18n";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NumberInput } from "@/components/ui/number-input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 export interface FormState {
   productText: string;
   categoryId: string;
+  routeId: string;
   units: number;
   fobMin: number;
   fobMode: number;
@@ -22,7 +36,10 @@ export interface FormState {
   freightMin: number;
   freightMode: number;
   freightMax: number;
+  /** Inland leg to La Paz (USD per shipment): min / likely / max (route + delay risk). */
+  transportMin: number;
   internalTransportUsd: number;
+  transportMax: number;
   gaRatePct: number;
   saleMin: number;
   saleMode: number;
@@ -36,21 +53,81 @@ export interface FormState {
   targetPct: number;
 }
 
+/** Automatic uncertainty around the single numbers the guided flow asks for. */
+export const AUTO_FOB_SPREAD = 0.1;
+export const AUTO_SALE_DOWN = 0.2;
+export const AUTO_SALE_UP = 0.1;
+
+const round2 = (v: number) => Math.round(v * 100) / 100;
+
+export function withAutoFob(f: FormState, mode: number): FormState {
+  return {
+    ...f,
+    fobMode: mode,
+    fobMin: round2(mode * (1 - AUTO_FOB_SPREAD)),
+    fobMax: round2(mode * (1 + AUTO_FOB_SPREAD)),
+  };
+}
+
+export function withAutoSale(f: FormState, mode: number): FormState {
+  return {
+    ...f,
+    saleMode: mode,
+    saleMin: round2(mode * (1 - AUTO_SALE_DOWN)),
+    saleMax: round2(mode * (1 + AUTO_SALE_UP)),
+  };
+}
+
+function categoryFreight(
+  cat: Category,
+): Pick<FormState, "freightMin" | "freightMode" | "freightMax"> {
+  const [min, mode, max] = cat.freightUsdRange;
+  return { freightMin: min, freightMode: mode, freightMax: max };
+}
+
+/** Category and route together decide freight, duty, inland transport and delay risk. */
+export function applyRoute(f: FormState, cat: Category, routeId: string): FormState {
+  const route = routeById(routeId);
+  const rt = routeTransport(cat, route);
+  return {
+    ...f,
+    routeId: route.id,
+    ...categoryFreight(cat),
+    internalTransportUsd: round2(rt.range.mode),
+    transportMin: round2(rt.range.min),
+    transportMax: round2(rt.range.max),
+  };
+}
+
+export function applyCategory(f: FormState, cat: Category): FormState {
+  return {
+    ...applyRoute(f, cat, f.routeId),
+    categoryId: cat.id,
+    gaRatePct: Math.round(((cat.gaRange[0] + cat.gaRange[1]) / 2) * 100),
+  };
+}
+
 /** Demo defaults match sample product #1 (bluetooth earbuds). */
 export function initialForm(): FormState {
   const cat = CATEGORIES[0];
-  return {
+  const route = routeById(DEFAULT_ROUTE_ID);
+  const rt = routeTransport(cat, route);
+  const base: FormState = {
     productText: "",
     categoryId: cat.id,
+    routeId: route.id,
     units: 200,
-    fobMin: 2.8,
+    fobMin: 0,
     fobMode: 3.2,
-    fobMax: 4,
+    fobMax: 0,
     ...categoryFreight(cat),
+    transportMin: round2(rt.range.min),
+    internalTransportUsd: round2(rt.range.mode),
+    transportMax: round2(rt.range.max),
     gaRatePct: Math.round(((cat.gaRange[0] + cat.gaRange[1]) / 2) * 100),
-    saleMin: 60,
+    saleMin: 0,
     saleMode: 80,
-    saleMax: 100,
+    saleMax: 0,
     unitsPerMonth: 40,
     fxToday: fxData.official,
     fxPayMin: fxData.suggestedScenario.min,
@@ -59,18 +136,39 @@ export function initialForm(): FormState {
     contrabandPct: 0,
     targetPct: 30,
   };
+  return withAutoSale(withAutoFob(base, base.fobMode), base.saleMode);
 }
 
 /** The example the hero button loads: bluetooth earbuds from Alibaba. */
 export const EXAMPLE_PRODUCT_TEXT =
   "Audífonos bluetooth, 200 unidades, $us 3,20 c/u en Alibaba";
 
-function categoryFreight(
-  cat: Category,
-): Pick<FormState, "freightMin" | "freightMode" | "freightMax" | "internalTransportUsd"> {
-  const [min, mode, max] = cat.freightUsdRange;
-  return { freightMin: min, freightMode: mode, freightMax: max, internalTransportUsd: cat.internalTransportUsd };
-}
+export type ExampleKey = "earbuds" | "toys" | "apparel" | "tools";
+
+export const EXAMPLE_CHIPS: Array<{
+  key: ExampleKey;
+  text: string;
+  categoryId: string;
+  units: number;
+  fob: number;
+  sale: number;
+}> = [
+  { key: "earbuds", text: EXAMPLE_PRODUCT_TEXT, categoryId: "electronics_small", units: 200, fob: 3.2, sale: 80 },
+  { key: "toys", text: "Juguetes didácticos, 300 unidades, $us 2,50 c/u en Alibaba", categoryId: "toys", units: 300, fob: 2.5, sale: 110 },
+  { key: "apparel", text: "Poleras de algodón, 200 unidades, $us 4,50 c/u en Alibaba", categoryId: "apparel", units: 200, fob: 4.5, sale: 180 },
+  { key: "tools", text: "Juego de destornilladores, 150 unidades, $us 6,00 c/u en Alibaba", categoryId: "tools_hardware", units: 150, fob: 6, sale: 200 },
+];
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  electronics_small: Headphones,
+  toys: Puzzle,
+  tools_hardware: Wrench,
+  apparel: Shirt,
+  machinery: Factory,
+  raw_materials: Package,
+};
+
+const LAST_SCREEN = 4;
 
 function Field({
   label,
@@ -164,12 +262,41 @@ function TriField({
   );
 }
 
-function SectionHeading({ no, title }: { no: string; title: string }) {
+/** One big question per screen: large monospace input with its unit. */
+function BigQuestion({
+  id,
+  title,
+  hint,
+  unit,
+  value,
+  onChange,
+  step,
+}: {
+  id: string;
+  title: string;
+  hint: string;
+  unit: string;
+  value: number;
+  onChange: (v: number) => void;
+  step: number;
+}) {
   return (
-    <h3 className="flex items-baseline gap-2 border-b border-border pb-2">
-      <span className="font-mono text-xs text-primary-text">{no}</span>
-      <span className="text-base font-semibold text-foreground">{title}</span>
-    </h3>
+    <div className="flex flex-col gap-3">
+      <Label htmlFor={id} className="text-xl font-semibold leading-snug text-foreground">
+        {title}
+      </Label>
+      <div className="flex items-end gap-3">
+        <NumberInput
+          id={id}
+          value={value}
+          onValueChange={onChange}
+          step={step}
+          className="h-14 max-w-[12rem] font-mono text-2xl font-medium tabular-nums"
+        />
+        <span className="pb-3 font-mono text-sm text-muted-foreground">{unit}</span>
+      </div>
+      <p className="text-sm text-muted-foreground">{hint}</p>
+    </div>
   );
 }
 
@@ -180,6 +307,8 @@ export function SimulatorForm({
   lang,
   errors,
   onSubmit,
+  screen,
+  setScreen,
 }: {
   form: FormState;
   setForm: (f: FormState) => void;
@@ -187,167 +316,377 @@ export function SimulatorForm({
   lang: Lang;
   errors: string[];
   onSubmit: () => void;
+  screen: number;
+  setScreen: (n: number) => void;
 }) {
   const t = strings.form;
-  const cat = CATEGORIES.find((c) => c.id === form.categoryId) ?? CATEGORIES[0];
+  const [stepError, setStepError] = useState<string | null>(null);
+  const cat = categoryById(form.categoryId) ?? CATEGORIES[0];
+  const route = routeById(form.routeId);
+  const rt = routeTransport(cat, route);
   const patch = (p: Partial<FormState>) => setForm({ ...form, ...p });
+  const labels: [string, string, string] = [t.min, t.mode, t.max];
+
+  const next = () => {
+    setStepError(null);
+    if (screen === 1 && form.units < 1) {
+      setStepError(t.validationUnits);
+      return;
+    }
+    if (screen === 2 && form.fobMode <= 0) {
+      setStepError(t.validationPositive);
+      return;
+    }
+    if (screen === 3 && form.saleMode <= 0) {
+      setStepError(t.validationPositive);
+      return;
+    }
+    setScreen(Math.min(screen + 1, LAST_SCREEN));
+  };
+
+  const back = () => {
+    setStepError(null);
+    setScreen(Math.max(screen - 1, 0));
+  };
+
+  const pickChip = (chip: (typeof EXAMPLE_CHIPS)[number]) => {
+    const nextCat = categoryById(chip.categoryId) ?? cat;
+    let f = applyCategory(form, nextCat);
+    f = withAutoFob(f, chip.fob);
+    f = withAutoSale(f, chip.sale);
+    setForm({ ...f, units: chip.units, productText: chip.text });
+  };
+
+  const qNumber = screen + 1;
 
   return (
     <form
       className="flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit();
+        if (screen < LAST_SCREEN) next();
+        else onSubmit();
       }}
     >
-      <h2 id="form-heading" className="text-lg font-semibold text-foreground">
-        {t.heading}
-      </h2>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="form-heading" className="text-lg font-semibold text-foreground">
+          {t.heading}
+        </h2>
+        <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+          {screen === 0 ? fill(t.stepOf, { n: 1 }) : fill(t.questionOf, { n: qNumber - 1 })}
+        </span>
+      </div>
 
-      <section className="flex flex-col gap-4" aria-labelledby="form-product">
-        <SectionHeading no="01" title={t.sectionProduct} />
-        <Field label={t.productText} id="productText">
-          <Textarea
-            id="productText"
-            rows={2}
-            placeholder={t.productTextHint}
-            value={form.productText}
-            onChange={(e) => patch({ productText: e.target.value })}
-          />
-        </Field>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label={t.category} id="category">
-            <Select
-              value={form.categoryId}
-              onValueChange={(v) => {
-                const next = CATEGORIES.find((c) => c.id === v) ?? CATEGORIES[0];
-                patch({
-                  categoryId: next.id,
-                  ...categoryFreight(next),
-                  gaRatePct: Math.round(((next.gaRange[0] + next.gaRange[1]) / 2) * 100),
-                });
+      {screen === 0 && (
+        <section className="flex flex-col gap-5" aria-labelledby="q1-title">
+          <div className="flex flex-col gap-3">
+            <Label htmlFor="productText" id="q1-title" className="text-xl font-semibold leading-snug text-foreground">
+              {t.q1.title}
+            </Label>
+            <Textarea
+              id="productText"
+              rows={2}
+              placeholder={t.productTextHint}
+              value={form.productText}
+              onChange={(e) => patch({ productText: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  next();
+                }
               }}
-            >
-              <SelectTrigger id="category" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {CATEGORIES.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {lang === "es" ? c.es : c.en}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <NumberField
-            id="gaRate"
-            label={t.dutyRate}
-            value={form.gaRatePct}
-            onChange={(v) => patch({ gaRatePct: v })}
-            hint={fill(t.dutyHint, {
-              min: Math.round(cat.gaRange[0] * 100),
-              max: Math.round(cat.gaRange[1] * 100),
-            })}
-          />
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <NumberField id="units" label={t.units} value={form.units} onChange={(v) => patch({ units: v })} />
-          <NumberField
-            id="unitsPerMonth"
-            label={t.unitsPerMonth}
-            value={form.unitsPerMonth}
-            onChange={(v) => patch({ unitsPerMonth: v })}
-          />
-        </div>
-      </section>
+            />
+            <p className="text-sm text-muted-foreground">{t.q1.hint}</p>
+          </div>
 
-      <section className="flex flex-col gap-4" aria-labelledby="form-numbers">
-        <SectionHeading no="02" title={t.sectionNumbers} />
-        <TriField
-          id="fob"
-          label={t.fob}
-          values={[form.fobMin, form.fobMode, form.fobMax]}
-          onChange={(v) => patch({ fobMin: v[0], fobMode: v[1], fobMax: v[2] })}
-          labels={[t.min, t.mode, t.max]}
-          step={0.1}
-        />
-        <TriField
-          id="freight"
-          label={t.freight}
-          values={[form.freightMin, form.freightMode, form.freightMax]}
-          onChange={(v) => patch({ freightMin: v[0], freightMode: v[1], freightMax: v[2] })}
-          labels={[t.min, t.mode, t.max]}
+          <div className="flex flex-col gap-2">
+            <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+              {t.q1.examplesLabel}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {EXAMPLE_CHIPS.map((chip) => (
+                <Button
+                  key={chip.key}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => pickChip(chip)}
+                >
+                  {t.q1.chips[chip.key]}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-sm font-medium text-foreground">{t.q1.categoryLabel}</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {CATEGORIES.map((c) => {
+                const Icon = CATEGORY_ICONS[c.id] ?? Package;
+                const selected = c.id === form.categoryId;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setForm(applyCategory(form, c))}
+                    className={`flex flex-col items-start gap-2 rounded-[var(--radius-md)] border p-3 text-left transition-colors duration-150 ${
+                      selected
+                        ? "border-primary bg-card shadow-(--pill-edge)"
+                        : "border-border bg-card/60 hover:bg-card"
+                    }`}
+                  >
+                    <Icon
+                      className={`size-5 ${selected ? "text-primary-text" : "text-muted-foreground"}`}
+                      aria-hidden
+                    />
+                    <span className="text-sm font-medium leading-snug text-foreground">
+                      {(lang === "es" ? c.es : c.en).split(" (")[0]}
+                    </span>
+                    <span className="font-mono text-[0.6875rem] text-muted-foreground">
+                      GA {Math.round(c.gaRange[0] * 100)}–{Math.round(c.gaRange[1] * 100)}%
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-muted-foreground">{t.q1.categoryHint}</p>
+          </fieldset>
+        </section>
+      )}
+
+      {screen === 1 && (
+        <BigQuestion
+          id="units"
+          title={t.q2.title}
+          hint={t.q2.hint}
+          unit={t.q2.unit}
+          value={form.units}
+          onChange={(v) => patch({ units: v })}
           step={10}
         />
-        <TriField
-          id="sale"
-          label={t.salePrice}
-          values={[form.saleMin, form.saleMode, form.saleMax]}
-          onChange={(v) => patch({ saleMin: v[0], saleMode: v[1], saleMax: v[2] })}
-          labels={[t.min, t.mode, t.max]}
-          step={5}
-        />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <NumberField
-            id="internalTransport"
-            label={`${t.internalTransport} (${t.assumption})`}
-            value={form.internalTransportUsd}
-            onChange={(v) => patch({ internalTransportUsd: v })}
-            hint={t.inlandHint}
-            step={10}
-          />
-          <NumberField
-            id="contraband"
-            label={t.contraband}
-            value={form.contrabandPct}
-            onChange={(v) => patch({ contrabandPct: v })}
-            hint={fill(t.contrabandHint, { risk: strings.risk[cat.contrabandRisk] })}
-          />
-        </div>
-        <TriField
-          id="fxPay"
-          label={t.fxPay}
-          values={[form.fxPayMin, form.fxPayMode, form.fxPayMax]}
-          onChange={(v) => patch({ fxPayMin: v[0], fxPayMode: v[1], fxPayMax: v[2] })}
-          labels={[t.min, t.mode, t.max]}
+      )}
+
+      {screen === 2 && (
+        <BigQuestion
+          id="fobMode"
+          title={t.q3.title}
+          hint={t.q3.hint}
+          unit={t.q3.unit}
+          value={form.fobMode}
+          onChange={(v) => setForm(withAutoFob(form, v))}
           step={0.1}
         />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <NumberField
-            id="fxToday"
-            label={t.fxToday}
-            value={form.fxToday}
-            onChange={(v) => patch({ fxToday: v })}
-            hint={fill(t.fxHint, {
-              date: fxData.asOf,
-              official: fxData.official.toLocaleString(lang === "es" ? "es-BO" : "en-US"),
-            })}
-            step={0.01}
-          />
-          <NumberField
-            id="target"
-            label={t.target}
-            value={form.targetPct}
-            onChange={(v) => patch({ targetPct: v })}
-          />
-        </div>
-      </section>
+      )}
 
-      {errors.length > 0 && (
+      {screen === 3 && (
+        <BigQuestion
+          id="saleMode"
+          title={t.q4.title}
+          hint={t.q4.hint}
+          unit={t.q4.unit}
+          value={form.saleMode}
+          onChange={(v) => setForm(withAutoSale(form, v))}
+          step={5}
+        />
+      )}
+
+      {screen === 4 && (
+        <section className="flex flex-col gap-6" aria-labelledby="q5-title">
+          <div className="flex flex-col gap-3">
+            <Label htmlFor="unitsPerMonth" id="q5-title" className="text-xl font-semibold leading-snug text-foreground">
+              {t.q5.title}
+            </Label>
+            <div className="flex items-center gap-4">
+              <input
+                id="unitsPerMonth"
+                type="range"
+                min={5}
+                max={300}
+                step={5}
+                value={Math.min(Math.max(form.unitsPerMonth, 5), 300)}
+                onChange={(e) => patch({ unitsPerMonth: Number(e.target.value) })}
+                className="h-2 w-full max-w-xs cursor-pointer accent-[var(--primary)]"
+              />
+              <span className="font-mono text-lg font-medium tabular-nums text-foreground">
+                {form.unitsPerMonth}
+              </span>
+              <span className="font-mono text-xs text-muted-foreground">{t.q5.unit}</span>
+            </div>
+            <p className="text-sm text-muted-foreground">{t.q5.hint}</p>
+          </div>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-sm font-medium text-foreground">{t.q5.routeLabel}</legend>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {ROUTES.map((r: Route) => {
+                const selected = r.id === form.routeId;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setForm(applyRoute(form, cat, r.id))}
+                    className={`flex flex-col items-start gap-1 rounded-[var(--radius-md)] border p-3 text-left transition-colors duration-150 ${
+                      selected
+                        ? "border-primary bg-card shadow-(--pill-edge)"
+                        : "border-border bg-card/60 hover:bg-card"
+                    }`}
+                  >
+                    <span className="text-sm font-medium leading-snug text-foreground">
+                      {r.label[lang]}
+                    </span>
+                    {r.roadKmToLaPaz !== null ? (
+                      <span className="font-mono text-[0.6875rem] text-muted-foreground">
+                        {fill(t.q5.routeKm, { km: r.roadKmToLaPaz })}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs leading-snug text-muted-foreground">
+              {fill(
+                rt.container ? t.q5.routeContainer : t.q5.routeConsolidated,
+                { max: route.delayDays.max, perDay: rt.perDayUsd, free: rt.freeDays },
+              )}
+            </p>
+            <p className="text-xs text-muted-foreground">{t.q5.routeHint}</p>
+          </fieldset>
+
+          <p className="rounded-[var(--radius-md)] bg-(--field) px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+            {t.uncertainty}
+          </p>
+
+          <details className="rounded-[var(--radius-md)] border border-border bg-card/60 px-3 py-2">
+            <summary className="cursor-pointer text-sm font-medium text-foreground">
+              {t.advanced}
+            </summary>
+            <p className="mt-1 text-xs text-muted-foreground">{t.advancedHint}</p>
+            <div className="mt-4 flex flex-col gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <NumberField
+                  id="gaRate"
+                  label={t.dutyRate}
+                  value={form.gaRatePct}
+                  onChange={(v) => patch({ gaRatePct: v })}
+                  hint={fill(t.dutyHint, {
+                    min: Math.round(cat.gaRange[0] * 100),
+                    max: Math.round(cat.gaRange[1] * 100),
+                  })}
+                />
+                <NumberField
+                  id="contraband"
+                  label={t.contraband}
+                  value={form.contrabandPct}
+                  onChange={(v) => patch({ contrabandPct: v })}
+                  hint={fill(t.contrabandHint, { risk: strings.risk[cat.contrabandRisk] })}
+                />
+              </div>
+              <TriField
+                id="fob"
+                label={t.fob}
+                values={[form.fobMin, form.fobMode, form.fobMax]}
+                onChange={(v) => patch({ fobMin: v[0], fobMode: v[1], fobMax: v[2] })}
+                labels={labels}
+                step={0.1}
+              />
+              <TriField
+                id="sale"
+                label={t.salePrice}
+                values={[form.saleMin, form.saleMode, form.saleMax]}
+                onChange={(v) => patch({ saleMin: v[0], saleMode: v[1], saleMax: v[2] })}
+                labels={labels}
+                step={5}
+              />
+              <TriField
+                id="freight"
+                label={t.freight}
+                values={[form.freightMin, form.freightMode, form.freightMax]}
+                onChange={(v) => patch({ freightMin: v[0], freightMode: v[1], freightMax: v[2] })}
+                labels={labels}
+                step={10}
+              />
+              <div>
+                <TriField
+                  id="transport"
+                  label={`${t.internalTransport} (${t.assumption})`}
+                  values={[form.transportMin, form.internalTransportUsd, form.transportMax]}
+                  onChange={(v) =>
+                    patch({ transportMin: v[0], internalTransportUsd: v[1], transportMax: v[2] })
+                  }
+                  labels={labels}
+                  step={10}
+                />
+                <p className="mt-1 text-xs leading-snug text-muted-foreground">{t.inlandHint}</p>
+              </div>
+              <TriField
+                id="fxPay"
+                label={t.fxPay}
+                values={[form.fxPayMin, form.fxPayMode, form.fxPayMax]}
+                onChange={(v) => patch({ fxPayMin: v[0], fxPayMode: v[1], fxPayMax: v[2] })}
+                labels={labels}
+                step={0.1}
+              />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <NumberField
+                  id="fxToday"
+                  label={t.fxToday}
+                  value={form.fxToday}
+                  onChange={(v) => patch({ fxToday: v })}
+                  hint={fill(t.fxHint, {
+                    date: fxData.asOf,
+                    official: fxData.official.toLocaleString(lang === "es" ? "es-BO" : "en-US"),
+                  })}
+                  step={0.01}
+                />
+                <NumberField
+                  id="target"
+                  label={t.target}
+                  value={form.targetPct}
+                  onChange={(v) => patch({ targetPct: v })}
+                />
+              </div>
+            </div>
+          </details>
+        </section>
+      )}
+
+      {(stepError || errors.length > 0) && (
         <div className="rounded-[var(--radius-md)] border border-destructive/40 bg-destructive/5 p-3" role="alert">
-          <strong className="text-sm font-semibold text-destructive-text">{t.errors}</strong>
-          <ul className="mt-1 list-inside list-disc text-sm text-destructive-text">
-            {errors.map((e) => (
-              <li key={e}>{e}</li>
-            ))}
-          </ul>
+          {stepError ? (
+            <p className="text-sm font-medium text-destructive-text">{stepError}</p>
+          ) : (
+            <>
+              <strong className="text-sm font-semibold text-destructive-text">{t.errors}</strong>
+              <ul className="mt-1 list-inside list-disc text-sm text-destructive-text">
+                {errors.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       )}
 
-      <Button type="submit" size="lg" className="w-full">
-        {t.simulate}
-      </Button>
+      <div className="flex items-center gap-3">
+        {screen > 0 && (
+          <Button type="button" variant="outline" size="lg" onClick={back}>
+            <ArrowLeft className="size-4" aria-hidden />
+            {t.back}
+          </Button>
+        )}
+        {screen < LAST_SCREEN ? (
+          <Button type="submit" size="lg" className="flex-1 sm:flex-none">
+            {t.next}
+            <ArrowRight className="size-4" aria-hidden />
+          </Button>
+        ) : (
+          <Button type="submit" size="lg" className="flex-1">
+            {t.simulate}
+          </Button>
+        )}
+      </div>
     </form>
   );
 }

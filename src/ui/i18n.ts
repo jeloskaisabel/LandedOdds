@@ -38,6 +38,57 @@ const es = {
     min: "mín",
     mode: "probable",
     max: "máx",
+    stepOf: "Paso {n} de 3",
+    questionOf: "Pregunta {n} de 4",
+    back: "Atrás",
+    next: "Siguiente",
+    uncertainty:
+      "Probamos 10.000 escenarios con variaciones realistas: FOB ±10 %, precio de venta −20 %/+10 %, flete y tipo de cambio de los datos.",
+    advanced: "Ajustes avanzados (para asesores)",
+    advancedHint:
+      "Rangos mín/probable/máx, flete, transporte a La Paz, tipo de cambio, contrabando, margen objetivo y arancel.",
+    validationUnits: "Ingresa al menos 1 unidad.",
+    validationPositive: "Ingresa un número mayor que 0.",
+    q1: {
+      title: "¿Qué quieres traer?",
+      hint: "Descríbelo como lo dirías por WhatsApp: qué es, cuántas unidades y a qué precio en China.",
+      examplesLabel: "O empieza con un ejemplo",
+      chips: {
+        earbuds: "Audífonos bluetooth",
+        toys: "Juguetes",
+        apparel: "Ropa y textiles",
+        tools: "Herramientas",
+      },
+      categoryLabel: "¿En qué categoría cae?",
+      categoryHint: "El arancel y el flete salen de esta categoría. En el próximo hito la IA la sugiere sola.",
+    },
+    q2: {
+      title: "¿Cuántas unidades vas a importar?",
+      hint: "Un pedido de principiante suele ir de 50 a 500 unidades.",
+      unit: "unidades",
+    },
+    q3: {
+      title: "¿Cuánto pagas por unidad en China?",
+      hint: "El precio FOB en dólares, sin flete.",
+      unit: "$us por unidad",
+    },
+    q4: {
+      title: "¿A cuánto lo venderías en Bolivia?",
+      hint: "El precio al que lo ofreces en bolivianos.",
+      unit: "Bs por unidad",
+    },
+    q5: {
+      title: "¿Cuántos vendes por mes?",
+      hint: "Una estimación basta: el motor la trata como un rango.",
+      unit: "unidades por mes",
+      routeLabel: "¿Por dónde llega?",
+      routeHint: "Cambia el costo del tramo a La Paz y el riesgo de demora por bloqueos.",
+      routeContainer:
+        "Hasta {max} días de demora por bloqueos. La estadía cuesta $us {perDay} por día por contenedor después de {free} días gratis (supuesto).",
+      routeConsolidated:
+        "Hasta {max} días de demora por bloqueos. Cada día extra suma $us {perDay} al transporte (supuesto editable).",
+      routeKm: "{km} km por carretera hasta La Paz.",
+    },
   },
   risk: { low: "bajo", medium: "medio", high: "alto" },
   results: {
@@ -131,9 +182,25 @@ const es = {
       copy: "Copiar para WhatsApp",
     },
     months: "{n} meses",
+    journey: {
+      origin: "Shanghái",
+      destination: "La Paz",
+      sea: "Flete",
+      customs: "Aduana",
+      inland: "Transporte",
+    },
+    whatIf: {
+      heading: "¿Y si…?",
+      hint: "Mueve los controles: el motor vuelve a simular 10.000 escenarios al instante.",
+      fx: "¿Y si el dólar sube?",
+      fxValue: "+Bs {v} por $us",
+      sale: "¿Y si vendes más barato?",
+      saleValue: "−{v} %",
+      reset: "Restablecer",
+    },
     source: "Todos los números salen del motor (semilla {seed}, {n} escenarios).",
     limits:
-      "Aranceles por categoría (confirma con un despachante). No modela stock sin vender, almacenaje ni crédito fiscal. No es asesoría financiera ni legal.",
+      "Aranceles por categoría (confirma con un despachante). No modela stock sin vender, almacenaje ni crédito fiscal. Rutas, demoras y transportes son supuestos editables. No es asesoría financiera ni legal.",
   },
   validation: {
     fields: {
@@ -217,6 +284,57 @@ const en: Strings = {
     min: "min",
     mode: "likely",
     max: "max",
+    stepOf: "Step {n} of 3",
+    questionOf: "Question {n} of 4",
+    back: "Back",
+    next: "Next",
+    uncertainty:
+      "We test 10,000 scenarios with realistic variations: FOB ±10 %, sale price −20 %/+10 %, freight and exchange rate from the data.",
+    advanced: "Advanced settings (for advisors)",
+    advancedHint:
+      "Min/likely/max ranges, freight, inland transport to La Paz, exchange rate, contraband, target margin and duty.",
+    validationUnits: "Enter at least 1 unit.",
+    validationPositive: "Enter a number greater than 0.",
+    q1: {
+      title: "What do you want to bring in?",
+      hint: "Describe it the way you would on WhatsApp: what it is, how many units and the price in China.",
+      examplesLabel: "Or start from an example",
+      chips: {
+        earbuds: "Bluetooth earbuds",
+        toys: "Toys",
+        apparel: "Apparel and textiles",
+        tools: "Hardware and tools",
+      },
+      categoryLabel: "Which category is it in?",
+      categoryHint: "Duty and freight come from this category. In the next milestone the AI picks it for you.",
+    },
+    q2: {
+      title: "How many units will you import?",
+      hint: "A first-time order is usually 50 to 500 units.",
+      unit: "units",
+    },
+    q3: {
+      title: "How much do you pay per unit in China?",
+      hint: "The FOB price in US dollars, without freight.",
+      unit: "$ per unit",
+    },
+    q4: {
+      title: "How much would you sell it for in Bolivia?",
+      hint: "The price you would offer in bolivianos.",
+      unit: "Bs per unit",
+    },
+    q5: {
+      title: "How many do you sell per month?",
+      hint: "An estimate is enough: the engine treats it as a range.",
+      unit: "units per month",
+      routeLabel: "Where does it arrive?",
+      routeHint: "Changes the cost of the leg to La Paz and the delay risk from blockades.",
+      routeContainer:
+        "Up to {max} days of delay from blockades. Storage costs $us {perDay} per day per container after {free} free days (assumption).",
+      routeConsolidated:
+        "Up to {max} days of delay from blockades. Each extra day adds $us {perDay} to transport (editable assumption).",
+      routeKm: "{km} km by road to La Paz.",
+    },
   },
   risk: { low: "low", medium: "medium", high: "high" },
   results: {
@@ -310,9 +428,25 @@ const en: Strings = {
       copy: "Copy for WhatsApp",
     },
     months: "{n} months",
+    journey: {
+      origin: "Shanghai",
+      destination: "La Paz",
+      sea: "Freight",
+      customs: "Customs",
+      inland: "Inland",
+    },
+    whatIf: {
+      heading: "What if…?",
+      hint: "Move the controls: the engine re-runs 10,000 scenarios instantly.",
+      fx: "What if the dollar rises?",
+      fxValue: "+Bs {v} per $",
+      sale: "What if you sell cheaper?",
+      saleValue: "−{v} %",
+      reset: "Reset",
+    },
     source: "Every number comes from the engine (seed {seed}, {n} scenarios).",
     limits:
-      "Category-level duties (confirm with a customs agent). Does not model unsold stock, warehousing or input VAT credit. Not financial or legal advice.",
+      "Category-level duties (confirm with a customs agent). Does not model unsold stock, warehousing or input VAT credit. Routes, delays and inland transport are editable assumptions. Not financial or legal advice.",
   },
   validation: {
     fields: {
