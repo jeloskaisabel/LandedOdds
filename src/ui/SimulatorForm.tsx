@@ -1,16 +1,20 @@
 import type { SimOutputs } from "../engine";
+import { legalCheck } from "../data/legal";
 import { AssumptionsPanel } from "./AssumptionsPanel";
 import type { ExampleKey } from "./examples";
 import type { FormState } from "./form";
 import { type Lang, type Strings } from "./i18n";
+import { LegalWarnings } from "./LegalWarnings";
 import type { LastEdit } from "./live";
 import { OrderSentence } from "./OrderSentence";
 import type { Plan } from "./plan";
 import { ProductBox } from "./ProductBox";
 
 /**
- * Left column: product box, the editable order sentence and the collapsed
- * assumptions panel. Everything updates the live verdict on the right.
+ * Left column: product box (collapsed once chosen), the editable order
+ * sentence with the category chip, warnings, and the collapsed assumptions
+ * panel (category cards, new/used, ranges). Everything updates the live
+ * verdict on the right.
  */
 export function SimulatorForm({
   form,
@@ -39,6 +43,12 @@ export function SimulatorForm({
   out: SimOutputs | null;
   altOut: SimOutputs | null;
 }) {
+  const legal = legalCheck({
+    condition: form.condition,
+    productText: form.productText,
+    categoryId: form.categoryId,
+    lang,
+  });
   return (
     <div className="flex flex-col gap-4">
       <ProductBox
@@ -62,6 +72,7 @@ export function SimulatorForm({
         out={out}
         altOut={altOut}
       />
+      <LegalWarnings issues={legal} strings={strings} />
       {errors.length > 0 ? (
         <div
           role="alert"

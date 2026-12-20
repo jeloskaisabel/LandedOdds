@@ -87,9 +87,11 @@ export function useBuilder() {
     const n = scrubbing ? 2000 : 10000;
     try {
       const out = simulate(inputs, { n, seed: 42 });
+      // Alternative scenario when the 0 % benefit expires before arrival:
+      // "si el Gobierno lo renueva" (0 % rate) next to the honest main case.
       const altOut =
         activePlan.benefit && !activePlan.benefitActive
-          ? simulate({ ...inputs, gaRate: activePlan.nominalGaRate }, { n, seed: 42 })
+          ? simulate({ ...inputs, gaRate: activePlan.benefit.gaRate }, { n, seed: 42 })
           : null;
       return { out, altOut };
     } catch {
@@ -155,8 +157,9 @@ export function useBuilder() {
     setScrubbing(false);
     setScrubPreview(null);
     setWhatIf(NO_WHAT_IF);
+    setChange(null);
+    setLastEdit(null);
     setForm(exampleForm(form, key));
-    setLastEdit({ field: "product", direction: "same", valueLabel: "" });
   };
 
   const fxRateObj = fx ?? FX_FALLBACK;

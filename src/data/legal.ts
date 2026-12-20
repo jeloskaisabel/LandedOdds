@@ -53,7 +53,7 @@ export function legalCheck(input: {
       detail: es
         ? "La aduana los retiene. Si tu producto es usado, elige otra categoría o producto nuevo."
         : "Customs will hold it. If your product is used, pick another category or a new product.",
-      rule: p?.rule,
+      rule: es ? (p?.ruleEs ?? p?.rule) : (p?.ruleEn ?? p?.rule),
       source: p?.source,
     });
   } else if (input.condition === "used") {

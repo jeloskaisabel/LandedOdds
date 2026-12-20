@@ -18,19 +18,25 @@ function Scenarios({
 }) {
   const r = strings.results;
   const rows = [
-    { label: r.benefitRenewed, o: out },
     {
       label: fill(r.benefitExpired, { rate: Math.round(plan.nominalGaRate * 100) }),
-      o: altOut,
+      o: out,
+      main: true,
     },
+    { label: r.benefitRenewed, o: altOut, main: false },
   ];
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {rows.map(({ label, o }) => {
+      {rows.map(({ label, o, main }) => {
         const wins = Math.round((1 - o.probLoss) * 10);
         const losses = Math.round(o.probLoss * 10);
         return (
-          <div key={label} className="rounded-[var(--radius-md)] bg-card p-3">
+          <div
+            key={label}
+            className={`rounded-[var(--radius-md)] bg-card p-3 ${
+              main ? "ring-1 ring-foreground/20" : ""
+            }`}
+          >
             <p className="text-xs font-medium text-muted-foreground">{label}</p>
             <p className="mt-1 text-sm font-semibold text-foreground">
               {fill(r.winSentence, { n: wins })}
@@ -112,6 +118,8 @@ export function BenefitNotice({
   }
 
   if (!altOut) return null;
+  const covers =
+    lang === "es" ? (benefit.coversEs ?? benefit.covers) : (benefit.coversEn ?? benefit.covers);
   return (
     <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-warning-text/60 bg-warning-text/5 p-4">
       <p className="text-base font-semibold text-foreground">
@@ -122,7 +130,7 @@ export function BenefitNotice({
       </p>
       <Scenarios out={out} altOut={altOut} plan={plan} strings={strings} lang={lang} />
       <p className="text-xs text-muted-foreground">
-        {benefit.decree}: {benefit.covers}
+        {benefit.decree}: {covers}
       </p>
     </div>
   );

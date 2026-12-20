@@ -89,11 +89,14 @@ export function VerdictCard({
   strings,
   lang,
   targetPct,
+  alternative,
 }: {
   out: SimOutputs;
   strings: Strings;
   lang: Lang;
   targetPct: number;
+  /** Alternative scenario line (e.g. "Si el Gobierno lo renueva: 9 de cada 10"). */
+  alternative?: string | null;
 }) {
   const t = strings.results;
   const reduce = prefersReducedMotion();
@@ -124,6 +127,9 @@ export function VerdictCard({
             <p className={`mt-1 text-sm font-semibold ${toneText[tone]}`}>
               {t.meanings[tone]}
             </p>
+            {alternative ? (
+              <p className="mt-2 text-sm font-medium text-muted-foreground">{alternative}</p>
+            ) : null}
           </div>
 
           <div className="grid w-full max-w-[22rem] grid-cols-10 gap-1 sm:gap-1.5" aria-hidden>

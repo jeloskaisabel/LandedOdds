@@ -1,17 +1,20 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { categoryById } from "../data";
 import { parseListingOffline, type ClassifyResult } from "../ai/classify";
 import { applyCategory, type FormState } from "./form";
 import { fill, type Strings } from "./i18n";
 import type { LastEdit } from "./live";
 
-const CLASSIFY_TIMEOUT_MS = 8000;
+const TEXT_TIMEOUT_MS = 8000;
+/** Vision reading takes ~14 s (kimi-k3), so the screenshot call gets a longer timeout. */
+const IMAGE_TIMEOUT_MS = 25000;
 
 type AiState =
   | { state: "idle" }
-  | { state: "working" }
+  | { state: "working"; kind: "text" | "image" }
   | {
       state: "done";
       model: string;
@@ -44,6 +47,7 @@ export function AiClassifyButtons({
     f = {
       ...f,
       productText: r.productName || f.productText,
+      productShort: r.productName || f.productShort,
       units: r.unitsSuggested || f.units,
       moq: r.moq || f.moq,
       fobMin: r.fobUsd.min > 0 ? r.fobUsd.min : f.fobMin,
@@ -51,11 +55,7 @@ export function AiClassifyButtons({
       fobMax: r.fobUsd.max > 0 ? r.fobUsd.max : f.fobMax,
       fobSource: r.fobUsd.min > 0 ? "alibaba" : f.fobSource,
     };
-    onFormChange(f, {
-      field: "product",
-      direction: "same",
-      valueLabel: "",
-    });
+    onFormChange(f, null);
     setAi({
       state: "done",
       model: r.model,
@@ -67,9 +67,13 @@ export function AiClassifyButtons({
   };
 
   const analyze = async (payload: { text?: string; imageBase64?: string; mime?: string }) => {
-    setAi({ state: "working" });
+    const kind: "text" | "image" = payload.imageBase64 ? "image" : "text";
+    setAi({ state: "working", kind });
     const controller = new AbortController();
-    const timer = globalThis.setTimeout(() => controller.abort(), CLASSIFY_TIMEOUT_MS);
+    const timer = globalThis.setTimeout(
+      () => controller.abort(),
+      kind === "image" ? IMAGE_TIMEOUT_MS : TEXT_TIMEOUT_MS,
+    );
     try {
       const res = await fetch("/api/classify", {
         method: "POST",
@@ -111,6 +115,8 @@ export function AiClassifyButtons({
     reader.readAsDataURL(file);
   };
 
+  const workingKind = ai.state === "working" ? ai.kind : null;
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -118,10 +124,14 @@ export function AiClassifyButtons({
           type="button"
           variant="outline"
           size="sm"
-          disabled={!form.productText.trim() || ai.state === "working"}
+          disabled={!form.productText.trim() || workingKind !== null}
           onClick={() => void analyze({ text: form.productText })}
         >
-          {ai.state === "working" ? t.aiWorking : t.aiAnalyze}
+          {workingKind === "image"
+            ? t.aiReadingImage
+            : workingKind === "text"
+              ? t.aiWorking
+              : t.aiAnalyze}
         </Button>
         <label className="inline-flex h-8 cursor-pointer items-center rounded-[var(--radius-md)] border border-border bg-card px-3 text-xs font-medium text-foreground hover:bg-accent">
           {t.aiUpload}
@@ -133,6 +143,18 @@ export function AiClassifyButtons({
           />
         </label>
       </div>
+      {workingKind === "image" ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex flex-col gap-2 rounded-[var(--radius-md)] bg-(--field) px-3 py-2"
+        >
+          <p className="text-xs font-medium text-foreground">{t.aiReadingImage}</p>
+          <Skeleton className="h-3 w-full bg-muted" />
+          <Skeleton className="h-3 w-[80%] bg-muted" />
+          <Skeleton className="h-3 w-[55%] bg-muted" />
+        </div>
+      ) : null}
       {ai.state === "done" ? (
         <div className="rounded-[var(--radius-md)] bg-(--field) px-3 py-2 text-xs leading-relaxed text-foreground">
           <p className="font-mono">

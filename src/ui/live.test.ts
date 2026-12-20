@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { simulate } from "../engine";
 import { exampleForm } from "./examples";
 import { initialForm } from "./form";
 import { strings } from "./i18n";
+import { toSimInputs } from "./inputs";
 import { changeLine, paybackSummary, winsOfTen } from "./live";
 import { effectiveShippingMode } from "./form";
 import { planFor } from "./plan";
@@ -36,6 +38,25 @@ describe("demo examples (D3)", () => {
     const plan = planFor(f, "2026-12-20");
     expect(plan.arrivalIso).toBe("2026-12-30");
     expect(plan.benefitActive).toBe(true);
+  });
+
+  it("honest headline: earbuds main case is 'si vence' (7/10) and renewal is the alternative (9/10)", () => {
+    const f = exampleForm(initialForm(), "earbuds");
+    const plan = planFor(f, "2026-12-20");
+    // Expired before arrival: main simulation uses the category rate, not 0 %.
+    expect(plan.gaRate).toBe(plan.nominalGaRate);
+    const inputs = toSimInputs(f, plan);
+    const main = simulate(inputs, { n: 10000, seed: 42 });
+    const renewal = simulate({ ...inputs, gaRate: plan.benefit!.gaRate }, { n: 10000, seed: 42 });
+    expect(winsOfTen(main)).toBe(7);
+    expect(winsOfTen(renewal)).toBe(9);
+  });
+
+  it("active benefit still uses the 0 % rate in the main simulation", () => {
+    const f = exampleForm(initialForm(), "courier");
+    const plan = planFor(f, "2026-12-20");
+    expect(plan.benefitActive).toBe(true);
+    expect(plan.gaRate).toBe(0);
   });
 });
 

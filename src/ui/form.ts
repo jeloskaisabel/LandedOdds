@@ -8,6 +8,8 @@ export type FobSource = "alibaba" | "category" | "assumption";
 
 export interface FormState {
   productText: string;
+  /** Short label for the collapsed product line ("Audífonos TWS"). */
+  productShort: string;
   categoryId: string;
   routeId: string;
   units: number;
@@ -109,6 +111,7 @@ export function initialForm(): FormState {
   const rt = routeTransport(cat, route);
   const base: FormState = {
     productText: "",
+    productShort: "",
     categoryId: cat.id,
     routeId: route.id,
     units: 200,

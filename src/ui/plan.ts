@@ -29,7 +29,10 @@ export interface Plan {
   arrivalIso: string;
   benefit?: GaBenefit;
   benefitActive: boolean;
-  /** Rate passed to the main simulation (0 % when the benefit is active). */
+  /**
+   * Rate passed to the main simulation: the 0 % benefit when the cargo
+   * arrives on time, otherwise the category rate under DS 5646 ("si vence").
+   */
   gaRate: number;
   /** Nominal category rate, before the DS 5646 cut and without the benefit. */
   nominalGaRate: number;
@@ -47,9 +50,10 @@ export function planFor(f: FormState, todayIso: string): Plan {
   const benefit = cat.gaBenefit;
   const benefitActive = benefit ? benefitActiveAt(benefit.validUntil, arrivalIso) : false;
   const nominalGaRate = f.gaRatePct / 100;
-  // With a 2026 benefit the main simulation always assumes 0 % ("if it is renewed");
-  // when it expires before arrival, App also simulates the category rate.
-  const gaRate = benefit ? benefit.gaRate : nominalGaRate;
+  // Honest headline: the main simulation uses the 0 % benefit only if the
+  // cargo arrives on or before validUntil. When it expires first, the main
+  // case is the category rate under DS 5646 and the renewal is the alternative.
+  const gaRate = benefit && benefitActive ? benefit.gaRate : nominalGaRate;
   const fobTotal = f.units * f.fobMode;
   return {
     mode,

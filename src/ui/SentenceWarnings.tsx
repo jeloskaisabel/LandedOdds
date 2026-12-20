@@ -36,7 +36,7 @@ export function SentenceWarnings({
   const q1 = t.form.q1;
   const modeSpec = SHIPPING.modes[plan.mode];
   const modeLabel = lang === "es" ? modeSpec.es : modeSpec.en;
-  const duty = plan.benefit ? plan.benefit.decree : t.sources.ds5646;
+  const duty = plan.benefit && plan.benefitActive ? plan.benefit.decree : t.sources.ds5646;
 
   return (
     <div className="flex flex-col gap-2.5">

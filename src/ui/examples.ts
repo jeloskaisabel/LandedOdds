@@ -14,6 +14,8 @@ export type ExampleKey = "earbuds" | "courier" | "apparel";
 export interface ExampleSpec {
   key: ExampleKey;
   productText: string;
+  /** Short name shown on the collapsed product line. */
+  productShort: string;
   categoryId: string;
   routeId: string;
   units: number;
@@ -38,6 +40,7 @@ export const EXAMPLE_SPECS: Record<ExampleKey, ExampleSpec> = {
   earbuds: {
     key: "earbuds",
     productText: "Auriculares inalámbricos TWS Bluetooth 5.3 SHINECON (Alibaba)",
+    productShort: "Audífonos TWS",
     categoryId: "electronics_small",
     routeId: "arica",
     units: 1000,
@@ -51,6 +54,7 @@ export const EXAMPLE_SPECS: Record<ExampleKey, ExampleSpec> = {
   courier: {
     key: "courier",
     productText: "Audífonos bluetooth TWS, pedido chico por courier",
+    productShort: "Audífonos bluetooth TWS",
     categoryId: "electronics_small",
     routeId: "arica",
     units: 200,
@@ -64,6 +68,7 @@ export const EXAMPLE_SPECS: Record<ExampleKey, ExampleSpec> = {
   apparel: {
     key: "apparel",
     productText: "Poleras de algodón, 300 unidades",
+    productShort: "Poleras de algodón",
     categoryId: "apparel",
     routeId: "arica",
     units: 300,
@@ -89,6 +94,7 @@ export function exampleForm(base: FormState, key: ExampleKey): FormState {
   f = {
     ...f,
     productText: spec.productText,
+    productShort: spec.productShort,
     units: spec.units,
     capitalUsd: spec.capitalUsd,
     moq: spec.moq,

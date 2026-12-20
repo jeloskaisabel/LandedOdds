@@ -31,7 +31,11 @@
         "decree": "DS 5518",
         "validUntil": "2026-12-31",
         "covers": "'Línea negra' electronics: phones, tablets, laptops, headphones, speakers, cameras, monitors, consoles (see Annex). Accessories like cases or chargers may not be covered: confirm the subheading.",
+        "coversEs": "'Línea negra' de electrónica: celulares, tablets, laptops, audífonos, parlantes, cámaras, monitores y consolas (ver Anexo). Accesorios como fundas o cargadores podrían no estar cubiertos: confirma la subpartida.",
+        "coversEn": "'Línea negra' electronics: phones, tablets, laptops, headphones, speakers, cameras, monitors, consoles (see Annex). Accessories like cases or chargers may not be covered: confirm the subheading.",
         "afterExpiry": "GA returns to the category range (5–40% under the 2007 structure)",
+        "afterExpiryEs": "El arancel vuelve al rango de la categoría (10–20 % base; 5–15 % con el DS 5646).",
+        "afterExpiryEn": "Duty returns to the category range (10–20% base; 5–15% under DS 5646).",
         "source": "https://www.aduana.gob.bo/todo-lo-que-debe-saber-sobre-el-nuevo-decreto-5518"
       }
     },
@@ -91,6 +95,8 @@
       "restriction": {
         "type": "prohibited_if_used",
         "rule": "Used clothing and used textiles are prohibited for commercial import (DS 28761, art. 3; Reglamento Ley General de Aduanas). New clothing is allowed.",
+        "ruleEs": "La ropa y los textiles usados están prohibidos para importación comercial (DS 28761, art. 3; Reglamento Ley General de Aduanas). La ropa nueva sí se puede importar.",
+        "ruleEn": "Used clothing and used textiles are prohibited for commercial import (DS 28761, art. 3; Reglamento Ley General de Aduanas). New clothing is allowed.",
         "source": "https://es.indetexx.com/importar-ropa-americana-a-bolivia-realidad-del-mercado-2026/"
       }
     },
@@ -116,6 +122,10 @@
         "decree": "DS 5516",
         "validUntil": "2026-12-31",
         "covers": "Machinery and equipment for food, agro-food, textile, metalworking and mining industries; tires, lubricants, batteries and vehicle spare parts (Annexes 3 and 4). Confirm the subheading.",
+        "coversEs": "Maquinaria y equipos para las industrias de alimentos, agroalimentaria, textil, metalmecánica y minera; llantas, lubricantes, baterías y repuestos de vehículos (Anexos 3 y 4). Confirma la subpartida.",
+        "coversEn": "Machinery and equipment for food, agro-food, textile, metalworking and mining industries; tires, lubricants, batteries and vehicle spare parts (Annexes 3 and 4). Confirm the subheading.",
+        "afterExpiryEs": "El arancel vuelve al rango de la categoría (0–10 % base; 0–5 % con el DS 5646).",
+        "afterExpiryEn": "Duty returns to the category range (0–10% base; 0–5% under DS 5646).",
         "source": "https://boliviaimpuestos.com/arancel-cero-decreto-supremo-5516/"
       }
     },

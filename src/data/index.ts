@@ -11,7 +11,12 @@ export type GaBenefit = {
   decree: string;
   validUntil: string;
   covers: string;
+  /** Localized note shown in the UI (falls back to `covers`). */
+  coversEs?: string;
+  coversEn?: string;
   afterExpiry?: string;
+  afterExpiryEs?: string;
+  afterExpiryEn?: string;
   source: string;
 };
 
@@ -28,27 +33,61 @@ export type Category = {
   internalTransportUsd: number;
   assumption: boolean;
   gaBenefit?: GaBenefit;
+  restriction?: {
+    type: string;
+    rule: string;
+    ruleEs?: string;
+    ruleEn?: string;
+    source: string;
+  };
 };
 
 export type LegalData = {
-  taxes: { iva: { rate: number; base: string; note: string }; ice: { note: string; verify: boolean } };
+  taxes: {
+    iva: { rate: number; base: string; note: string; noteEs?: string; noteEn?: string };
+    ice: { note: string; noteEs?: string; noteEn?: string; verify: boolean };
+  };
   benefits2026: Array<{
     decree: string;
     gaRate: number;
     validFrom: string;
     validUntil: string;
     scope: string;
+    scopeEs?: string;
+    scopeEn?: string;
     source: string;
   }>;
-  prohibited: Array<{ item: string; rule: string; source: string }>;
-  priorAuthorization: Array<{ item: string; authority: string; verify: boolean }>;
+  prohibited: Array<{
+    item: string;
+    itemEs?: string;
+    itemEn?: string;
+    rule: string;
+    ruleEs?: string;
+    ruleEn?: string;
+    source: string;
+  }>;
+  priorAuthorization: Array<{
+    item: string;
+    itemEs?: string;
+    itemEn?: string;
+    authority: string;
+    verify: boolean;
+  }>;
   generalRegime2026: {
     decree: string;
     validFrom: string;
     validUntil: string;
     gaCutPoints: number;
     rule: string;
-    gaBase: { freightShare: number; insuranceShare: number; rule: string };
+    ruleEs?: string;
+    ruleEn?: string;
+    gaBase: {
+      freightShare: number;
+      insuranceShare: number;
+      rule: string;
+      ruleEs?: string;
+      ruleEn?: string;
+    };
     source: string;
   };
   courier: {
@@ -56,10 +95,16 @@ export type LegalData = {
     maxKg: number;
     mode: string;
     declarant: string;
+    declarantEs?: string;
+    declarantEn?: string;
     above: string;
+    aboveEs?: string;
+    aboveEn?: string;
     source: string;
     nonHabitualAnnualCapUsd: number;
     annualCapNote: string;
+    annualCapNoteEs?: string;
+    annualCapNoteEn?: string;
     annualCapVerify: boolean;
   };
 };

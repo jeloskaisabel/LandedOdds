@@ -4,7 +4,7 @@ import { VerdictCard } from "@/components/blocks/simulator/VerdictCard";
 import { WhatIfCard, type WhatIf } from "@/components/blocks/simulator/WhatIf";
 import type { FobSource } from "./form";
 import { fill, type Lang, type Strings } from "./i18n";
-import { changeLine, type ChangeInfo } from "./live";
+import { changeLine, winsOfTen, type ChangeInfo } from "./live";
 import type { Manifest } from "./manifest";
 import type { Plan } from "./plan";
 import { BenefitNotice } from "./BenefitNotice";
@@ -49,6 +49,10 @@ export function Results({
   fxLabel: string;
 }) {
   const r = strings.results;
+  const renewalLine =
+    plan.benefit && !plan.benefitActive && altOut
+      ? fill(r.benefitRenewedLine, { n: winsOfTen(altOut) })
+      : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -63,7 +67,13 @@ export function Results({
         />
       ) : null}
 
-      <VerdictCard out={out} strings={strings} lang={lang} targetPct={targetPct} />
+      <VerdictCard
+        out={out}
+        strings={strings}
+        lang={lang}
+        targetPct={targetPct}
+        alternative={renewalLine}
+      />
 
       {change ? (
         <p

@@ -114,6 +114,7 @@ const es = {
       aiAnalyze: "Analizar con IA",
       aiUpload: "Subir captura",
       aiWorking: "Leyendo tu producto…",
+      aiReadingImage: "Leyendo tu captura… (unos 15 s)",
       aiConfidence: "confianza {pct} %",
       aiApplied: "Completamos los datos con IA. Revísalos en la frase y los supuestos.",
       aiOfflineNote: "Sin conexión con la IA: leímos el anuncio con reglas simples.",
@@ -158,6 +159,22 @@ const es = {
     machinery: "máquinas",
     raw_materials: "insumos",
   },
+  categoryShort: {
+    electronics_small: "Electrónica",
+    toys: "Juguetes",
+    tools_hardware: "Ferretería",
+    apparel: "Ropa",
+    machinery: "Maquinaria",
+    raw_materials: "Insumos",
+  },
+  product: {
+    change: "cambiar",
+    from: {
+      alibaba: "de Alibaba",
+      category: "promedio de la categoría",
+      assumption: "escrito por ti",
+    },
+  },
   sentence: {
     lead: "Traigo",
     at: "a",
@@ -175,6 +192,9 @@ const es = {
     hint: "Arrastra los números o usa las flechas. Enter para escribir.",
     sources: "Precio en China: {fob} · Arancel: {duty} · Dólar: {fx}",
     shippingLine: "Cómo llega tu pedido: {mode}",
+    categoryChip: "{category} · arancel {benefit} % → {rate} %",
+    categoryChipPlain: "{category} · arancel {rate} %",
+    categoryPick: "Cambiar categoría",
   },
   sources: {
     alibaba: "Alibaba",
@@ -343,7 +363,8 @@ const es = {
     benefitActiveLine:
       "Tu carga llega el {arrival}, antes de que venza el arancel 0 % ({decree}, vence el {validUntil}).",
     benefitExpiredLine: "Tu carga llega el {arrival}; el arancel 0 % vence el {validUntil}.",
-    benefitRenewed: "Si el beneficio se renueva (arancel 0 %)",
+    benefitRenewed: "Si el Gobierno lo renueva (arancel 0 %)",
+    benefitRenewedLine: "Si el Gobierno lo renueva: {n} de cada 10",
     benefitExpired: "Si vence (arancel {rate} % con DS 5646)",
     typicalMargin: "Lo que de verdad ganas (caso típico): {pct}",
     loseSentence: "Pierdes plata en {n} de cada 10 casos",
@@ -511,6 +532,7 @@ const en: Strings = {
       aiAnalyze: "Analyze with AI",
       aiUpload: "Upload screenshot",
       aiWorking: "Reading your product…",
+      aiReadingImage: "Reading your screenshot… (about 15 s)",
       aiConfidence: "{pct}% confidence",
       aiApplied: "We filled the numbers with AI. Check them in the sentence and assumptions.",
       aiOfflineNote: "AI offline: we read the listing with simple rules.",
@@ -555,6 +577,22 @@ const en: Strings = {
     machinery: "machines",
     raw_materials: "materials",
   },
+  categoryShort: {
+    electronics_small: "Electronics",
+    toys: "Toys",
+    tools_hardware: "Hardware",
+    apparel: "Apparel",
+    machinery: "Machinery",
+    raw_materials: "Materials",
+  },
+  product: {
+    change: "change",
+    from: {
+      alibaba: "from Alibaba",
+      category: "category average",
+      assumption: "typed by you",
+    },
+  },
   sentence: {
     lead: "I bring",
     at: "at",
@@ -572,6 +610,9 @@ const en: Strings = {
     hint: "Drag the numbers or use the arrows. Enter to type.",
     sources: "Price in China: {fob} · Duty: {duty} · Dollar: {fx}",
     shippingLine: "How your order arrives: {mode}",
+    categoryChip: "{category} · duty {benefit}% → {rate}%",
+    categoryChipPlain: "{category} · duty {rate}%",
+    categoryPick: "Change category",
   },
   sources: {
     alibaba: "Alibaba",
@@ -740,7 +781,8 @@ const en: Strings = {
     benefitActiveLine:
       "Your cargo arrives on {arrival}, before the 0% duty ends ({decree}, ends {validUntil}).",
     benefitExpiredLine: "Your cargo arrives on {arrival}; the 0% duty ends on {validUntil}.",
-    benefitRenewed: "If the benefit is renewed (0% duty)",
+    benefitRenewed: "If the Government renews it (0% duty)",
+    benefitRenewedLine: "If the Government renews it: {n} of every 10",
     benefitExpired: "If it ends ({rate}% duty under DS 5646)",
     typicalMargin: "What you really make (typical case): {pct}",
     loseSentence: "You lose money in {n} of every 10 cases",

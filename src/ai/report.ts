@@ -26,7 +26,7 @@ export function buildReportJson(args: {
   fobUnitUsd: number;
   fxPay: number;
 }): ReportJson {
-  const { out, altOut, plan, manifest, lang } = args;
+  const { out, plan, manifest, lang } = args;
   const winShare = 1 - out.probLoss;
   const winsOfTen = Math.round(winShare * 10);
   return {
@@ -62,6 +62,7 @@ export function buildReportJson(args: {
     salePriceBs: args.salePriceBs,
     fobUnitUsd: args.fobUnitUsd,
     fxPay: args.fxPay,
-    expiredWinsOfTen: altOut ? Math.round((1 - altOut.probLoss) * 10) : undefined,
+    // Main `out` is the "si vence" case when the benefit expires before arrival.
+    expiredWinsOfTen: plan.benefit && !plan.benefitActive ? winsOfTen : undefined,
   };
 }

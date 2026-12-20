@@ -30,8 +30,8 @@ export function CostList({
   const t = strings.results.manifest;
   const s = strings.sources;
   const [open, setOpen] = useState<ManifestKey | null>(null);
-  const gaDecree = plan.benefit ? plan.benefit.decree : s.ds5646;
-  const gaRatePct = Math.round((plan.benefit ? plan.gaRate : plan.nominalGaRate) * 100);
+  const gaDecree = plan.benefit && plan.benefitActive ? plan.benefit.decree : s.ds5646;
+  const gaRatePct = Math.round(plan.gaRate * 100);
 
   const sourceFor = (key: ManifestKey): string => {
     if (key === "fob") return s[fobSource];

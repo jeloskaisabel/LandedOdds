@@ -8,6 +8,7 @@ import { bs, num, usd } from "./format";
 import { applyRoute, shortRouteLabel, type FormState } from "./form";
 import { fill, type Lang, type Strings } from "./i18n";
 import { affordableUnits, type Plan } from "./plan";
+import { CategoryPicker } from "./CategoryPicker";
 import { RouteOptions } from "./RouteOptions";
 import { ScrubChip } from "./ScrubChip";
 import { SentenceWarnings } from "./SentenceWarnings";
@@ -42,10 +43,22 @@ export function OrderSentence({
 }) {
   const s = strings.sentence;
   const [routeOpen, setRouteOpen] = useState(false);
+  const [categoryOpen, setCategoryOpen] = useState(false);
   const cat = categoryById(form.categoryId) ?? CATEGORIES[0];
   const maxUnits = affordableUnits(form, plan);
   const noun = (strings.categoryNouns as Record<string, string>)[form.categoryId] ?? "";
   const routeText = shortRouteLabel(form.routeId, lang);
+  const categoryName =
+    (strings.categoryShort as Record<string, string>)[form.categoryId] ??
+    (lang === "es" ? cat.es : cat.en).split(" (")[0];
+  const nominalPct = Math.round(plan.nominalGaRate * 100);
+  const categoryChipText = plan.benefit
+    ? fill(s.categoryChip, {
+        category: categoryName,
+        benefit: Math.round(plan.benefit.gaRate * 100),
+        rate: nominalPct,
+      })
+    : fill(s.categoryChipPlain, { category: categoryName, rate: nominalPct });
 
   const unitsText = num(form.units, lang, 0);
   const fobText = usd(form.fobMode, lang, 2);
@@ -76,6 +89,28 @@ export function OrderSentence({
   return (
     <Card className="gap-4">
       <CardContent className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-expanded={categoryOpen}
+            aria-label={`${categoryChipText} · ${s.categoryPick}`}
+            onClick={() => setCategoryOpen((o) => !o)}
+            className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-border bg-card px-2 py-1 font-mono text-[0.6875rem] font-medium uppercase tracking-wide text-foreground transition-colors duration-150 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {categoryChipText}
+          </button>
+        </div>
+        {categoryOpen ? (
+          <CategoryPicker
+            form={form}
+            onFormChange={(next) => {
+              onFormChange(next, null);
+              setCategoryOpen(false);
+            }}
+            strings={strings}
+            lang={lang}
+          />
+        ) : null}
         <p className="text-base leading-loose text-foreground sm:text-lg sm:leading-loose">
           <span>{s.lead} </span>
           <ScrubChip

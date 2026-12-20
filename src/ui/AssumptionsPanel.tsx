@@ -1,5 +1,7 @@
+import { Button } from "@/components/ui/button";
 import { SHIPPING, categoryById, CATEGORIES, fxData, type ShippingMode } from "../data";
 import { Field, NumberField, TriField } from "./AssumptionFields";
+import { CategoryPicker } from "./CategoryPicker";
 import { normalize, type FormState } from "./form";
 import { fill, type Lang, type Strings } from "./i18n";
 import type { Plan } from "./plan";
@@ -32,6 +34,29 @@ export function AssumptionsPanel({
       </summary>
       <p className="mt-1 text-xs leading-snug text-muted-foreground">{t.assumptionsHint}</p>
       <div className="mt-4 flex flex-col gap-4">
+        <CategoryPicker
+          form={form}
+          onFormChange={(next) => onFormChange(normalize(next), null)}
+          strings={strings}
+          lang={lang}
+        />
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm font-medium text-foreground">{t.q1.conditionLabel}</legend>
+          <div className="flex gap-2">
+            {(["new", "used"] as const).map((c) => (
+              <Button
+                key={c}
+                type="button"
+                variant={form.condition === c ? "default" : "outline"}
+                size="sm"
+                aria-pressed={form.condition === c}
+                onClick={() => patch({ condition: c })}
+              >
+                {c === "new" ? t.q1.conditionNew : t.q1.conditionUsed}
+              </Button>
+            ))}
+          </div>
+        </fieldset>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <NumberField
             id="unitsPerMonth"

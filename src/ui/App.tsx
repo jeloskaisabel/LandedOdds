@@ -88,8 +88,6 @@ export function App() {
               </h2>
               <DetailTabs
                 out={b.out}
-                manifest={b.manifest}
-                plan={b.activePlan}
                 report={b.report}
                 strings={b.t}
                 lang={b.lang}

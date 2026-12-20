@@ -4,12 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { legalCheck } from "../data/legal";
 import { parseMoq } from "./plan";
 import { priceRange, type AlibabaCard } from "./alibaba";
 import { AiClassifyButtons } from "./AiClassifyButtons";
-import { CategoryPicker } from "./CategoryPicker";
-import { LegalWarnings } from "./LegalWarnings";
 import { ProductSearch } from "./ProductSearch";
 import { EXAMPLE_ORDER, type ExampleKey } from "./examples";
 import type { FormState } from "./form";
@@ -20,8 +17,9 @@ import type { Plan } from "./plan";
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
 /**
- * Product box at the top of the left column: free text + AI classify + Alibaba
- * search cards + one-click examples + manual category and new/used.
+ * Product box at the top of the left column. Once a product is chosen it
+ * collapses to one line ("Audífonos TWS · de Alibaba · cambiar"); tapping
+ * "cambiar" reopens the text box, AI classify, Alibaba search and examples.
  */
 export function ProductBox({
   form,
@@ -41,21 +39,21 @@ export function ProductBox({
   fxLabel: string;
 }) {
   const [typedQuery, setTypedQuery] = useState<string | null>(null);
+  const hasProduct = form.productText.trim().length > 0;
+  const [editing, setEditing] = useState(!hasProduct);
   const t = strings.form;
   const q1 = t.q1;
-  const legal = legalCheck({
-    condition: form.condition,
-    productText: form.productText,
-    categoryId: form.categoryId,
-    lang,
-  });
+
+  const collapsed = hasProduct && !editing;
 
   const pickAlibaba = (card: AlibabaCard) => {
     setTypedQuery(null);
+    setEditing(false);
     const range = priceRange(card);
     let next: FormState = {
       ...form,
       productText: card.title,
+      productShort: card.title,
       moq: card.minimum_order > 0 ? card.minimum_order : form.moq,
     };
     if (range) {
@@ -67,8 +65,33 @@ export function ProductBox({
         fobSource: "alibaba",
       };
     }
-    onFormChange(next, { field: "product", direction: "same", valueLabel: "" });
+    onFormChange(next, null);
   };
+
+  if (collapsed) {
+    return (
+      <Card>
+        <CardContent className="flex items-center justify-between gap-3 py-3">
+          <p className="min-w-0 truncate text-sm text-foreground" title={form.productText}>
+            <span className="font-medium">{form.productShort || form.productText}</span>
+            <span className="text-muted-foreground">
+              {" "}
+              · {strings.product.from[form.fobSource]}
+            </span>
+          </p>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="shrink-0"
+            onClick={() => setEditing(true)}
+          >
+            {strings.product.change}
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="gap-4">
@@ -85,8 +108,13 @@ export function ProductBox({
             onChange={(e) => {
               setTypedQuery(e.target.value);
               onFormChange(
-                { ...form, productText: e.target.value, moq: parseMoq(e.target.value) },
-                { field: "product", direction: "same", valueLabel: "" },
+                {
+                  ...form,
+                  productText: e.target.value,
+                  productShort: e.target.value.trim(),
+                  moq: parseMoq(e.target.value),
+                },
+                null,
               );
             }}
           />
@@ -114,7 +142,11 @@ export function ProductBox({
                 type="button"
                 variant={key === "earbuds" ? "default" : "outline"}
                 size="sm"
-                onClick={() => onExample(key)}
+                onClick={() => {
+                  setEditing(false);
+                  setTypedQuery(null);
+                  onExample(key);
+                }}
               >
                 {strings.examples[key]}
               </Button>
@@ -124,34 +156,15 @@ export function ProductBox({
             <p className="font-mono text-[0.625rem] text-muted-foreground">
               {fill(strings.sentence.sources, {
                 fob: strings.sources[form.fobSource],
-                duty: plan.benefit ? plan.benefit.decree : strings.sources.ds5646,
+                duty:
+                  plan.benefit && plan.benefitActive
+                    ? plan.benefit.decree
+                    : strings.sources.ds5646,
                 fx: fxLabel,
               })}
             </p>
           ) : null}
         </div>
-
-        <CategoryPicker form={form} onFormChange={onFormChange} strings={strings} lang={lang} />
-
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium text-foreground">{q1.conditionLabel}</legend>
-          <div className="flex gap-2">
-            {(["new", "used"] as const).map((c) => (
-              <Button
-                key={c}
-                type="button"
-                variant={form.condition === c ? "default" : "outline"}
-                size="sm"
-                aria-pressed={form.condition === c}
-                onClick={() => onFormChange({ ...form, condition: c }, null)}
-              >
-                {c === "new" ? q1.conditionNew : q1.conditionUsed}
-              </Button>
-            ))}
-          </div>
-        </fieldset>
-
-        <LegalWarnings issues={legal} strings={strings} />
       </CardContent>
     </Card>
   );
