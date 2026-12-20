@@ -1,4 +1,4 @@
-import routesJson from "../../data/routes.json";
+import routesJson from "../../data/routes.json" with { type: "json" };
 import type { Category } from "./index";
 import type { Tri } from "./index";
 

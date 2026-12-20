@@ -1,7 +1,7 @@
-import categoriesJson from "../../data/categories.json";
-import fxJson from "../../data/fx.json";
-import legalJson from "../../data/legal.json";
-import shippingJson from "../../data/shipping.json";
+import categoriesJson from "../../data/categories.json" with { type: "json" };
+import fxJson from "../../data/fx.json" with { type: "json" };
+import legalJson from "../../data/legal.json" with { type: "json" };
+import shippingJson from "../../data/shipping.json" with { type: "json" };
 
 export type Tri = { min: number; mode: number; max: number };
 

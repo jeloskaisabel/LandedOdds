@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, getFx, isStaleDate, parseFxPayload, resetFxCache } from "./fx";
-import fxJson from "../data/fx.json";
+import fxJson from "../data/fx.json" with { type: "json" };
 
 const savedEnv = process.env.ALLRATES_KEY;
 

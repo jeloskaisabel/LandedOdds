@@ -1,4 +1,4 @@
-import fxJson from "../data/fx.json";
+import fxJson from "../data/fx.json" with { type: "json" };
 import { serverEnv } from "../src/ai/classify";
 
 /**

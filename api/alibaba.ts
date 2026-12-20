@@ -1,4 +1,4 @@
-import fixtureJson from "../docs/demo/alibaba-earbuds.json";
+import fixtureJson from "../docs/demo/alibaba-earbuds.json" with { type: "json" };
 import { serverEnv } from "../src/ai/classify";
 
 /**
