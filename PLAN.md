@@ -110,6 +110,18 @@ Why: the 3-step stepper + 5 sub-questions with a "Siguiente" inside each step fe
 - Check: tsc/tests/build; /demo-check with the main example; screenshot 1280 + 375.
 - Done: honest expiry headline (7/10 main, 9/10 renewal alternative), sentence-first/collapsible product box, category+condition under assumptions, duplicate cost tab removed, change line only after chip edits, localized ES/EN legal notes, screenshot progress (~15 s), rounded-payload number guard + DeepSeek reasoning disabled (Ultra-fast explain 0 retries, <1 s handler), real live Alibaba fixture.
 
+## U — User audit fixes (target: 40 min, from the 19:10 audit of the public URL) — agents: frontend-developer, ai-engineer, ux-researcher
+Audit path: typed "quiero traer 500 mochilas escolares de china a 4 dolares cada una y venderlas a 100 bs" → Analizar con IA (721 ms ✓) → Alibaba cards ✓ → verdict 0/10. Bugs found:
+- [ ] **Sale price ignored (critical).** The user said "a 100 bs" but the sentence kept Bs 80 from the previous example, so the verdict is wrong. Add `salePriceBs` (number|null) to the classify schema and prompt (and `units`, `capitalUsd` when the text says them); when present, set the sale mode to it (min/max = ±20 %) and mark the chip "de tu texto".
+- [ ] **Capital math mixes currencies (critical).** "Con $us 1.000 te alcanzan unas 9 unidades" while landed cost is $us ~8/u (Bs 97/u): it divides dollars by bolivianos. Max units = capitalUsd / landedUsdPerUnit. Add an engine test. If the text gives no capital, default capital = FOB total × 2 (not a fixed $us 1.000) and say "supuesto".
+- [ ] **Units noun:** the sentence says "500 prendas" for backpacks. Use the short product name from the classifier ("500 mochilas"), category noun only as fallback.
+- [ ] **Don't overwrite the user's text:** after Analizar, keep what the user typed in the box; show the detected product as a chip above it ("Mochilas escolares · Ropa y textiles · arancel 30 %", editable).
+- [ ] **First screen:** on load, no verdict until the user picks an example or analyzes a product. Right column shows an empty state: "Escribe qué quieres traer o prueba un ejemplo" + the 3 example chips. (Today a 10/10 courier verdict appears with an empty box, which confuses.)
+- [ ] **Plain AI meta line:** show "IA de Fireworks · 0,7 s" (full model id in a tooltip/Detalle avanzado), confidence as words ("seguro / revisa"), and only ask the "falta un dato" question when something is really missing (price was given here).
+- [ ] Alibaba cards: show the product image (the API returns it) or hide the empty thumbnail box.
+- [ ] Show the "Arancel 0 % · DS 5518" banner once (right column), not in both columns.
+- [ ] Re-run the audit path above after the fixes: the sentence must read "Traigo 500 mochilas a $us 4 c/u … y los vendo a Bs 100 c/u", capital math consistent. Then /demo-check on the public URL at 375 and 1280 px.
+
 ## M5 — Deploy (target: 45 min)
 - [x] Vercel project, `FIREWORKS_API_KEY` env var, public URL works in incognito
 - Check: `/demo-check` against the public URL
