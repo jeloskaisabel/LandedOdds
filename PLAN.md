@@ -122,6 +122,18 @@ Audit path: typed "quiero traer 500 mochilas escolares de china a 4 dolares cada
 - [ ] Show the "Arancel 0 % · DS 5518" banner once (right column), not in both columns.
 - [ ] Re-run the audit path above after the fixes: the sentence must read "Traigo 500 mochilas a $us 4 c/u … y los vendo a Bs 100 c/u", capital math consistent. Then /demo-check on the public URL at 375 and 1280 px.
 
+## U2 — UI/UX audit fixes (target: 40 min, 19:15 audit at 375 and 1280 px) — agents: ui-designer, frontend-developer, ux-researcher
+References: Wise (calculator at the entry point, result next to the input, fee lines separated, numbers bigger than labels, rate with its source — 925studios "Wise design breakdown", 2026); Ramify/Goodvest simulators (DESIGN.md "2026 references").
+- [ ] **Verdict words match the numbers.** "Te conviene" only if ≥ 8 of 10 win AND typical real margin ≥ 15 %; 5–7 of 10 or margin < 15 % → "Es arriesgado" (stamp REVISAR, amber); ≤ 4 of 10 → "Así no te conviene" (RETENER). Today 7/10 with 4,8 % margin says "Te conviene" + DESPACHABLE. Mobile bottom bar takes the verdict colour (green/amber/red), not always orange.
+- [ ] **Result next to the input (Wise pattern).** Right under the sentence, a one-line live mini-verdict: "7 de cada 10 · caso típico +5 % · Es arriesgado" that updates as chips change. On desktop the right column stays; on mobile this line is what the user watches while editing.
+- [ ] **Touch editing:** on touch devices, tapping a chip opens a bottom sheet with a large numeric field, − / + steppers and 3 quick values (e.g. sale price −10 % / hoy / +10 %). Drag-to-scrub only with a mouse (it fights page scroll on phones).
+- [ ] **Mobile journey:** labels overlap and "+$us 2.250" is cut at 375 px. Below 640 px show a compact vertical list (icon · tramo · monto) or just the moving container + total.
+- [ ] **Cost list grid:** label left, amount right-aligned in a fixed column, source tag under the label, "¿por qué?" as a small icon button; amounts never wrap to a new line.
+- [ ] **Stamp** must not overlap the split-flap on mobile: put it on the card header row, smaller.
+- [ ] **Header on mobile:** FX chip on one line ("Bs 11,74 · BCB"), full text in tooltip. H1 on mobile: "¿Te conviene importarlo?" (1–2 lines) with the rest as subline.
+- [ ] **Shorter page:** mobile page is ~3.700 px. After the verdict show only the expiry/legal insight; "Lo que parece vs lo que ganas", the cost list, "¿Y si…?" and the tabs become collapsible sections (first one open).
+- Check: screenshots at 375 and 1280 (before/after) in docs/screenshots/, /persona-test with Doña Rosa on mobile, tsc/tests/build, deploy.
+
 ## M5 — Deploy (target: 45 min)
 - [x] Vercel project, `FIREWORKS_API_KEY` env var, public URL works in incognito
 - Check: `/demo-check` against the public URL
