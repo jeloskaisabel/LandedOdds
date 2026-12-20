@@ -49,7 +49,9 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - Check: a new user reaches a verdict answering ≤4 questions; `/persona-test` with Doña Rosa; tsc, tests, build green.
 
 ## M4 — Open models via Fireworks (target: 1.5 h) — agent: ai-engineer
-- [ ] `api/classify.ts` (glm-5p3-flash, JSON schema) prefills category + GA range + question if unsure
+- [ ] `api/classify.ts` → becomes **"Pega tu producto"**: the user pastes the Alibaba/1688/Temu listing text OR drops a screenshot of it. A Fireworks open model returns JSON { productName, category (enum), fobUsd {min, max} from the price tiers, moq, unitsSuggested, confidence, question|null }; GA range comes from data/categories.json, never from the model. Screenshot uses a vision-capable open model (verify ID with a real call, e.g. kimi-k3); text uses glm-5p3-flash(-ultrafast). Everything lands in the step-2 fields for the user to confirm.
+- [ ] A pasted URL alone: try a server-side fetch with 5 s timeout; marketplaces usually block bots, so on failure ask for the text or a screenshot (no scraping workarounds).
+- [ ] Demo fixture: one saved Alibaba listing text + screenshot in `docs/demo/` so the video never depends on a live site.
 - [ ] `api/explain.ts` (DeepSeek V4.1 Flash Ultra-fast, fallback glm-5p3-flash) writes the plain-Spanish report from engine JSON only
 - [ ] UI shows model name + response time in ms
 - [ ] Number-fidelity guard with a unit test (fabricated number → retry → engine-only template)
