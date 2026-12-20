@@ -1,0 +1,51 @@
+{
+  "_note": "Legal checks shown before simulating. Not legal advice: always confirm the tariff subheading (NANDINA) and permits with a customs broker (despachante). Facts below are sourced; items marked verify=true were not confirmed against the official text.",
+  "taxes": {
+    "iva": {
+      "rate": 0.1494,
+      "base": "CIF + GA",
+      "note": "Always applies, also when GA is 0%."
+    },
+    "ice": {
+      "note": "Specific consumption tax (ICE) applies to some goods (e.g. alcohol, tobacco, vehicles). Not modelled: such products are out of scope for the demo.",
+      "verify": true
+    }
+  },
+  "benefits2026": [
+    {
+      "decree": "DS 5518",
+      "gaRate": 0.0,
+      "validFrom": "2026-01-17",
+      "validUntil": "2026-12-31",
+      "scope": "Línea negra electronics (phones, tablets, laptops, headphones, speakers, cameras, monitors, consoles)",
+      "source": "https://www.aduana.gob.bo/todo-lo-que-debe-saber-sobre-el-nuevo-decreto-5518"
+    },
+    {
+      "decree": "DS 5516",
+      "gaRate": 0.0,
+      "validFrom": "2026-01-13",
+      "validUntil": "2026-12-31",
+      "scope": "Industrial machinery (food, agro-food, textile, metalworking, mining); tires, lubricants, batteries, vehicle spare parts",
+      "source": "https://www.ferrere.com/es/novedades/beneficios-arancelarios-vigentes-para-2026/"
+    }
+  ],
+  "prohibited": [
+    {
+      "item": "Used clothing, shoes and textiles (ropa usada / prendería)",
+      "rule": "DS 28761 art. 3; Reglamento Ley General de Aduanas",
+      "source": "https://es.indetexx.com/importar-ropa-americana-a-bolivia-realidad-del-mercado-2026/"
+    }
+  ],
+  "priorAuthorization": [
+    {
+      "item": "Food, plants, animal products",
+      "authority": "SENASAG",
+      "verify": true
+    },
+    {
+      "item": "Medicines, cosmetics, medical devices",
+      "authority": "AGEMED",
+      "verify": true
+    }
+  ]
+}
