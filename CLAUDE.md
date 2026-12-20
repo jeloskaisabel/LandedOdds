@@ -42,6 +42,8 @@ Decisiones visuales: `DESIGN.md`. Evidencia de Nexus para los jueces: `docs/NEXU
 - `shadcn` — buscar e instalar componentes de shadcn/ui.
 - `context7` — documentación actualizada de librerías (Tailwind v4, shadcn, Recharts 3, Vercel). Úsala antes de adivinar una API.
 - Skill `frontend-design` (plugin instalado) — úsala en todo trabajo visual.
+- Better Design (opcional, MIT): reglas de revisión de accesibilidad y diseño visual. Úsala solo para revisar (`get-review-rules`), no para copiar el estilo de otra marca: el estilo es el de `DESIGN.md`.
+- `/code-review` (incluido en Claude Code): después de M4, en contexto limpio, para bugs de ejecución.
 
 ## Equipo de subagentes (`.claude/agents/`)
 - `product-manager`: alcance, prioridades, criterios de aceptación. Corta todo lo que no sirva al demo.
