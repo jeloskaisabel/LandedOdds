@@ -14,17 +14,51 @@ LandedOdds is a profit-and-risk simulator for first-time importers and import ad
 4. You get naive margin vs. real margin, probability of loss, payback months and what moves the result most.
 5. The open model writes a plain-Spanish report **only from the engine's numbers**. It never computes or invents figures.
 
-## Measured number
+## Measured number — 5 verified products
 
-`npm run measure` runs the deterministic engine and 10,000 seeded Monte Carlo scenarios (seed 42) over 20 typical beginner imports. Five rows use sourced live prices checked on 20 Dec 2026 (Alibaba supplier tiers plus Mercado Libre Bolivia / Facebook Marketplace retail listings); the other 15 remain illustrative.
+`npm run measure` runs the deterministic engine and 10,000 seeded Monte Carlo scenarios (seed 42). The headline below uses **only the 5 products with real prices checked on 20 Dec 2026** (Alibaba supplier tiers plus Bolivian retail listings).
 
-- Naive margin average: **97.4%**.
-- Real margin p50 average: **−9.7%**.
-- The naive calculation overstates the typical real margin by **107.1 percentage points** on average.
-- **17 of 20** products have more than a 30% probability of losing money.
-- The top risk driver is **sale price** in **20 of 20** products.
+- Naive margin average: **82.8%**.
+- Typical real margin (p50) average: **−15.6%**.
+- Naive margin overstates the typical real margin by **98.5 percentage points** on average.
+- **4 of 5** verified products have more than **3 of 10 cases of loss** (>30% probability).
 
-These are educational estimates from stated assumptions, not investment advice.
+Verified products and sources:
+
+- **Audífonos bluetooth TWS (SHINECON)** — FOB $2.20–3.00 (mode $2.50), retail Bs 30–105. Sources: Alibaba live search `bluetooth earbuds` (SHINECON INDUSTRIAL CO., LIMITED) and [Mercado Libre Bolivia](https://listado.mercadolibre.com.bo/audifonos-inalambricos), 20/12/2026.
+- **Smartwatch básico (round dial)** — FOB $5.35–14.22, retail Bs 150–315. Sources: Alibaba live search `smartwatch` (Shenzhen Chodaar Technology Co., Ltd.) and [Mercado Libre Bolivia](https://listado.mercadolibre.com.bo/smart-watch), 20/12/2026.
+- **Aro de luz LED 26 cm con trípode** — FOB $11.20, retail Bs 120–160. Sources: Alibaba live search `ring light tripod` (Zhongshan Zhuxin Lighting Co., Ltd.) and [Facebook Marketplace Santa Cruz](https://www.facebook.com/marketplace/item/1753173735295621/), 20/12/2026.
+- **Peluche 30 cm** — FOB $2.38–4.28 (mode $3.98), retail Bs 30–120. Sources: Alibaba live search `plush toy 30cm` (Yangzhou Kusibei Toy Co., Ltd.) and [Facebook Marketplace La Paz](https://www.facebook.com/marketplace/item/468945762369728/), 20/12/2026.
+- **Leggings deportivos mujer (yoga set)** — FOB $7.16–7.95 (mode $7.55), retail Bs 50–110. Sources: Alibaba live search `leggings women sports` (Evascent (Hunchun) Garment Manufacturing Co., Ltd.) and [Facebook Marketplace La Paz](https://www.facebook.com/marketplace/item/844987984425206/), 20/12/2026.
+
+### Escenario ilustrativo — 20 products
+
+The table below covers the full 20-product dataset: the 5 verified rows plus **15 illustrative rows** (not part of the headline). Illustrative rows use assumed FOB and retail prices.
+
+| # | Product | Naive | Real p50 | P(loss) | Verified |
+|---|---|---:|---:|---:|---|
+| 1 | Audífonos bluetooth TWS (SHINECON) | 167.6% | 36.3% | 15.5% | yes |
+| 2 | Smartwatch básico (round dial) | 212.6% | 5.8% | 40.4% | yes |
+| 3 | Cargador rápido USB-C 20W | 150.8% | 39.6% | 0.7% | illustrative |
+| 4 | Parlante bluetooth mini | 67.2% | 4.6% | 37.8% | illustrative |
+| 5 | Aro de luz LED 26 cm con trípode | 4.5% | −44.1% | 100.0% | yes |
+| 6 | Funda de celular silicona | 234.4% | 60.8% | 0.5% | illustrative |
+| 7 | Bloques de construcción 500 piezas | 81.2% | −12.7% | 83.8% | illustrative |
+| 8 | Peluche 30 cm | 57.6% | −12.3% | 68.7% | yes |
+| 9 | Auto a control remoto | 98.6% | −2.9% | 59.1% | illustrative |
+| 10 | Juego de destornilladores 24 en 1 | 100.7% | −10.9% | 78.8% | illustrative |
+| 11 | Taladro inalámbrico 12V | 86.9% | −2.8% | 61.1% | illustrative |
+| 12 | Cinta métrica 5 m | 138.9% | −35.4% | 100.0% | illustrative |
+| 13 | Leggings deportivos mujer (yoga set) | −28.0% | −64.0% | 100.0% | yes |
+| 14 | Polera básica algodón | 56.8% | −40.5% | 100.0% | illustrative |
+| 15 | Chamarra puffer | 95.1% | −17.4% | 93.3% | illustrative |
+| 16 | Zapatillas urbanas | 109.0% | −22.9% | 98.4% | illustrative |
+| 17 | Mochila escolar | 85.8% | −14.8% | 87.5% | illustrative |
+| 18 | Selladora al vacío doméstica | 90.0% | −22.8% | 99.9% | illustrative |
+| 19 | Máquina de coser portátil | 82.4% | −14.1% | 94.8% | illustrative |
+| 20 | Bolsas ecológicas TNT (paquete 100) | 56.8% | −23.5% | 99.1% | illustrative |
+
+Illustrative-scenario summary (15 illustrative rows only): naive average 102.3% vs. real p50 average −7.7%; 13 of 15 have more than 3 of 10 cases of loss. Full 20-product dataset: naive average 97.4% vs. real p50 average −9.7%; 17 of 20 above 30% loss risk. These are educational estimates from stated assumptions, not investment advice.
 
 ## Status
 

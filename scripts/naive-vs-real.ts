@@ -105,30 +105,47 @@ const rows = products.map((p) => {
   return { p, out, mode, benefitActive };
 });
 
-console.log("| # | Producto | Categoría | Envío | Naive | Real p50 | Brecha | P(pérdida) | Pago p50 | Factor #1 | Verif. |");
-console.log("|---|---|---|---|---:|---:|---:|---:|---:|---|---|");
-for (const { p, out, mode } of rows) {
-  const gap = out.naiveMarginPct - out.realMargin.p50;
-  const payback = out.paybackMonths.p50 === null ? "nunca" : `${out.paybackMonths.p50.toFixed(1)} m`;
-  const driver = out.drivers[0]?.factor ?? "—";
+type Row = (typeof rows)[number];
+
+function printTable(list: Row[]) {
+  console.log("| # | Producto | Categoría | Envío | Naive | Real p50 | Brecha | P(pérdida) | Pago p50 | Factor #1 | Verif. |");
+  console.log("|---|---|---|---|---:|---:|---:|---:|---:|---|---|");
+  for (const { p, out, mode } of list) {
+    const gap = out.naiveMarginPct - out.realMargin.p50;
+    const payback = out.paybackMonths.p50 === null ? "nunca" : `${out.paybackMonths.p50.toFixed(1)} m`;
+    const driver = out.drivers[0]?.factor ?? "—";
+    console.log(
+      `| ${p.id} | ${p.name} | ${p.category} | ${mode} | ${pct(out.naiveMarginPct)} | ${pct(out.realMargin.p50)} | ${(gap * 100).toFixed(1)} pts | ${pct(out.probLoss)} | ${payback} | ${DRIVER_LABEL[driver] ?? driver} | ${p.verified ? "sí" : "ilustrativo"} |`,
+    );
+  }
+}
+
+function summary(list: Row[], label: string) {
+  const n = list.length;
+  const avg = (f: (r: Row) => number) => list.reduce((s, r) => s + f(r), 0) / n;
+  const avgNaive = avg((r) => r.out.naiveMarginPct);
+  const avgReal = avg((r) => r.out.realMargin.p50);
+  const risky = list.filter((r) => r.out.probLoss > 0.3).length;
+  const driverCounts = new Map<string, number>();
+  for (const r of list) {
+    const d = r.out.drivers[0]?.factor ?? "—";
+    driverCounts.set(d, (driverCounts.get(d) ?? 0) + 1);
+  }
+  const topDriver = [...driverCounts.entries()].sort((a, b) => b[1] - a[1])[0];
   console.log(
-    `| ${p.id} | ${p.name} | ${p.category} | ${mode} | ${pct(out.naiveMarginPct)} | ${pct(out.realMargin.p50)} | ${(gap * 100).toFixed(1)} pts | ${pct(out.probLoss)} | ${payback} | ${DRIVER_LABEL[driver] ?? driver} | ${p.verified ? "sí" : "ilustrativo"} |`,
+    `${label} (${n} productos): margen ingenuo promedio ${pct(avgNaive)} vs. margen real típico (p50) promedio ${pct(avgReal)} — sobreestimación promedio de ${((avgNaive - avgReal) * 100).toFixed(1)} puntos porcentuales. ${risky} de ${n} tienen más de 3 de 10 casos de pérdida (>30%). Factor #1 más común: «${DRIVER_LABEL[topDriver[0]] ?? topDriver[0]}» (${topDriver[1]} de ${n}).`,
   );
 }
 
-const n = rows.length;
-const avg = (f: (r: (typeof rows)[number]) => number) => rows.reduce((s, r) => s + f(r), 0) / n;
-const avgNaive = avg((r) => r.out.naiveMarginPct);
-const avgReal = avg((r) => r.out.realMargin.p50);
-const risky = rows.filter((r) => r.out.probLoss > 0.3).length;
-const driverCounts = new Map<string, number>();
-for (const r of rows) {
-  const d = r.out.drivers[0]?.factor ?? "—";
-  driverCounts.set(d, (driverCounts.get(d) ?? 0) + 1);
-}
-const topDriver = [...driverCounts.entries()].sort((a, b) => b[1] - a[1])[0];
-const verified = rows.filter((r) => r.p.verified).length;
+const verifiedRows = rows.filter((r) => r.p.verified);
+const illustrativeRows = rows.filter((r) => !r.p.verified);
 
+console.log(`## Precios verificados (${verifiedRows.length} productos, consultados el 20/12/2026)\n`);
+printTable(verifiedRows);
 console.log("");
-console.log(
-  `Resumen (${n} productos, ${verified} con precios verificados): margen ingenuo promedio ${pct(avgNaive)} vs. margen real p50 promedio ${pct(avgReal)} — la ganancia ingenua sobreestima ${((avgNaive - avgReal) * 100).toFixed(1)} puntos porcentuales en promedio. ${risky} de ${n} productos tienen más de 30% de probabilidad de pérdida. El factor de riesgo más común como primer determinante es «${DRIVER_LABEL[topDriver[0]] ?? topDriver[0]}» (${topDriver[1]} de ${n}).`);
+summary(verifiedRows, "Titular — solo verificados");
+
+console.log(`\n## Escenario ilustrativo (${illustrativeRows.length} productos)\n`);
+printTable(illustrativeRows);
+console.log("");
+summary(illustrativeRows, "Escenario ilustrativo — no titular");
