@@ -1,5 +1,5 @@
 import fxJson from "../data/fx.json" with { type: "json" };
-import { serverEnv } from "../src/ai/classify";
+import { serverEnv } from "../src/ai/classify.js";
 
 /**
  * GET /api/fx — official USD→BOB rate from AllRatesToday (BCB).

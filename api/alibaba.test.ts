@@ -5,7 +5,7 @@ import {
   parseAlibabaPayload,
   resetAlibabaCache,
   searchAlibaba,
-} from "./alibaba";
+} from "./alibaba.js";
 
 const savedEnv = process.env.SEARCHAPI_KEY;
 

@@ -6,10 +6,10 @@ import {
   generalRegimeGaRate,
   maxUnitsForCapital,
   shippingModeForFob,
-} from "./checks";
-import { landedCost } from "./landedCost";
-import { simulate } from "./simulate";
-import type { SimInputs } from "./types";
+} from "./checks.js";
+import { landedCost } from "./landedCost.js";
+import { simulate } from "./simulate.js";
+import type { SimInputs } from "./types.js";
 
 describe("2026 tariff law (DS 5646) and GA benefit expiry", () => {
   it("cuts 5 percentage points and floors at 0", () => {

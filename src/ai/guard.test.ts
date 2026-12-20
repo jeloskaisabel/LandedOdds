@@ -4,14 +4,14 @@ import {
   fabricatedNumbers,
   templateReport,
   type ReportJson,
-} from "./guard";
-import { POST as explainPOST } from "../../api/explain";
-import { POST as classifyPOST } from "../../api/classify";
+} from "./guard.js";
+import { POST as explainPOST } from "../../api/explain.js";
+import { POST as classifyPOST } from "../../api/classify.js";
 import {
   classifyJsonSchema,
   parseListingOffline,
   sanitizeClassify,
-} from "./classify";
+} from "./classify.js";
 import { readFileSync } from "node:fs";
 
 const report: ReportJson = {

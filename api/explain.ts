@@ -4,9 +4,9 @@ import {
   fabricatedNumbers,
   templateReport,
   type ReportJson,
-} from "../src/ai/guard";
-import { EXPLAIN_FALLBACK_MODEL, EXPLAIN_MODEL } from "../src/ai/classify";
-import { callFireworks, hasFireworksKey } from "./_fireworks";
+} from "../src/ai/guard.js";
+import { EXPLAIN_FALLBACK_MODEL, EXPLAIN_MODEL } from "../src/ai/classify.js";
+import { callFireworks, hasFireworksKey } from "./_fireworks.js";
 
 /**
  * POST /api/explain — { report: ReportJson } → { text, model, ms, source, retries }.

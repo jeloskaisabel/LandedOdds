@@ -1,8 +1,8 @@
-import type { SimOutputs } from "../engine";
-import type { Plan } from "../ui/plan";
-import type { Manifest } from "../ui/manifest";
-import { SHIPPING } from "../data";
-import type { ReportJson, Verdict } from "./guard";
+import type { SimOutputs } from "../engine/index.js";
+import type { Plan } from "../ui/plan.js";
+import type { Manifest } from "../ui/manifest.js";
+import { SHIPPING } from "../data/index.js";
+import type { ReportJson, Verdict } from "./guard.js";
 
 function verdictTone(winShare: number): Verdict {
   if (winShare >= 0.7) return "ok";

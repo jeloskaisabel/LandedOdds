@@ -4,8 +4,8 @@ import {
   GA_BASE_INSURANCE_SHARE,
   GA_CUT_POINTS,
   IVA_RATE,
-} from "../data";
-import type { LandedCostBreakdown, LandedCostInputs } from "./types";
+} from "../data/index.js";
+import type { LandedCostBreakdown, LandedCostInputs } from "./types.js";
 
 export const DEFAULT_FEES_PCT_OF_FOB = 0.05;
 

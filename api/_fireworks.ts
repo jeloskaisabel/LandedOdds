@@ -1,4 +1,4 @@
-import { serverEnv } from "../src/ai/classify";
+import { serverEnv } from "../src/ai/classify.js";
 
 export interface ChatMessage {
   role: "system" | "user";

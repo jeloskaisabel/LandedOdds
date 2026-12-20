@@ -1,6 +1,6 @@
 import routesJson from "../../data/routes.json" with { type: "json" };
-import type { Category } from "./index";
-import type { Tri } from "./index";
+import type { Category } from "./index.js";
+import type { Tri } from "./index.js";
 
 export type Route = {
   id: string;

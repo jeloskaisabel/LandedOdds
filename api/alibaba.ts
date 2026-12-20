@@ -1,5 +1,5 @@
 import fixtureJson from "../docs/demo/alibaba-earbuds.json" with { type: "json" };
-import { serverEnv } from "../src/ai/classify";
+import { serverEnv } from "../src/ai/classify.js";
 
 /**
  * GET /api/alibaba?q=<query> — top 5 Alibaba listings via SearchAPI.io.

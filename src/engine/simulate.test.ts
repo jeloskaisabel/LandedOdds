@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { mulberry32, triangular } from "./rng";
-import { MIN_DRIVER_RHO, simulate, spearman, validateInputs } from "./simulate";
-import type { SimInputs } from "./types";
+import { mulberry32, triangular } from "./rng.js";
+import { MIN_DRIVER_RHO, simulate, spearman, validateInputs } from "./simulate.js";
+import type { SimInputs } from "./types.js";
 
 /**
  * Apparel example: FOB 10,000 USD (10 x 1000 units), GA 30%, IVA 14.94% on CIF+GA.

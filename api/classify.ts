@@ -5,8 +5,8 @@ import {
   classifyJsonSchema,
   parseListingOffline,
   sanitizeClassify,
-} from "../src/ai/classify";
-import { callFireworks, hasFireworksKey } from "./_fireworks";
+} from "../src/ai/classify.js";
+import { callFireworks, hasFireworksKey } from "./_fireworks.js";
 
 const URL_ONLY = /^https?:\/\/\S+$/i;
 

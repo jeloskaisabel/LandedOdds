@@ -1,6 +1,6 @@
-import { DEFAULT_FEES_PCT_OF_FOB_RANGE } from "../data";
-import { landedCost } from "./landedCost";
-import { isTri, mulberry32, triangular } from "./rng";
+import { DEFAULT_FEES_PCT_OF_FOB_RANGE } from "../data/index.js";
+import { landedCost } from "./landedCost.js";
+import { isTri, mulberry32, triangular } from "./rng.js";
 import type {
   Driver,
   FactorName,
@@ -12,7 +12,7 @@ import type {
   SimOutputs,
   HistogramBin,
   Tri,
-} from "./types";
+} from "./types.js";
 
 const DEFAULT_N = 10000;
 const HISTOGRAM_BINS = 30;

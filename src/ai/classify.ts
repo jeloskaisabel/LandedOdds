@@ -1,4 +1,4 @@
-import { CATEGORIES, categoryById } from "../data";
+import { CATEGORIES, categoryById } from "../data/index.js";
 
 export interface ClassifyResult {
   productName: string;

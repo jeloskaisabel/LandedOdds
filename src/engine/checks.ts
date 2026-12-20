@@ -1,4 +1,4 @@
-import type { ShippingMode } from "../data";
+import type { ShippingMode } from "../data/index.js";
 
 /** Nominal GA rate after the DS 5646 cut: max(0, rate − cutPoints). */
 export function generalRegimeGaRate(nominalRate: number, cutPoints = 0.05): number {

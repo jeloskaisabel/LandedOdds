@@ -1,4 +1,4 @@
-import type { Tri } from "./types";
+import type { Tri } from "./types.js";
 
 /** Mulberry32: small, fast, deterministic PRNG returning floats in [0, 1). */
 export function mulberry32(seed: number): () => number {

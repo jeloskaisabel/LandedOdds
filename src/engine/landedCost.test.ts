@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { landedCost } from "./landedCost";
+import { landedCost } from "./landedCost.js";
 
 describe("landedCost — DS 5646 2026 general regime", () => {
   it("apparel example (Detodo guide): FOB 10,000, GA 30% → 25% on FOB + 10% freight + 10% insurance", () => {
