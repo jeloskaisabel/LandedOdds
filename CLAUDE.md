@@ -67,6 +67,7 @@ Decisiones visuales: `DESIGN.md`. Evidencia de Nexus para los jueces: `docs/NEXU
 - Tailwind v4 no usa `tailwind.config.js`: se instala con `@tailwindcss/vite` y `@import "tailwindcss";` en el CSS. Consulta context7 antes de configurar.
 - shadcn en Vite necesita el alias `@/` en `tsconfig.json` y `vite.config.ts` antes de `npx shadcn@latest init`.
 - Funciones de Vercel en un proyecto Vite: archivos en `api/*.ts` en la raíz; en local se prueban con `vercel dev`, no con `npm run dev`.
+- Para probar `api/*` en local con las claves de `.env.local`: `set -a; source .env.local; set +a; npx vercel dev`. Nunca imprimas ni subas esos valores. Para capturas grandes con `curl`, agrega `-H 'Expect:'` (evita el error `expect header not supported`).
 - El modelo tiende a "redondear" o inventar cifras en el reporte: la guardia de cifras de `ai-engineer` es obligatoria.
 - Recharts 3 cambió algunas props respecto a la v2: verifica con context7.
 - Al terminar trabajo de UI, revisa con un agente en contexto limpio (`qa-expert` o `/code-review`), no con el mismo que lo escribió.

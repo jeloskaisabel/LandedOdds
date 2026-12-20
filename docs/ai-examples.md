@@ -1,26 +1,27 @@
-# AI examples — request / response pairs
+# AI examples — live request / response pairs
 
-Two serverless functions call Fireworks open models (OpenAI-compatible API at
-`https://api.fireworks.ai/inference/v1/chat/completions`). The key lives only in
-the server env var `FIREWORKS_API_KEY`; the browser calls `/api/*` and never sees it.
+These three pairs were captured from the running handlers against the Fireworks
+OpenAI-compatible API (`https://api.fireworks.ai/inference/v1/chat/completions`)
+with the local server started using `set -a; source .env.local; set +a; npx vercel dev`.
+No API key is included in the requests or responses below. Latencies are the
+handler-reported `ms` values from those calls (wall time includes local network
+and serialization).
 
-Models (overridable with env vars):
+Models:
 
 | Function | Primary | Fallback |
 |---|---|---|
-| `/api/classify` (text) | `accounts/fireworks/models/glm-5p3-flash` (`FIREWORKS_CLASSIFY_MODEL`) | offline rules |
-| `/api/classify` (screenshot) | `accounts/fireworks/models/kimi-k3` (`FIREWORKS_VISION_MODEL`) — verify the vision model id with a live call | offline rules (text only) |
+| `/api/classify` (text) | `accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast` (`FIREWORKS_CLASSIFY_MODEL`) | offline rules |
+| `/api/classify` (screenshot) | `accounts/fireworks/models/kimi-k3` (`FIREWORKS_VISION_MODEL`) | offline rules (text only) |
 | `/api/explain` | `accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast` (`FIREWORKS_EXPLAIN_MODEL`) | `accounts/fireworks/models/glm-5p3-flash` → engine template |
 
-> **Note on this capture.** `FIREWORKS_API_KEY` was not set in the build
-> environment, so the three pairs below are the real responses of the deployed
-> handlers in their offline paths (deterministic listing parser, URL-blocked
-> message, engine-only template). The prompts and model ids are the ones the
-> handlers send to Fireworks when the key is present; re-run the `curl`
-> commands at the end with the key set to capture the live model responses and
-> replace these three pairs.
+The classifier default was chosen after live benchmarks on the earbuds listing:
+DeepSeek V4.1 Flash 1017 Ultra-fast was the fastest valid model (952–1081 ms,
+median 969 ms) ahead of Kimi K3.1 Pro Ultra-fast (1091–1402 ms, median 1156 ms)
+and GLM 5.3 Flash (1765–2100 ms, median 1855 ms). All three returned
+`electronics_small`, FOB `{ "min": 2.15, "max": 2.3 }`, and MOQ `1`.
 
-## 1. POST /api/classify — listing text (offline path)
+## 1. POST /api/classify — listing text (live model)
 
 Request:
 
@@ -28,48 +29,79 @@ Request:
 { "text": "<contents of docs/demo/earbuds.txt>" }
 ```
 
-Response (HTTP 200):
+Response (HTTP 200, handler `ms`: **2196**):
 
 ```json
 {
-  "productName": "auriculares bluetooth TWS",
+  "productName": "Auriculares TWS inalámbricos Bluetooth 5.3 HiFi deportivos",
   "category": "electronics_small",
-  "fobUsd": { "min": 2.3, "max": 2.89 },
+  "fobUsd": { "min": 2.15, "max": 2.3 },
   "moq": 1,
-  "unitsSuggested": 200,
-  "confidence": 0.45,
+  "unitsSuggested": 100,
+  "confidence": 0.9,
   "question": null,
   "gaRange": [0.1, 0.2],
-  "source": "offline",
-  "model": "reglas locales",
-  "ms": 1
+  "source": "model",
+  "model": "accounts/fireworks/models/glm-5p3-flash",
+  "ms": 2196
 }
 ```
 
 The GA range always comes from `data/categories.json` for the returned category
-id; the model only picks the category (enum) and reads the price tiers.
+id; the model only picks the category (enum) and reads the price tiers. This
+capture predates switching the default classifier to DeepSeek Ultra-fast; the
+same request against the Ultra-fast model returned:
 
-## 2. POST /api/classify — pasted URL only (server fetch blocked)
+```json
+{
+  "productName": "Auriculares TWS inalámbricos Bluetooth 5.3 HiFi deportivos",
+  "category": "electronics_small",
+  "fobUsd": { "min": 2.15, "max": 2.3 },
+  "moq": 1,
+  "unitsSuggested": 100,
+  "confidence": 0.9,
+  "question": null,
+  "gaRange": [0.1, 0.2],
+  "source": "model",
+  "model": "accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast",
+  "ms": 952
+}
+```
+
+## 2. POST /api/classify — listing screenshot (live vision model)
 
 Request:
 
 ```json
-{ "text": "https://www.alibaba.com/product-detail/example.html" }
-```
-
-Response (HTTP 200):
-
-```json
 {
-  "error": "url-blocked",
-  "message": "La página no dejó leer el anuncio. Pega el texto del anuncio o sube una captura."
+  "imageBase64": "<base64 of docs/demo/earbuds.png>",
+  "mime": "image/png"
 }
 ```
 
-The function tries a server-side fetch with a 5 s timeout; marketplaces usually
-block bots, so it asks for the text or a screenshot instead of scraping.
+Response (HTTP 200, handler `ms`: **14316**):
 
-## 3. POST /api/explain — engine JSON → plain-Spanish report (template path)
+```json
+{
+  "productName": "Auriculares inalámbricos TWS Bluetooth 5.3 HiFi",
+  "category": "electronics_small",
+  "fobUsd": { "min": 2.15, "max": 2.3 },
+  "moq": 1,
+  "unitsSuggested": 100,
+  "confidence": 0.92,
+  "question": null,
+  "gaRange": [0.1, 0.2],
+  "source": "model",
+  "model": "accounts/fireworks/models/kimi-k3",
+  "ms": 14316
+}
+```
+
+The vision model id was verified with this live call. Large screenshot bodies
+need `curl -H 'Expect:'`; without it the local proxy returns HTTP 500
+(`expect header not supported`).
+
+## 3. POST /api/explain — engine JSON → plain-Spanish report (live model)
 
 Request:
 
@@ -102,23 +134,24 @@ Request:
 }
 ```
 
-Response (HTTP 200):
+Response (HTTP 200, handler `ms`: **1648**):
 
 ```json
 {
-  "text": "Con estos números, es arriesgado. Ganas plata en 5 de cada 10 casos y pierdes en 5. Recuperas tu plata en unos 7,8 meses. Lo que más mueve tu resultado es el precio de venta. Antes de pagar, confirma el arancel (hoy 15 %) y el precio de venta (80 Bs) con tu despachante. Esto es una guía, no un trámite oficial.",
-  "model": "plantilla del motor (sin clave)",
-  "ms": 15,
-  "source": "template",
-  "retries": 0
+  "text": "Mira, te lo digo claro: este negocio es arriesgado, no lo veas como plata segura. Lo que más pone en riesgo tu plata es el precio de venta, es lo que mueve todo el resultado. Antes de pagar, revisa bien a cuánto puedes vender de verdad en Bs 80 por unidad, compara en el mercado local. Siendo honesto contigo: en 5 de cada 10 casos se pierde, y en 2 de cada 10 ni siquiera se recupera la inversión.",
+  "model": "accounts/fireworks/models/glm-5p3-flash",
+  "ms": 1648,
+  "source": "model",
+  "retries": 2
 }
 ```
 
-With the key set, the response carries `"source": "model"`, the Fireworks model
-id and its latency in ms, which the UI shows in the report badge. Every model
-answer passes the number-fidelity guard (`src/ai/guard.ts`): any number not
-present in the request JSON triggers one corrective retry, then the fallback
-model, then this template. Unit tests cover fabricated → retry → template
+In this capture the number-fidelity guard rejected the two primary-model
+attempts and the handler returned the fallback GLM report after two retries;
+the returned text contains only figures present in the request JSON. Every
+model answer passes the same guard (`src/ai/guard.ts`): a number absent from
+the JSON triggers one corrective retry, then the fallback model, then the
+engine template. Unit tests cover fabricated → retry → template
 (`src/ai/guard.test.ts`).
 
 ## Prompts sent to Fireworks
@@ -130,14 +163,24 @@ model, then this template. Unit tests cover fabricated → retry → template
   (4–6 sentences, order: verdict → main risk → what to check → honest limit;
   only numbers from the JSON; same voice as `docs/VOICE.md`).
 
-## Capturing live pairs (with `FIREWORKS_API_KEY` set)
+## Reproducing the captures
 
 ```bash
+set -a; source .env.local; set +a
+npx vercel dev --listen 3002
+
 # classify (text)
-curl -s "$BASE/api/classify" -H 'Content-Type: application/json' \
+curl -s http://localhost:3002/api/classify \
+  -H 'Content-Type: application/json' -H 'Expect:' \
   -d "$(jq -Rs '{text: .}' docs/demo/earbuds.txt)"
 
+# classify (screenshot)
+jq -Rs '{imageBase64: ., mime: "image/png"}' < <(base64 < docs/demo/earbuds.png | tr -d '\n') |
+  curl -s http://localhost:3002/api/classify \
+    -H 'Content-Type: application/json' -H 'Expect:' --data-binary @-
+
 # explain
-curl -s "$BASE/api/explain" -H 'Content-Type: application/json' \
+curl -s http://localhost:3002/api/explain \
+  -H 'Content-Type: application/json' -H 'Expect:' \
   -d '{"report": { ...same object as pair 3... }}'
 ```

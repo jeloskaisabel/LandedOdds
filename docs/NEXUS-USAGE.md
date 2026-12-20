@@ -19,8 +19,9 @@ Setup: Claude Code connected with `nexus claude` (provider Fireworks, model `aut
 | M6 Measure | | | | | |
 
 ## In the app itself
-- /api/classify: <model id>, typical latency <ms>
-- /api/explain: <model id>, typical latency <ms>
+- /api/classify (text): `accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast`, typical latency ~969 ms (952–1081 ms; GLM 5.3 Flash measured 1765–2100 ms)
+- /api/classify (screenshot): `accounts/fireworks/models/kimi-k3`, measured ~14.3 s for the saved earbuds screenshot
+- /api/explain: DeepSeek V4.1 Flash 1017 Ultra-fast primary with number guard; live capture fell back to `accounts/fireworks/models/glm-5p3-flash` after two retries, 1648 ms
 
 ## Favorite Nexus feature (for the video)
 <one concrete example from this build>

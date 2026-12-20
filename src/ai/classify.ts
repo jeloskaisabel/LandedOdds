@@ -24,7 +24,8 @@ export function serverEnv(key: string): string | undefined {
 }
 
 export const CLASSIFY_TEXT_MODEL =
-  serverEnv("FIREWORKS_CLASSIFY_MODEL") || "accounts/fireworks/models/glm-5p3-flash";
+  serverEnv("FIREWORKS_CLASSIFY_MODEL") ||
+  "accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast";
 export const CLASSIFY_VISION_MODEL =
   serverEnv("FIREWORKS_VISION_MODEL") || "accounts/fireworks/models/kimi-k3";
 export const EXPLAIN_MODEL =

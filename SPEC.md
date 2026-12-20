@@ -46,7 +46,7 @@ Reglas:
 ## Uso de modelos (Fireworks, open weights, vía Nexus para construir)
 - **Para construir:** Claude Code con Nexus CLI (`nexus claude`), modelo `auto`, sin claves de modelos cerrados (Auto usa solo modelos abiertos de Fireworks). Ver qué modelo sirvió cada turno con `nexus claude usage`. Guardar captura del panel de uso.
 - **Dentro de la app (2 llamadas):** API compatible con OpenAI de Fireworks, base URL `https://api.fireworks.ai/inference/v1`. La clave va en una función de servidor (`/api/*`), nunca en el navegador.
-  - `/api/classify`: `accounts/fireworks/models/glm-5p3-flash` con `response_format: { type: "json_schema", ... }` → `{ category, gaMin, gaMax, confidence, question? }`. La categoría debe existir en `data/categories.json`; si no, se pide confirmación.
+  - `/api/classify`: `accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast` (verificado como el más rápido en vivo; configurable con `FIREWORKS_CLASSIFY_MODEL`) con `response_format: { type: "json_schema", ... }` → `{ category, gaMin, gaMax, confidence, question? }`. La categoría debe existir en `data/categories.json`; si no, se pide confirmación.
   - `/api/explain`: `accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast` (Ultra-fast, preview) para que el reporte aparezca casi al instante; si falla, reintentar con `glm-5p3-flash`. Mostrar en la UI el modelo y el tiempo de respuesta (ms): es el gancho "ultra-fast" del demo.
   - Prueba rápida de la clave:
     ```
