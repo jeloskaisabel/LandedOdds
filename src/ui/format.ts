@@ -41,3 +41,15 @@ export function pts(v: number | null | undefined, lang: Lang, digits = 1): strin
   const sign = v > 0 ? "+" : v < 0 ? "−" : "";
   return `${sign}${body} pts`;
 }
+
+/** "2027-02-03" → "3 de febrero de 2027" / "February 3, 2027". */
+export function dateLong(iso: string, lang: Lang): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));
+  return new Intl.DateTimeFormat(lang === "es" ? "es-BO" : "en-US", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(dt);
+}

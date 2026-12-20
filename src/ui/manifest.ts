@@ -1,4 +1,5 @@
 import { landedCost } from "../engine";
+import type { Plan } from "./plan";
 import type { FormState } from "./SimulatorForm";
 
 export type ManifestKey =
@@ -35,12 +36,16 @@ export interface Manifest {
  * (mode) values of every range. All figures come from the engine — the UI
  * only decides which likely values to show.
  */
-export function buildManifest(f: FormState): Manifest {
+export function buildManifest(
+  f: FormState,
+  plan: Pick<Plan, "gaRate" | "feesPctOfFobMode">,
+): Manifest {
   const lc = landedCost({
     fobUnitUsd: f.fobMode,
     qty: f.units,
     freightUsd: f.freightMode,
-    gaRate: f.gaRatePct / 100,
+    gaRate: plan.gaRate,
+    feesPctOfFob: plan.feesPctOfFobMode,
     internalTransportUsd: f.internalTransportUsd,
   });
   const freightUsd = lc.cifUsd - lc.fobUsd - lc.insuranceUsd;

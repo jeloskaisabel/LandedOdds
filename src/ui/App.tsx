@@ -17,14 +17,17 @@ import { buildManifest, type Manifest } from "./manifest";
 import {
   EXAMPLE_CHIPS,
   initialForm,
+  normalize,
   SimulatorForm,
   type FormState,
 } from "./SimulatorForm";
 import { Results } from "./Results";
+import { planFor, TODAY_ISO, type Plan } from "./plan";
+import { isBlocked, legalCheck } from "../data/legal";
 import { routeById } from "../data/routes";
 import { NO_WHAT_IF, type WhatIf } from "@/components/blocks/simulator/WhatIf";
 
-function toSimInputs(f: FormState): SimInputs {
+function toSimInputs(f: FormState, plan: Plan): SimInputs {
   return {
     fobUnitUsd: { min: f.fobMin, mode: f.fobMode, max: f.fobMax },
     qty: f.units,
@@ -34,7 +37,12 @@ function toSimInputs(f: FormState): SimInputs {
       mode: f.internalTransportUsd,
       max: f.transportMax,
     },
-    gaRate: f.gaRatePct / 100,
+    gaRate: plan.gaRate,
+    feesPctOfFob: {
+      min: plan.feesPctOfFobRange[0],
+      mode: plan.feesPctOfFobMode,
+      max: plan.feesPctOfFobRange[1],
+    },
     fxToday: f.fxToday,
     fxPay: { min: f.fxPayMin, mode: f.fxPayMode, max: f.fxPayMax },
     salePriceBs: { min: f.saleMin, mode: f.saleMode, max: f.saleMax },
@@ -76,6 +84,8 @@ export function App() {
   const [lastInputs, setLastInputs] = useState<SimInputs | null>(null);
   const [whatIf, setWhatIf] = useState<WhatIf>(NO_WHAT_IF);
   const [manifest, setManifest] = useState<Manifest | null>(null);
+  const [altOut, setAltOut] = useState<SimOutputs | null>(null);
+  const [plan, setPlan] = useState<Plan | null>(null);
   const [stale, setStale] = useState(false);
   const [showForm, setShowForm] = useState(true);
   const [simCount, setSimCount] = useState(0);
@@ -98,12 +108,30 @@ export function App() {
   }, [simCount]);
 
   const setForm = (f: FormState) => {
-    setFormState(f);
+    setFormState(normalize(f));
     if (out) setStale(true);
   };
 
-  const run = (f: FormState) => {
-    const inputs = toSimInputs(f);
+  const run = (raw: FormState) => {
+    const f = normalize(raw);
+    const legal = legalCheck({
+      condition: f.condition,
+      productText: f.productText,
+      categoryId: f.categoryId,
+      lang,
+    });
+    if (isBlocked(legal)) {
+      const blocked = legal.find((i) => i.level === "blocked")!;
+      setErrors([`${t.results.legalBlockedTitle}: ${blocked.title}`]);
+      setStale(false);
+      setOut(null);
+      setManifest(null);
+      setAltOut(null);
+      setPlan(null);
+      return false;
+    }
+    const plan = planFor(f, TODAY_ISO);
+    const inputs = toSimInputs(f, plan);
     const codes = validateInputs(inputs);
     if (f.units < 1) codes.unshift("ui:unitsAtLeast1");
     const localized = codes.map((c) =>
@@ -113,14 +141,23 @@ export function App() {
     setStale(false);
     if (codes.length === 0) {
       setOut(simulate(inputs));
+      // Benefit expiring before arrival: also simulate "if it ends" at the category rate.
+      setAltOut(
+        plan.benefit && !plan.benefitActive
+          ? simulate({ ...inputs, gaRate: plan.nominalGaRate })
+          : null,
+      );
       setLastInputs(inputs);
       setWhatIf(NO_WHAT_IF);
-      setManifest(buildManifest(f));
+      setManifest(buildManifest(f, plan));
+      setPlan(plan);
       setShowForm(false);
       setSimCount((c) => c + 1);
     } else {
       setOut(null);
       setManifest(null);
+      setAltOut(null);
+      setPlan(null);
     }
     return codes.length === 0;
   };
@@ -136,8 +173,8 @@ export function App() {
       ...cat,
       productText: chip.text,
     };
-    setFormState(f);
-    setScreen(4);
+    setFormState(normalize(f));
+    setScreen(5);
     run(f);
   };
 
@@ -236,7 +273,7 @@ export function App() {
             ) : null}
           </div>
 
-          {out && manifest && displayOut ? (
+          {out && manifest && displayOut && plan ? (
             <section
               ref={resultsRef}
               className="scroll-mt-4"
@@ -266,7 +303,9 @@ export function App() {
                 ) : null}
                 <Results
                   out={displayOut}
+                  altOut={altOut}
                   manifest={manifest}
+                  plan={plan}
                   strings={t}
                   lang={lang}
                   targetPct={form.targetPct}

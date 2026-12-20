@@ -11,7 +11,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { CATEGORIES, categoryById, fxData, type Category } from "../data";
+import {
+  CATEGORIES,
+  categoryById,
+  fxData,
+  SHIPPING,
+  type Category,
+  type ShippingMode,
+} from "../data";
+import { legalCheck, type Condition, type LegalIssue } from "../data/legal";
 import {
   DEFAULT_ROUTE_ID,
   routeById,
@@ -20,6 +28,13 @@ import {
   type Route,
 } from "../data/routes";
 import { fill, type Lang, type Strings } from "./i18n";
+import {
+  affordableUnits,
+  freightRangeFor,
+  parseMoq,
+  planFor,
+  TODAY_ISO,
+} from "./plan";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NumberInput } from "@/components/ui/number-input";
@@ -51,6 +66,13 @@ export interface FormState {
   fxPayMax: number;
   contrabandPct: number;
   targetPct: number;
+  condition: Condition;
+  capitalUsd: number;
+  weightKg: number;
+  /** "auto" derives the mode from order size; the user can force one. */
+  shippingMode: ShippingMode | "auto";
+  /** Supplier MOQ parsed from the pasted listing (0 = unknown). */
+  moq: number;
 }
 
 /** Automatic uncertainty around the single numbers the guided flow asks for. */
@@ -108,6 +130,12 @@ export function applyCategory(f: FormState, cat: Category): FormState {
 }
 
 /** Demo defaults match sample product #1 (bluetooth earbuds). */
+/** Freight range always follows the effective shipping mode (courier or category sea). */
+export function normalize(f: FormState): FormState {
+  const [min, mode, max] = freightRangeFor(f);
+  return { ...f, freightMin: min, freightMode: mode, freightMax: max };
+}
+
 export function initialForm(): FormState {
   const cat = CATEGORIES[0];
   const route = routeById(DEFAULT_ROUTE_ID);
@@ -135,8 +163,13 @@ export function initialForm(): FormState {
     fxPayMax: fxData.suggestedScenario.max,
     contrabandPct: 0,
     targetPct: 30,
+    condition: "new",
+    capitalUsd: 1000,
+    weightKg: 10,
+    shippingMode: "auto",
+    moq: 0,
   };
-  return withAutoSale(withAutoFob(base, base.fobMode), base.saleMode);
+  return normalize(withAutoSale(withAutoFob(base, base.fobMode), base.saleMode));
 }
 
 /** The example the hero button loads: bluetooth earbuds from Alibaba. */
@@ -168,7 +201,7 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   raw_materials: Package,
 };
 
-const LAST_SCREEN = 4;
+const LAST_SCREEN = 5;
 
 function Field({
   label,
@@ -324,20 +357,35 @@ export function SimulatorForm({
   const cat = categoryById(form.categoryId) ?? CATEGORIES[0];
   const route = routeById(form.routeId);
   const rt = routeTransport(cat, route);
-  const patch = (p: Partial<FormState>) => setForm({ ...form, ...p });
+  const patch = (p: Partial<FormState>) => setForm(normalize({ ...form, ...p }));
   const labels: [string, string, string] = [t.min, t.mode, t.max];
+  const plan = planFor(form, TODAY_ISO);
+  const legal: LegalIssue[] = legalCheck({
+    condition: form.condition,
+    productText: form.productText,
+    categoryId: form.categoryId,
+    lang,
+  });
+  const blocked = legal.some((i) => i.level === "blocked");
+  const maxUnits = affordableUnits(form, plan);
+  const modeSpec = SHIPPING.modes[plan.mode];
 
   const next = () => {
     setStepError(null);
-    if (screen === 1 && form.units < 1) {
-      setStepError(t.validationUnits);
-      return;
-    }
-    if (screen === 2 && form.fobMode <= 0) {
+    if (screen === 0 && blocked) return;
+    if (screen === 1 && form.capitalUsd <= 0) {
       setStepError(t.validationPositive);
       return;
     }
-    if (screen === 3 && form.saleMode <= 0) {
+    if (screen === 2 && form.units < 1) {
+      setStepError(t.validationUnits);
+      return;
+    }
+    if (screen === 3 && form.fobMode <= 0) {
+      setStepError(t.validationPositive);
+      return;
+    }
+    if (screen === 4 && form.saleMode <= 0) {
       setStepError(t.validationPositive);
       return;
     }
@@ -354,10 +402,8 @@ export function SimulatorForm({
     let f = applyCategory(form, nextCat);
     f = withAutoFob(f, chip.fob);
     f = withAutoSale(f, chip.sale);
-    setForm({ ...f, units: chip.units, productText: chip.text });
+    setForm(normalize({ ...f, units: chip.units, productText: chip.text, moq: 0 }));
   };
-
-  const qNumber = screen + 1;
 
   return (
     <form
@@ -373,7 +419,7 @@ export function SimulatorForm({
           {t.heading}
         </h2>
         <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-          {screen === 0 ? fill(t.stepOf, { n: 1 }) : fill(t.questionOf, { n: qNumber - 1 })}
+          {screen === 0 ? fill(t.stepOf, { n: 1 }) : fill(t.questionOf, { n: screen })}
         </span>
       </div>
 
@@ -388,7 +434,7 @@ export function SimulatorForm({
               rows={2}
               placeholder={t.productTextHint}
               value={form.productText}
-              onChange={(e) => patch({ productText: e.target.value })}
+              onChange={(e) => patch({ productText: e.target.value, moq: parseMoq(e.target.value) })}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
@@ -398,6 +444,24 @@ export function SimulatorForm({
             />
             <p className="text-sm text-muted-foreground">{t.q1.hint}</p>
           </div>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-sm font-medium text-foreground">{t.q1.conditionLabel}</legend>
+            <div className="flex gap-2">
+              {(["new", "used"] as const).map((c) => (
+                <Button
+                  key={c}
+                  type="button"
+                  variant={form.condition === c ? "default" : "outline"}
+                  size="sm"
+                  aria-pressed={form.condition === c}
+                  onClick={() => patch({ condition: c })}
+                >
+                  {c === "new" ? t.q1.conditionNew : t.q1.conditionUsed}
+                </Button>
+              ))}
+            </div>
+          </fieldset>
 
           <div className="flex flex-col gap-2">
             <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
@@ -429,7 +493,7 @@ export function SimulatorForm({
                     key={c.id}
                     type="button"
                     aria-pressed={selected}
-                    onClick={() => setForm(applyCategory(form, c))}
+                    onClick={() => setForm(normalize(applyCategory(form, c)))}
                     className={`flex flex-col items-start gap-2 rounded-[var(--radius-md)] border p-3 text-left transition-colors duration-150 ${
                       selected
                         ? "border-primary bg-card shadow-(--pill-edge)"
@@ -455,46 +519,140 @@ export function SimulatorForm({
             </div>
             <p className="text-xs text-muted-foreground">{t.q1.categoryHint}</p>
           </fieldset>
+
+          {legal.length > 0 ? (
+            <div className="flex flex-col gap-2" role="status">
+              {legal.map((issue) => (
+                <div
+                  key={issue.id}
+                  className={`rounded-[var(--radius-md)] border p-3 text-sm ${
+                    issue.level === "blocked"
+                      ? "border-destructive/50 bg-destructive/5 text-destructive-text"
+                      : issue.level === "out-of-scope"
+                        ? "border-border bg-card text-muted-foreground"
+                        : "border-warning-text/50 bg-warning-text/5 text-foreground"
+                  }`}
+                >
+                  <p className="font-semibold">{issue.title}</p>
+                  <p className="mt-1 text-xs leading-relaxed">{issue.detail}</p>
+                  {issue.rule ? (
+                    <p className="mt-1 font-mono text-[0.6875rem]">{fill(t.q1.legalRule, { rule: issue.rule })}</p>
+                  ) : null}
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    {issue.verify ? (
+                      <span className="rounded-[var(--radius-sm)] border border-current px-1.5 py-0.5 font-mono text-[0.625rem] uppercase tracking-wide">
+                        {t.q1.legalVerify}
+                      </span>
+                    ) : null}
+                    {issue.source ? (
+                      <a
+                        href={issue.source}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-xs underline decoration-border underline-offset-4"
+                      >
+                        {t.q1.legalSource}
+                      </a>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <p className="text-xs text-muted-foreground">{t.q1.legalNote}</p>
         </section>
       )}
 
       {screen === 1 && (
-        <BigQuestion
-          id="units"
-          title={t.q2.title}
-          hint={t.q2.hint}
-          unit={t.q2.unit}
-          value={form.units}
-          onChange={(v) => patch({ units: v })}
-          step={10}
-        />
+        <div className="flex flex-col gap-4">
+          <BigQuestion
+            id="capitalUsd"
+            title={t.q1.capitalTitle}
+            hint={t.q1.capitalHint}
+            unit="$us"
+            value={form.capitalUsd}
+            onChange={(v) => patch({ capitalUsd: v })}
+            step={50}
+          />
+          <div className="flex flex-col gap-2 rounded-[var(--radius-md)] bg-(--field) px-3 py-2 text-sm text-foreground">
+            {maxUnits > 0 ? (
+              <>
+                <p>
+                  {fill(t.q1.capitalReach, {
+                    capital: form.capitalUsd.toLocaleString(lang === "es" ? "es-BO" : "en-US"),
+                    n: maxUnits,
+                  })}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-fit"
+                  onClick={() => patch({ units: maxUnits })}
+                >
+                  {fill(t.q1.capitalUse, { n: maxUnits })}
+                </Button>
+              </>
+            ) : (
+              <p>
+                {fill(t.q1.capitalNone, {
+                  capital: form.capitalUsd.toLocaleString(lang === "es" ? "es-BO" : "en-US"),
+                })}
+              </p>
+            )}
+            {form.moq > 0 && form.moq > maxUnits ? (
+              <p className="text-xs font-medium text-warning-text">
+                {fill(t.q1.moqWarn, { moq: form.moq, n: maxUnits })}
+              </p>
+            ) : null}
+          </div>
+        </div>
       )}
 
       {screen === 2 && (
+        <div className="flex flex-col gap-3">
+          <BigQuestion
+            id="units"
+            title={t.q2.title}
+            hint={t.q2.hint}
+            unit={t.q2.unit}
+            value={form.units}
+            onChange={(v) => patch({ units: v })}
+            step={10}
+          />
+          {form.moq > 0 && form.moq > maxUnits ? (
+            <p className="text-xs font-medium text-warning-text">
+              {fill(t.q1.moqWarn, { moq: form.moq, n: maxUnits })}
+            </p>
+          ) : null}
+        </div>
+      )}
+
+      {screen === 3 && (
         <BigQuestion
           id="fobMode"
           title={t.q3.title}
           hint={t.q3.hint}
           unit={t.q3.unit}
           value={form.fobMode}
-          onChange={(v) => setForm(withAutoFob(form, v))}
+          onChange={(v) => setForm(normalize(withAutoFob(form, v)))}
           step={0.1}
         />
       )}
 
-      {screen === 3 && (
+      {screen === 4 && (
         <BigQuestion
           id="saleMode"
           title={t.q4.title}
           hint={t.q4.hint}
           unit={t.q4.unit}
           value={form.saleMode}
-          onChange={(v) => setForm(withAutoSale(form, v))}
+          onChange={(v) => setForm(normalize(withAutoSale(form, v)))}
           step={5}
         />
       )}
 
-      {screen === 4 && (
+      {screen === 5 && (
         <section className="flex flex-col gap-6" aria-labelledby="q5-title">
           <div className="flex flex-col gap-3">
             <Label htmlFor="unitsPerMonth" id="q5-title" className="text-xl font-semibold leading-snug text-foreground">
@@ -529,7 +687,7 @@ export function SimulatorForm({
                     key={r.id}
                     type="button"
                     aria-pressed={selected}
-                    onClick={() => setForm(applyRoute(form, cat, r.id))}
+                    onClick={() => setForm(normalize(applyRoute(form, cat, r.id)))}
                     className={`flex flex-col items-start gap-1 rounded-[var(--radius-md)] border p-3 text-left transition-colors duration-150 ${
                       selected
                         ? "border-primary bg-card shadow-(--pill-edge)"
@@ -556,6 +714,10 @@ export function SimulatorForm({
             </p>
             <p className="text-xs text-muted-foreground">{t.q5.routeHint}</p>
           </fieldset>
+
+          <p className="rounded-[var(--radius-md)] border border-border bg-card/60 px-3 py-2 text-sm text-foreground">
+            {fill(t.q1.shippingNow, { mode: lang === "es" ? modeSpec.es : modeSpec.en })}
+          </p>
 
           <p className="rounded-[var(--radius-md)] bg-(--field) px-3 py-2 text-xs leading-relaxed text-muted-foreground">
             {t.uncertainty}
@@ -650,6 +812,31 @@ export function SimulatorForm({
                   value={form.targetPct}
                   onChange={(v) => patch({ targetPct: v })}
                 />
+                <NumberField
+                  id="weightKg"
+                  label={t.q1.weight}
+                  value={form.weightKg}
+                  onChange={(v) => patch({ weightKg: v })}
+                  hint={t.q1.weightHint}
+                  step={1}
+                />
+                <Field label={t.q1.shippingLabel} hint={t.q1.shippingHint} id="shippingMode">
+                  <select
+                    id="shippingMode"
+                    value={form.shippingMode}
+                    onChange={(e) =>
+                      patch({ shippingMode: e.target.value as ShippingMode | "auto" })
+                    }
+                    className="h-9 rounded-[var(--radius-md)] border border-border bg-card px-2 text-sm text-foreground"
+                  >
+                    <option value="auto">{t.q1.shippingAuto}</option>
+                    {(["courier", "consolidated", "container"] as const).map((m) => (
+                      <option key={m} value={m}>
+                        {lang === "es" ? SHIPPING.modes[m].es : SHIPPING.modes[m].en}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
               </div>
             </div>
           </details>
@@ -681,7 +868,12 @@ export function SimulatorForm({
           </Button>
         )}
         {screen < LAST_SCREEN ? (
-          <Button type="submit" size="lg" className="flex-1 sm:flex-none">
+          <Button
+            type="submit"
+            size="lg"
+            className="flex-1 sm:flex-none"
+            disabled={screen === 0 && blocked}
+          >
             {t.next}
             <ArrowRight className="size-4" aria-hidden />
           </Button>
