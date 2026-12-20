@@ -11,8 +11,8 @@ Run `/next` in Claude Code to pick up the first unchecked item.
 
 ## M2 — Engine (target: 2 h) — the core, must be right
 - [x] `landedCost(inputs)` per SPEC formulas (CIF, GA, IVA 14.94% on CIF+GA, fees)
-- [ ] `simulate(inputs, { n: 10000, seed: 42 })` with triangular sampling, seeded PRNG
-- [ ] Outputs: naive margin, real margin p10/p50/p90, probLoss, paybackMonths p50, top-3 drivers (Spearman)
+- [x] `simulate(inputs, { n: 10000, seed: 42 })` with triangular sampling, seeded PRNG
+- [x] Outputs: naive margin, real margin p10/p50/p90, probLoss, paybackMonths p50, top-3 drivers (Spearman)
 - [ ] Tests: hand-checked apparel example (FOB 10,000, GA 30%), same seed = same output, no NaN with edge inputs
 - Check: `npm test` green; use the `qa-expert` agent to review the formulas against SPEC.md
 
