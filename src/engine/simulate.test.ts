@@ -269,4 +269,18 @@ describe("simulate", () => {
       expect(() => simulate(inputs, { n: 10 })).toThrow(/Invalid inputs/);
     }
   });
+
+  it("accepts a triangular inland transport (route delay risk) without touching fixed results", () => {
+    const fixed = simulate({ ...apparel, internalTransportUsd: 250 }, { n: 500, seed: 42 });
+    const risky = { ...apparel, internalTransportUsd: { min: 250, mode: 400, max: 900 } };
+    expect(validateInputs(risky)).toEqual([]);
+    expect(validateInputs({ ...apparel, internalTransportUsd: { min: 250, mode: 400, max: 900 } })).toEqual([]);
+    expect(validateInputs({ ...apparel, internalTransportUsd: -1 }).length).toBeGreaterThan(0);
+    const a = simulate(risky, { n: 500, seed: 42 });
+    const b = simulate(risky, { n: 500, seed: 42 });
+    expect(a).toEqual(b);
+    expect(Number.isFinite(a.realMargin.p50)).toBe(true);
+    // Wider inland cost cannot improve the median margin.
+    expect(a.realMargin.p50).toBeLessThanOrEqual(fixed.realMargin.p50);
+  });
 });

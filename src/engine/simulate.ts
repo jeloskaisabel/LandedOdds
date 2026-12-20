@@ -164,8 +164,8 @@ export function validateInputs(inputs: SimInputs): string[] {
   if (inputs.feesPctOfFob !== undefined) {
     checkRange(errors, "feesPctOfFob", inputs.feesPctOfFob, { min: 0, max: 1 });
   }
-  if (inputs.internalTransportUsd !== undefined && inputs.internalTransportUsd < 0) {
-    errors.push("internalTransportUsd:min:0");
+  if (inputs.internalTransportUsd !== undefined) {
+    checkRange(errors, "internalTransportUsd", inputs.internalTransportUsd, { min: 0 });
   }
   checkRange(errors, "salePriceBs", inputs.salePriceBs, { min: 0 });
   checkRange(errors, "unitsPerMonth", inputs.unitsPerMonth, { min: 0 });
@@ -206,6 +206,10 @@ export function simulate(inputs: SimInputs, options: SimOptions = {}): SimOutput
   };
 
   const rng = mulberry32(seed);
+  // Inland transport may be a triangular range (route delay risk). It draws
+  // from its own stream so the main sequence — and every seeded result for a
+  // fixed transport — stays identical.
+  const transportRng = mulberry32((seed ^ 0x9e3779b9) >>> 0);
   const samples: Record<FactorName, number[]> = {
     salePriceBs: [],
     unitsPerMonth: [],
@@ -229,6 +233,10 @@ export function simulate(inputs: SimInputs, options: SimOptions = {}): SimOutput
       samples[f].push(v[f]);
     }
 
+    const transportUsd =
+      inputs.internalTransportUsd === undefined
+        ? 0
+        : sample(inputs.internalTransportUsd, transportRng());
     const lc = landedCost({
       fobUnitUsd: v.fobUnitUsd,
       qty: inputs.qty,
@@ -237,7 +245,7 @@ export function simulate(inputs: SimInputs, options: SimOptions = {}): SimOutput
       gaRate: v.gaRate,
       ivaRate: inputs.ivaRate,
       feesPctOfFob: v.feesPctOfFob,
-      internalTransportUsd: inputs.internalTransportUsd,
+      internalTransportUsd: transportUsd,
     });
 
     const pressure = Math.min(Math.max(v.contrabandPressure, 0), 1);

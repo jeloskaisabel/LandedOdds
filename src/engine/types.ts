@@ -44,7 +44,8 @@ export interface SimInputs {
   gaRate: Range;
   ivaRate?: number;
   feesPctOfFob?: Range;
-  internalTransportUsd?: number;
+  /** Inland leg to La Paz; a triangular range models route delay risk. */
+  internalTransportUsd?: Range;
   /** Bs/USD today (used for the naive margin). */
   fxToday: number;
   /** Bs/USD when paying for the import. */
