@@ -25,7 +25,7 @@ Personality from the product itself, not from folklore or a generic SaaS kit. La
 - **Containers as the unit of probability**: the 10-scenario row uses simple outlined container glyphs that fill green or red.
 - Everything else stays quiet: generous whitespace, few colors, strong type hierarchy.
 
-Better Design is used for review only (accessibility, comprehension, spacing), not as a catalog style.
+**Design system decision:** generate the base with Better Design `create-design-system` from the tokens below (custom brand, not a catalog style), and install its React kit. Its components give us mature states, spacing and accessibility; the three signature pieces (stamp, split-flap, manifest) are built on top. If generation fails or takes more than 10 minutes, use shadcn/ui with these tokens. Better Design review rules run at the end (`get-review-rules`, `check-comprehension`, `inspect-spacing`).
 
 ## Tokens
 - Paper `#F6F5F1` (warm off-white), surface `#FFFFFF`, ink `#111111`, muted `#6A6A6A`, rule `#DAD8D2`.
