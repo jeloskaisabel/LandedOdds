@@ -98,6 +98,12 @@ export interface PaybackPercentiles {
   p90: number | null;
 }
 
+export interface HistogramBin {
+  x0: number;
+  x1: number;
+  count: number;
+}
+
 export interface SimOutputs {
   naiveMarginPct: number;
   realMargin: Percentiles;
@@ -106,6 +112,8 @@ export interface SimOutputs {
   paybackMonths: PaybackPercentiles;
   /** Share of scenarios that never pay back (stock sells out or no sales). */
   paybackNeverPct: number;
+  /** Distribution of the real margin over the scenarios (30 bins). */
+  marginHistogram: HistogramBin[];
   /** Top 3 factors by |Spearman rank correlation| with profit. */
   drivers: Driver[];
   n: number;

@@ -10,10 +10,12 @@ import type {
   SimInputs,
   SimOptions,
   SimOutputs,
+  HistogramBin,
   Tri,
 } from "./types";
 
 const DEFAULT_N = 10000;
+const HISTOGRAM_BINS = 30;
 const DEFAULT_SEED = 42;
 /** Drivers weaker than this |rho| are treated as noise and not reported. */
 export const MIN_DRIVER_RHO = 0.05;
@@ -53,6 +55,22 @@ function percentiles(values: number[]): Percentiles {
     return a + (b - a) * (idx - lo);
   };
   return { p10: at(0.1), p50: at(0.5), p90: at(0.9) };
+}
+
+function histogram(values: number[]): HistogramBin[] {
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  if (values.length === 0 || !Number.isFinite(lo) || !Number.isFinite(hi) || lo === hi) {
+    return [{ x0: lo, x1: hi, count: values.length }];
+  }
+  const width = (hi - lo) / HISTOGRAM_BINS;
+  const counts = new Array<number>(HISTOGRAM_BINS).fill(0);
+  for (const v of values) {
+    // Clamp into the edge bins so every scenario is counted exactly once.
+    const idx = Math.min(Math.floor((v - lo) / width), HISTOGRAM_BINS - 1);
+    counts[idx]++;
+  }
+  return counts.map((count, i) => ({ x0: lo + i * width, x1: lo + (i + 1) * width, count }));
 }
 
 function finiteOrNull(v: number): number | null {
@@ -279,6 +297,7 @@ export function simulate(inputs: SimInputs, options: SimOptions = {}): SimOutput
     probTarget: n > 0 ? hitTarget / n : 0,
     paybackMonths,
     paybackNeverPct: n > 0 ? never / n : 0,
+    marginHistogram: histogram(margins),
     drivers,
     n,
     seed,

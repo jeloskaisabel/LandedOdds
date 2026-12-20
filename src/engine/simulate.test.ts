@@ -231,6 +231,26 @@ describe("simulate", () => {
     expect(out.paybackNeverPct).toBe(1);
   });
 
+  it("returns a margin histogram that covers every scenario", () => {
+    const out = simulate(
+      {
+        ...apparel,
+        salePriceBs: { min: 200, mode: 260, max: 320 },
+        freightUsd: { min: 1000, mode: 1500, max: 2500 },
+      },
+      { n: 5000, seed: 42 },
+    );
+    expect(out.marginHistogram.length).toBeGreaterThan(1);
+    const total = out.marginHistogram.reduce((s, b) => s + b.count, 0);
+    expect(total).toBe(5000);
+    for (const b of out.marginHistogram) {
+      expect(b.count).toBeGreaterThanOrEqual(0);
+      expect(b.x0).toBeLessThanOrEqual(b.x1);
+    }
+    // JSON-safe too.
+    expect(JSON.parse(JSON.stringify(out))).toEqual(out);
+  });
+
   it("validates inputs and throws on invalid values instead of coercing", () => {
     expect(validateInputs(apparel)).toEqual([]);
     const bad: SimInputs[] = [

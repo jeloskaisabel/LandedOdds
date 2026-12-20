@@ -23,6 +23,9 @@ Work in progress. See [SPEC.md](SPEC.md) for the full spec and [CLAUDE.md](CLAUD
 - Duty ranges are category-level estimates, not an official NANDINA classification. Always confirm with a customs agent.
 - Freight, exchange-rate and demand ranges are user assumptions; results are only as good as those inputs.
 - Real margin and probability of loss are in bolivianos: profit = Bs revenue − landedBs (landed cost at the payment rate). The selling exchange rate (fxSell) is accepted and validated but not yet part of the core formulas; payback is returned in fractional months (null when stock sells out before cost is recovered).
+- Does not model unsold stock or warehousing costs: the engine assumes the whole shipment sells at the given pace.
+- Does not deduct the IVA crédito fiscal (input VAT credit): it assumes an importer without formal invoicing, so import VAT is a full cost.
+- Freight and the inland leg (Chilean port → La Paz/El Alto) are editable category-level assumptions, not quotes.
 - Not financial advice.
 
 ## Data sources

@@ -10,6 +10,10 @@ export type Category = {
   gaRange: [number, number];
   transport: "air_or_courier" | "sea_consolidated" | "sea_container";
   contrabandRisk: "low" | "medium" | "high";
+  /** International freight China→Chile per shipment (min/mode/max), editable assumption. */
+  freightUsdRange: [number, number, number];
+  /** Inland leg Chilean port → La Paz/El Alto per shipment, editable assumption. */
+  internalTransportUsd: number;
   assumption: boolean;
 };
 
