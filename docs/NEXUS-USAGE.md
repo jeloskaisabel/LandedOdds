@@ -14,6 +14,7 @@ Setup: Claude Code connected with `nexus claude` (provider Fireworks, model `aut
 | V Voice | Plain-language ES/EN copy from docs/VOICE.md; Playwright jargon scan of rendered flow | Auto (open models only) | session 5f1a9658: 30 calls | $0.036 | Cheapest milestone thanks to cache |
 | M4 AI | classify + explain via Fireworks API | | | | |
 | D3 Live builder | One-screen editable sentence, live bento verdict, scrub chips, assumptions, mobile bar | deepseek-v4p1-flash-1214-ultrafast (48%), kimi-k3p1-pro-ultrafast (52%) | session 790a1264 cumulative: 209 calls | $0.7166 | frontend-developer subagent; browser checks at 1280/375; split-flap and narrow verdict layout fixed |
+| P Polish | Honest expiry headline, sentence-first builder, localized notes, rounded guard + reasoning disabled, real Alibaba fixture | deepseek-v4p1-flash-1214-ultrafast (61%), kimi-k3p1-pro-ultrafast (39%) | session 790a1264 cumulative: 381 calls | $0.9496 | frontend-developer + ai-engineer subagents; live Ultra-fast explain 0 retries 750–933 ms; live Alibaba search saved |
 | I Live data | FX + Alibaba endpoints, fallbacks, header FX chip, Alibaba cards | deepseek-v4p1-flash-1214-ultrafast (24%), kimi-k3p1-pro-ultrafast (76%) | session 790a1264: 86 calls | $0.4869 | Two subagents (ai-engineer, frontend-developer); Playwright checked fallback FX chip and 5 search cards |
 | M5 Deploy | | | | | |
 | M6 Measure | | | | | |
