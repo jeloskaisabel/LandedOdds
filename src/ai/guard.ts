@@ -93,6 +93,12 @@ function near(a: number, b: number): boolean {
   return Math.abs(a - b) <= Math.max(1e-6, Math.abs(b) * 1e-6);
 }
 
+/** Round to 0, 1 or 2 decimals the way the UI shows numbers. */
+export function roundTo(n: number, decimals: number): number {
+  const f = 10 ** decimals;
+  return Math.round((n + Math.sign(n) * Number.EPSILON) * f) / f;
+}
+
 /** Values the model is allowed to write: the JSON numbers and their % / ratio forms. */
 export function allowedValues(json: unknown): number[] {
   const base = jsonNumbers(json);
@@ -101,20 +107,99 @@ export function allowedValues(json: unknown): number[] {
     allowed.push(n, n * 100, n / 100, Math.abs(n));
   }
   // Frequencies like "5 de cada 10" and dates (day/year) come from JSON fields too;
-  // "10" is always fine because the report talks about 10 cases.
-  allowed.push(10);
+  // "10" is always fine because the report talks about 10 cases, "0" for 0 % duty,
+  // and "10.000" for the Monte Carlo scenarios.
+  allowed.push(0, 10, 10000);
   return allowed;
+}
+
+/** Values that may be rounded to 0–2 decimals (not the /100 ratio form: 1270/100 = 12.7 → "13" would pass). */
+function roundableValues(json: unknown): number[] {
+  const base = jsonNumbers(json);
+  const out: number[] = [];
+  for (const n of base) out.push(n, n * 100, Math.abs(n));
+  out.push(0, 10, 10000);
+  return out;
+}
+
+/** A token is backed if it equals an allowed value or that value rounded to 0–2 decimals. */
+function backedBy(v: number, allowed: number[], roundable: number[]): boolean {
+  if (allowed.some((a) => near(v, a))) return true;
+  for (const a of roundable) {
+    for (const d of [0, 1, 2]) {
+      // Do not let small fractions (< 1) round to 0 or 1 at 0 decimals.
+      if (d === 0 && Math.abs(a) < 1) continue;
+      if (near(v, roundTo(a, d))) return true;
+    }
+  }
+  return false;
 }
 
 /** Numbers in the text that are NOT backed by the engine JSON. */
 export function fabricatedNumbers(text: string, json: unknown): string[] {
   const allowed = allowedValues(json);
+  const roundable = roundableValues(json);
   const bad: string[] = [];
   for (const tok of extractNumbers(text)) {
-    const ok = tok.values.some((v) => allowed.some((a) => near(v, a)));
+    const ok = tok.values.some((v) => backedBy(v, allowed, roundable));
     if (!ok) bad.push(tok.raw);
   }
   return bad;
+}
+
+/**
+ * The report JSON as the model and the UI see it: percentages in points with
+ * 1 decimal (13,6 % instead of 0.13627), money whole, dates and DS numbers kept
+ * as strings, plus the 10.000 scenarios. Sent to /api/explain instead of the
+ * raw ratios so the model never has to round them itself.
+ */
+export function modelReport(r: ReportJson): Record<string, unknown> {
+  const pct1 = (v: number) => roundTo(v * 100, 1);
+  const one = (v: number | null) => (v === null ? null : roundTo(v, 1));
+  const two = (v: number) => roundTo(v, 2);
+  const whole = (v: number) => Math.round(v);
+  return {
+    lang: r.lang,
+    verdict: r.verdict,
+    winsOfTen: r.winsOfTen,
+    lossesOfTen: r.lossesOfTen,
+    probLossPct: pct1(r.probLoss),
+    probTargetPct: pct1(r.probTarget),
+    targetMarginPct: pct1(r.targetMarginPct),
+    naiveMarginPct: pct1(r.naiveMarginPct),
+    realMarginPct: {
+      p10: pct1(r.realMargin.p10),
+      p50: pct1(r.realMargin.p50),
+      p90: pct1(r.realMargin.p90),
+    },
+    paybackMonths: {
+      p10: one(r.paybackMonths.p10),
+      p50: one(r.paybackMonths.p50),
+      p90: one(r.paybackMonths.p90),
+    },
+    paybackNeverPct: pct1(r.paybackNeverPct),
+    paybackNeverOfTen: Math.round(r.paybackNeverPct * 10),
+    topDrivers: r.topDrivers.map((d) => ({ label: d.label, spearman: two(d.spearman) })),
+    product: r.product,
+    category: r.category,
+    gaRatePct: whole(r.gaRatePct),
+    gaDecree: r.gaDecree,
+    benefitActive: r.benefitActive,
+    benefitExpires: r.benefitExpires,
+    arrivalIso: r.arrivalIso,
+    benefitValidUntil: r.benefitValidUntil,
+    shippingMode: r.shippingMode,
+    courierOk: r.courierOk,
+    courierCapUsd: r.courierCapUsd === undefined ? undefined : whole(r.courierCapUsd),
+    landedUsd: whole(r.landedUsd),
+    landedBs: whole(r.landedBs),
+    units: whole(r.units),
+    salePriceBs: two(r.salePriceBs),
+    fobUnitUsd: two(r.fobUnitUsd),
+    fxPay: two(r.fxPay),
+    expiredWinsOfTen: r.expiredWinsOfTen,
+    scenarios: 10000,
+  };
 }
 
 /** 4–6 short sentences from the engine JSON only, in the voice of docs/VOICE.md. */
@@ -195,17 +280,17 @@ export function templateReport(r: ReportJson): string {
 
 const VOICE_ES = `Escribe como un amigo que conoce la aduana y te dice la verdad antes de mandar tu plata. Claro, cálido, directo. Tuteo. Frases de máximo 15 palabras.
 Escribe 4 a 6 frases cortas, en este orden: 1) veredicto en palabras simples; 2) lo que más pone en riesgo tu plata; 3) qué revisar antes de pagar (una acción); 4) un límite honesto.
-Reglas de números: SOLO puedes usar números que aparezcan en el JSON. No sumes, redondees ni inventes cifras. Si un número no está en el JSON, no lo escribas.
+Reglas de números: el JSON ya trae las cifras redondeadas como se ven en pantalla (porcentajes en %, meses y dólares). Úsalas tal cual aparecen, con el mismo redondeo; no las recalcules, no las sumes y no inventes cifras. Si un número no está en el JSON, no lo escribas. En el JSON, winsOfTen = casos de cada 10 en que ganas y lossesOfTen = casos en que pierdes.
 Usa frecuencias ("5 de cada 10 casos") en vez de porcentajes cuando puedas. Nunca prometas ganancias. No uses FOB, CIF, GA, landed, mediana, escenario ni ρ.
 Responde solo con el texto del reporte, sin título ni viñetas.`;
 
 const VOICE_EN = `Write like a friend who knows customs and tells you the truth before you send your money. Clear, warm, direct. Short sentences (max 15 words).
 Write 4 to 6 short sentences in this order: 1) verdict in plain words; 2) the one thing that most puts your money at risk; 3) what to check before paying (one action); 4) one honest limit.
-Number rules: ONLY use numbers that appear in the JSON. Do not add, round or invent figures. If a number is not in the JSON, do not write it.
+Number rules: the JSON already contains figures rounded the way the app shows them (percentages in %, months and dollars). Use them exactly as they appear, with the same rounding; do not recalculate, add or invent figures. If a number is not in the JSON, do not write it. In the JSON, winsOfTen = cases out of 10 where you win and lossesOfTen = cases where you lose.
 Use frequencies ("5 of every 10 cases") instead of percentages when you can. Never promise a profit. No jargon (FOB, CIF, GA, landed, median, scenario, ρ).
 Answer with the report text only, no title or bullets.`;
 
-/** Chat messages for /api/explain. */
+/** Chat messages for /api/explain. The user message carries the rounded modelReport. */
 export function explainMessages(
   r: ReportJson,
   correction?: string,
@@ -215,7 +300,7 @@ export function explainMessages(
     { role: "system", content: es ? VOICE_ES : VOICE_EN },
     {
       role: "user",
-      content: `${es ? "Datos del motor (JSON):" : "Engine data (JSON):"}\n${JSON.stringify(r)}${
+      content: `${es ? "Datos del motor (JSON):" : "Engine data (JSON):"}\n${JSON.stringify(modelReport(r))}${
         correction ? `\n\n${correction}` : ""
       }`,
     },
@@ -225,6 +310,6 @@ export function explainMessages(
 /** Correction message after a failed fidelity check. */
 export function correctionMessage(bad: string[], lang: "es" | "en"): string {
   return lang === "es"
-    ? `Tu texto usó números que no están en el JSON: ${bad.join(", ")}. Reescríbelo usando solo números del JSON.`
-    : `Your text used numbers that are not in the JSON: ${bad.join(", ")}. Rewrite it using only numbers from the JSON.`;
+    ? `Tu texto usó números que no están en el JSON: ${bad.join(", ")}. Reescríbelo usando solo números del JSON, tal cual aparecen.`
+    : `Your text used numbers that are not in the JSON: ${bad.join(", ")}. Rewrite it using only numbers from the JSON, exactly as they appear.`;
 }

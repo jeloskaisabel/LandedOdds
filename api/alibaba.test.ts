@@ -92,8 +92,9 @@ describe("GET /api/alibaba", () => {
     expect(body.stale).toBe(true);
     expect(body.reason).toBe("no-key");
     expect(body.products).toHaveLength(5);
-    expect(body.products[0].supplier.name).toBe("SHINECON INDUSTRIAL CO., LIMITED");
-    expect(body.products[0].price_tiers.map((t: { price_usd: number }) => t.price_usd)).toEqual([2.3, 2.25, 2.15]);
+    expect(body.products[0].supplier.name).toBe("Shenzhen Xianyan Digital Co., Ltd.");
+    expect(body.products[0].price_tiers.map((t: { price_usd: number }) => t.price_usd)).toEqual([6.88]);
+    expect(body.products[1].price_tiers.map((t: { price_usd: number }) => t.price_usd)).toEqual([7.65, 7.47, 7.24, 4.55]);
   });
 
   it("returns live results, caches identical queries and never leaks the key", async () => {

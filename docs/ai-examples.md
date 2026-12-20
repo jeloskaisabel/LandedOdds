@@ -13,7 +13,7 @@ Models:
 |---|---|---|
 | `/api/classify` (text) | `accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast` (`FIREWORKS_CLASSIFY_MODEL`) | offline rules |
 | `/api/classify` (screenshot) | `accounts/fireworks/models/kimi-k3` (`FIREWORKS_VISION_MODEL`) | offline rules (text only) |
-| `/api/explain` | `accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast` (`FIREWORKS_EXPLAIN_MODEL`) | `accounts/fireworks/models/glm-5p3-flash` → engine template |
+| `/api/explain` | `accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast` (`FIREWORKS_EXPLAIN_MODEL`, `reasoning_effort: "none"`) | `accounts/fireworks/models/glm-5p3-flash` → engine template |
 
 The classifier default was chosen after live benchmarks on the earbuds listing:
 DeepSeek V4.1 Flash 1017 Ultra-fast was the fastest valid model (952–1081 ms,
@@ -134,25 +134,36 @@ Request:
 }
 ```
 
-Response (HTTP 200, handler `ms`: **1648**):
+Response (HTTP 200, handler `ms`: **856**, wall time 1.19 s):
 
 ```json
 {
-  "text": "Mira, te lo digo claro: este negocio es arriesgado, no lo veas como plata segura. Lo que más pone en riesgo tu plata es el precio de venta, es lo que mueve todo el resultado. Antes de pagar, revisa bien a cuánto puedes vender de verdad en Bs 80 por unidad, compara en el mercado local. Siendo honesto contigo: en 5 de cada 10 casos se pierde, y en 2 de cada 10 ni siquiera se recupera la inversión.",
-  "model": "accounts/fireworks/models/glm-5p3-flash",
-  "ms": 1648,
+  "text": "Es riesgoso: ganas 5 de cada 10 casos y pierdes 5.\nLo que más te pega es el precio de venta.\nAntes de pagar, revisa cuánto se vende de verdad a ese precio.\nOjo: en 2 de cada 10 casos nunca recuperas la plata.",
+  "model": "accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast",
+  "ms": 856,
   "source": "model",
-  "retries": 2
+  "retries": 0
 }
 ```
 
-In this capture the number-fidelity guard rejected the two primary-model
-attempts and the handler returned the fallback GLM report after two retries;
-the returned text contains only figures present in the request JSON. Every
-model answer passes the same guard (`src/ai/guard.ts`): a number absent from
-the JSON triggers one corrective retry, then the fallback model, then the
-engine template. Unit tests cover fabricated → retry → template
-(`src/ai/guard.test.ts`).
+DeepSeek Ultra-fast is a reasoning model: with reasoning on, a short report
+spends the whole `max_tokens` budget on hidden reasoning and returns empty
+content (`finish_reason: "length"`) after ~1.5 s. `/api/explain` now sends
+`reasoning_effort: "none"` to the DeepSeek router, so the answer comes back in
+0.75–0.93 s with `retries: 0` across repeated live calls. A second live check
+with a benefit-expiry report (arrival `2027-01-29`, `DS 5518` valid until
+`2026-12-31`, `expiredWinsOfTen: 7`) also returned `source: "model"`,
+`retries: 0` in 0.79–0.82 s and cited the dates and decree correctly.
+
+The prompt sends the report JSON already rounded the way the UI shows it
+(`modelReport`: percentages in points with 1 decimal, e.g. `realMarginPct.p50`
+13.6 instead of 0.13627; money whole; dates, `DS 5518` and `scenarios: 10000`
+kept). The number-fidelity guard (`src/ai/guard.ts`) accepts a token if it
+equals an allowed value rounded to 0–2 decimals (so "13,6 %" passes for
+0.13627) while still rejecting invented figures: a bad number triggers one
+corrective retry, then the fallback GLM model, then the engine template. Unit
+tests cover rounding, fabricated → retry → template, and the template passing
+its own guard (`src/ai/guard.test.ts`).
 
 ## Prompts sent to Fireworks
 
@@ -161,7 +172,7 @@ engine template. Unit tests cover fabricated → retry → template
   `confidence`, `question`; never invent prices).
 - `explain` system prompt: `VOICE_ES` / `VOICE_EN` in `src/ai/guard.ts`
   (4–6 sentences, order: verdict → main risk → what to check → honest limit;
-  only numbers from the JSON; same voice as `docs/VOICE.md`).
+  use the rounded JSON numbers as they appear; same voice as `docs/VOICE.md`).
 
 ## Reproducing the captures
 

@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   correctionMessage,
+  explainMessages,
   fabricatedNumbers,
+  modelReport,
   templateReport,
   type ReportJson,
 } from "./guard.js";
@@ -55,10 +57,64 @@ describe("number-fidelity guard", () => {
     expect(fabricatedNumbers("Tu margen es 13 % seguro.", report)).toEqual(["13"]);
   });
 
+  it("accepts tokens equal to an allowed value rounded to 0–2 decimals (13,6 % for 0.13627)", () => {
+    const r: ReportJson = {
+      ...report,
+      realMargin: { p10: -0.415, p50: 0.13627, p90: 0.55 },
+      paybackMonths: { p10: 3.24, p50: 3.94, p90: null },
+    };
+    expect(
+      fabricatedNumbers("Tu margen típico es 13,6 % y recuperas la plata en unos 4 meses.", r),
+    ).toEqual([]);
+    expect(fabricatedNumbers("Ganas en 13,63 % de los casos.", r)).toEqual([]);
+    expect(fabricatedNumbers("Probamos 10.000 escenarios.", r)).toEqual([]);
+    // Invented figures are still rejected even after rounding.
+    expect(fabricatedNumbers("Tu margen es 13,6 % y ganas Bs 9.876.", r)).toEqual(["9.876"]);
+    expect(fabricatedNumbers("Tu margen es 17 % seguro.", r)).toEqual(["17"]);
+  });
+
+  it("modelReport sends UI-rounded values, dates, decree and 10.000 scenarios", () => {
+    const r: ReportJson = {
+      ...report,
+      realMargin: { p10: -0.415, p50: 0.13627, p90: 0.55 },
+      paybackMonths: { p10: 3.24, p50: 3.94, p90: null },
+      gaDecree: "DS 5518",
+      benefitExpires: true,
+      arrivalIso: "2027-01-29",
+      benefitValidUntil: "2026-12-31",
+      expiredWinsOfTen: 7,
+    };
+    const p = modelReport(r);
+    expect(p.realMarginPct).toEqual({ p10: -41.5, p50: 13.6, p90: 55 });
+    expect(p.paybackMonths).toEqual({ p10: 3.2, p50: 3.9, p90: null });
+    expect(p.scenarios).toBe(10000);
+    expect(p.paybackNeverOfTen).toBe(2);
+    expect(p.arrivalIso).toBe("2027-01-29");
+    expect(p.benefitValidUntil).toBe("2026-12-31");
+    expect(p.gaDecree).toBe("DS 5518");
+    const user = explainMessages(r)[1].content;
+    expect(user).toContain('"p50":13.6');
+    expect(user).not.toContain("0.13627");
+    expect(
+      fabricatedNumbers(
+        "Tu carga llega el 2027-01-29 y el arancel 0 % vence el 2026-12-31 según el DS 5518. Si vence, ganas en 7 de cada 10 casos.",
+        [r, p],
+      ),
+    ).toEqual([]);
+  });
+
   it("the engine-only template always passes its own guard", () => {
     const text = templateReport(report);
     expect(fabricatedNumbers(text, report)).toEqual([]);
     expect(text.split(/(?<=\.)\s+/).length).toBeLessThanOrEqual(6);
+    const expiring: ReportJson = {
+      ...report,
+      benefitExpires: true,
+      arrivalIso: "2027-01-29",
+      benefitValidUntil: "2026-12-31",
+      expiredWinsOfTen: 7,
+    };
+    expect(fabricatedNumbers(templateReport(expiring), expiring)).toEqual([]);
   });
 
   it("correction message names the bad numbers", () => {
@@ -103,7 +159,36 @@ describe("/api/explain", () => {
     expect(data.retries).toBe(1);
     expect(data.model).toContain("deepseek");
     expect(typeof data.ms).toBe("number");
+    expect(calls[0]).toContain("realMarginPct"); // rounded payload, not raw ratios
     expect(calls[1]).toContain("9.876"); // correction message sent on retry
+    vi.unstubAllGlobals();
+    delete process.env.FIREWORKS_API_KEY;
+  });
+
+  it("accepts a rounded answer from the primary model without retries", async () => {
+    process.env.FIREWORKS_API_KEY = "test-key";
+    const mockFetch = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content:
+                  "Con estos números, es arriesgado. Ganas en 5 de cada 10 casos. Tu margen típico es 12,0 % y recuperas la plata en unos 7,8 meses. Revisa el precio de venta antes de pagar. Esto es una guía, no un trámite oficial.",
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
+    vi.stubGlobal("fetch", mockFetch);
+    const res = await explainPOST(req());
+    const data = await res.json();
+    expect(data.source).toBe("model");
+    expect(data.retries).toBe(0);
+    expect(data.model).toContain("deepseek");
+    expect(mockFetch).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();
     delete process.env.FIREWORKS_API_KEY;
   });

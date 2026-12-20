@@ -1,106 +1,179 @@
 {
-  "_note": "FALLBACK FIXTURE — not a live SearchAPI.io capture. Hand-built in the SearchAPI alibaba_search response shape. Listing #1 comes from docs/demo/earbuds.txt (SHINECON TWS earbuds); listings #2-#5 are illustrative earbud offers used so the demo never depends on the live API. Images are local SVG placeholders.",
-  "_fixture": true,
-  "_source": "fixture",
-  "search_metadata": {
-    "engine": "alibaba_search",
-    "status": "Success",
-    "fixture": true
-  },
-  "search_parameters": {
-    "engine": "alibaba_search",
-    "q": "earbuds"
-  },
-  "organic_results": [
+  "query": "tws earbuds",
+  "products": [
     {
-      "position": 1,
-      "title": "Wireless In-Ear TWS Earbuds HiFi Stereo Music, Bluetooth 5.3, for Gaming, Sports and Work",
-      "image": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23f4f4f5'/%3E%3Cg fill='none' stroke='%2352525b' stroke-width='8'%3E%3Ccircle cx='80' cy='95' r='22'/%3E%3Ccircle cx='130' cy='95' r='22'/%3E%3Cpath d='M80 117v28M130 117v28'/%3E%3C/g%3E%3C/svg%3E",
+      "title": "US/EU Stock Fast Delivery TWS Pro3 ANC Pro2 Earphones AIR Earbuds Gen4 Noise Cancelling Headphones Gen5 Earbuds",
+      "image": "https://s.alicdn.com/@sc04/kf/H392f85da0a0047c78c20a6463a431f3c9.jpg_300x300.jpg",
       "price_tiers": [
-        { "min_quantity": 1, "max_quantity": 999, "price": "USD 2.30", "text": "1-999 pieces: USD 2.30" },
-        { "min_quantity": 1000, "max_quantity": 4999, "price": "USD 2.25", "text": "1,000-4,999 pieces: USD 2.25" },
-        { "min_quantity": 5000, "max_quantity": null, "price": "USD 2.15", "text": "≥5,000 pieces: USD 2.15" }
+        {
+          "min_qty": 2,
+          "max_qty": null,
+          "price_usd": 6.88,
+          "text": "$6.88-14.99"
+        }
       ],
-      "minimum_order": "1 piece",
-      "unit": "pieces",
+      "minimum_order": 2,
+      "unit": "piece",
       "supplier": {
-        "name": "SHINECON INDUSTRIAL CO., LIMITED",
-        "country": "HK",
-        "years": 4,
-        "verified": true
-      }
-    },
-    {
-      "position": 2,
-      "title": "TWS Wireless Earbuds with LED Digital Display Charging Case, Bluetooth 5.3, Deep Bass",
-      "image": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23eef2ff'/%3E%3Cg fill='none' stroke='%234338ca' stroke-width='8'%3E%3Ccircle cx='80' cy='95' r='22'/%3E%3Ccircle cx='130' cy='95' r='22'/%3E%3Cpath d='M80 117v28M130 117v28'/%3E%3C/g%3E%3C/svg%3E",
-      "price_tiers": [
-        { "min_quantity": 2, "max_quantity": 499, "price": "USD 3.10", "text": "2-499 pieces: USD 3.10" },
-        { "min_quantity": 500, "max_quantity": 1999, "price": "USD 2.95", "text": "500-1,999 pieces: USD 2.95" },
-        { "min_quantity": 2000, "max_quantity": null, "price": "USD 2.70", "text": "≥2,000 pieces: USD 2.70" }
-      ],
-      "minimum_order": "2 pieces",
-      "unit": "pieces",
-      "supplier": {
-        "name": "Shenzhen Yison Technology Co., Ltd.",
-        "country": "CN",
-        "years": 8,
-        "verified": true
-      }
-    },
-    {
-      "position": 3,
-      "title": "Air31 Transparent TWS Earbuds Low Latency Gaming Headset with Mic, Wholesale Price",
-      "image": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23ecfdf5'/%3E%3Cg fill='none' stroke='%23047857' stroke-width='8'%3E%3Ccircle cx='80' cy='95' r='22'/%3E%3Ccircle cx='130' cy='95' r='22'/%3E%3Cpath d='M80 117v28M130 117v28'/%3E%3C/g%3E%3C/svg%3E",
-      "price_tiers": [
-        { "min_quantity": 5, "max_quantity": 299, "price": "USD 1.95", "text": "5-299 pieces: USD 1.95" },
-        { "min_quantity": 300, "max_quantity": 999, "price": "USD 1.80", "text": "300-999 pieces: USD 1.80" },
-        { "min_quantity": 1000, "max_quantity": null, "price": "USD 1.65", "text": "≥1,000 pieces: USD 1.65" }
-      ],
-      "minimum_order": "5 pieces",
-      "unit": "pieces",
-      "supplier": {
-        "name": "Guangzhou Bofeng Electronics Co., Ltd.",
-        "country": "CN",
-        "years": 3,
+        "name": "Shenzhen Xianyan Digital Co., Ltd.",
+        "country": "China",
+        "years": null,
         "verified": false
       }
     },
     {
-      "position": 4,
-      "title": "ANC Noise Cancelling Wireless Bluetooth Earbuds with Touch Control and Charging Case",
-      "image": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23fff7ed'/%3E%3Cg fill='none' stroke='%23c2410c' stroke-width='8'%3E%3Ccircle cx='80' cy='95' r='22'/%3E%3Ccircle cx='130' cy='95' r='22'/%3E%3Cpath d='M80 117v28M130 117v28'/%3E%3C/g%3E%3C/svg%3E",
+      "title": "2026 High Quality Wireless Earbuds Audifonos Bluetooth TWS Best New Version Wireless Earphones &Headphone Gaming In-ear Earbuds",
+      "image": "https://s.alicdn.com/@sc04/kf/Hce94fdef1d104ac5927c6f882cb71adf9.jpg_300x300.jpg",
       "price_tiers": [
-        { "min_quantity": 2, "max_quantity": 99, "price": "USD 5.80", "text": "2-99 pieces: USD 5.80" },
-        { "min_quantity": 100, "max_quantity": 999, "price": "USD 5.40", "text": "100-999 pieces: USD 5.40" },
-        { "min_quantity": 1000, "max_quantity": null, "price": "USD 4.95", "text": "≥1,000 pieces: USD 4.95" }
+        {
+          "min_qty": 10,
+          "max_qty": 99,
+          "price_usd": 7.65,
+          "text": "$7.65"
+        },
+        {
+          "min_qty": 100,
+          "max_qty": 999,
+          "price_usd": 7.47,
+          "text": "$7.47"
+        },
+        {
+          "min_qty": 1000,
+          "max_qty": 99999,
+          "price_usd": 7.24,
+          "text": "$7.24"
+        },
+        {
+          "min_qty": 100000,
+          "max_qty": null,
+          "price_usd": 4.55,
+          "text": "$4.55"
+        }
       ],
-      "minimum_order": "2 pieces",
-      "unit": "pieces",
+      "minimum_order": 10,
+      "unit": "piece",
       "supplier": {
-        "name": "Shenzhen Riwbox Technology Co., Ltd.",
-        "country": "CN",
-        "years": 11,
+        "name": "Guangzhou Langston Electronic Technology Co., Ltd.",
+        "country": "China",
+        "years": null,
         "verified": true
       }
     },
     {
-      "position": 5,
-      "title": "Factory Wholesale Sleep Earbuds White Noise HD Music, 24 Hours Playtime, Low Price",
-      "image": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23fdf2f8'/%3E%3Cg fill='none' stroke='%23be185d' stroke-width='8'%3E%3Ccircle cx='80' cy='95' r='22'/%3E%3Ccircle cx='130' cy='95' r='22'/%3E%3Cpath d='M80 117v28M130 117v28'/%3E%3C/g%3E%3C/svg%3E",
+      "title": "Black TWS Earbuds with LED Digital Display Waterproof IPX6 Bluetooth Headphones",
+      "image": "https://s.alicdn.com/@sc04/kf/A4af84310349f409ea55254ef1f6d19f4s.jpg_300x300.jpg",
       "price_tiers": [
-        { "min_quantity": 10, "max_quantity": 199, "price": "USD 2.60", "text": "10-199 pieces: USD 2.60" },
-        { "min_quantity": 200, "max_quantity": 999, "price": "USD 2.45", "text": "200-999 pieces: USD 2.45" },
-        { "min_quantity": 1000, "max_quantity": null, "price": "USD 2.30", "text": "≥1,000 pieces: USD 2.30" }
+        {
+          "min_qty": 5,
+          "max_qty": 99,
+          "price_usd": 6,
+          "text": "$6"
+        },
+        {
+          "min_qty": 100,
+          "max_qty": 499,
+          "price_usd": 5.75,
+          "text": "$5.75"
+        },
+        {
+          "min_qty": 500,
+          "max_qty": 999,
+          "price_usd": 5.5,
+          "text": "$5.50"
+        },
+        {
+          "min_qty": 1000,
+          "max_qty": null,
+          "price_usd": 5.25,
+          "text": "$5.25"
+        }
       ],
-      "minimum_order": "10 pieces",
-      "unit": "pieces",
+      "minimum_order": 5,
+      "unit": "unit",
       "supplier": {
-        "name": "Dongguan Kotion Electronics Co., Ltd.",
-        "country": "CN",
-        "years": 6,
+        "name": "Sourcing From China Limited",
+        "country": "United Kingdom",
+        "years": null,
+        "verified": false
+      }
+    },
+    {
+      "title": "Hot Selling TWS Earbuds G11 PRO Wireless Noise Cancelling in Ear Headphones Custom OEM Factory Wholesale",
+      "image": "https://s.alicdn.com/@sc04/kf/H5a819e0f29044219a07434bf58c3fe0co.jpg_300x300.jpg",
+      "price_tiers": [
+        {
+          "min_qty": 2,
+          "max_qty": 99,
+          "price_usd": 6.82,
+          "text": "$6.82"
+        },
+        {
+          "min_qty": 100,
+          "max_qty": 999,
+          "price_usd": 6.43,
+          "text": "$6.43"
+        },
+        {
+          "min_qty": 1000,
+          "max_qty": 9999,
+          "price_usd": 6.04,
+          "text": "$6.04"
+        },
+        {
+          "min_qty": 10000,
+          "max_qty": null,
+          "price_usd": 4.59,
+          "text": "$4.59"
+        }
+      ],
+      "minimum_order": 2,
+      "unit": "unit",
+      "supplier": {
+        "name": "Jiangxi Jinhang Electronic Technology Co., Ltd.",
+        "country": "China",
+        "years": null,
+        "verified": true
+      }
+    },
+    {
+      "title": "New Arrivals Noise Cancelling Earphones TWS Earbuds In-Ear Sports Headphones Cheap ENC TWS Bluetoothes 5.3 Wireless Earbuds",
+      "image": "https://s.alicdn.com/@sc04/kf/H7171aea404dd4ac1a4f1a01f5f90db44J.jpg_300x300.jpg",
+      "price_tiers": [
+        {
+          "min_qty": 500,
+          "max_qty": 1999,
+          "price_usd": 6.1,
+          "text": "$6.10"
+        },
+        {
+          "min_qty": 2000,
+          "max_qty": 5999,
+          "price_usd": 5.9,
+          "text": "$5.90"
+        },
+        {
+          "min_qty": 6000,
+          "max_qty": 9999,
+          "price_usd": 5.6,
+          "text": "$5.60"
+        },
+        {
+          "min_qty": 10000,
+          "max_qty": null,
+          "price_usd": 5.4,
+          "text": "$5.40"
+        }
+      ],
+      "minimum_order": 500,
+      "unit": "piece",
+      "supplier": {
+        "name": "Shenzhen Xiangxiangyu Technology Co., Ltd.",
+        "country": "China",
+        "years": null,
         "verified": true
       }
     }
-  ]
+  ],
+  "source": "live",
+  "stale": false
 }
