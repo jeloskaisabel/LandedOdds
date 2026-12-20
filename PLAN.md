@@ -2,10 +2,10 @@
 
 Work top to bottom. Each milestone ends with a commit. Do not start the next one until the current one passes its check.
 Run `/next` in Claude Code to finish the first unfinished milestone (all its items), verify, commit and push.
-After each milestone, add a row to docs/NEXUS-USAGE.md with the output of `nexus claude usage`.
+`/next` pulls first and adds the docs/NEXUS-USAGE.md row itself.
 
-Time plan (Bolivia, Sun Dec 20): D done 14:30 · D2 15:30–16:45 · L 16:45–17:45 · M4 17:45–18:45 · I 18:45–19:30 · M5 19:30–20:00 · M6 skipped unless time (use 3 worked examples instead) · M7 20:00–23:30 (README 20–21, video 21–23, form 23–23:30) · buffer to 00:59. If I is not done by 19:30, ship with the demo fixtures and keep the live search as 'next'.
-Hard rule: if M4 is not working by 18:00, ship with the engine-only report and move on.
+Time plan (Bolivia, Sun Dec 20, updated 17:05): V, L done · I 17:05–17:50 · D3 17:50–19:00 · M4 19:00–19:45 (text paste + explain; screenshot paste only if time) · M5 deploy 19:45–20:15 · M6 skipped (3 worked examples instead) · M7 20:15–23:30 (README, video, form) · buffer to 00:59. If I is not done by 17:50, ship with the demo fixtures.
+Hard rule: if M4 is not working by 19:45, ship with the engine-only report and move on.
 
 ## M1 — Scaffold (target: 30 min)
 - [x] Vite + React + TypeScript app, vitest, Recharts, tsx for scripts
@@ -63,6 +63,23 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - Check: engine tests for GA-benefit expiry and capital→units; `/persona-test`; tsc, tests, build green.
 - Done: engine `checks.ts` (DS 5646, benefit expiry, courier, shipping mode, capital→units), `data/shipping.json`, `src/data/legal.ts`, guided flow now asks capital first (5 questions) with MOQ warning, legal check in step 1, shipping mode auto/editable, benefit active/expired banner with both scenarios.
 
+## I — Live data integrations (target: 45 min) — agent: ai-engineer + frontend-developer
+- [ ] `api/fx.ts`: GET https://allratestoday.com/api/v1/central-bank/bcbol/latest?source=USD&target=BOB with `Authorization: Bearer $ALLRATES_KEY`. Return { rate, rate_date, stale }. Cache 6 h in memory. On failure fall back to data/fx.json and show its date. The FX chip reads "Dólar 11,74 · BCB 20/12/2026".
+- [ ] `api/alibaba.ts`: GET https://www.searchapi.io/api/v1/search?engine=alibaba_search&q=<query>&api_key=$SEARCHAPI_KEY (key server-side only). Return top 5 { title, image, price_tiers, minimum_order, unit, supplier { name, country, years, verified } }. The product box searches Alibaba as you type (debounce 600 ms, min 3 chars, plus a "Buscar" button) and shows 5 cards; picking one prefills product, FOB tiers (min/max from tiers) and MOQ. Save one real response to docs/demo/alibaba-earbuds.json and use it when the key is missing or the trial is used up (the demo must never depend on the live API).
+- [ ] Rate-limit: max 1 Alibaba search per 3 s per browser, and cache identical queries for the session (trial = 100 requests).
+- [ ] Keys never reach the client: check `grep -r "SEARCHAPI\|ALLRATES" dist/` is empty.
+- Check: both endpoints work with and without keys (fallbacks), tsc/tests/build green.
+
+## D3 — Live builder: one screen, no "Siguiente" (target: 70 min) — agents: ui-designer, frontend-developer, ux-researcher
+Why: the 3-step stepper + 5 sub-questions with a "Siguiente" inside each step feels like a static form, and the stepper shows each number twice ("1" in the circle + "1/3 · Producto"). Inspiration: explorable explanations (Bret Victor's Tangle: drag a number inside a sentence and see the result change) and live calculators (Wise/Stripe pricing: result updates as you type).
+- [ ] Remove `<Steps>` and the "Paso n de 3 / Pregunta n de 5" counters. One screen, two columns (stacked on mobile): left = what you bring, right = live verdict.
+- [ ] Left, top: product box (Alibaba search cards from I, or one of the example chips). Picking a card fills everything with editable defaults and its source ("de Alibaba", "promedio de la categoría", "BCB hoy").
+- [ ] Left, below: **the order as one editable sentence** (ES/EN), each underlined value is a chip you can drag left/right (scrub) or tap to type: "Traigo **1.000** audífonos a **$us 2,25** c/u, por **Arica**, y los vendo a **Bs 45** c/u. Tengo **$us 4.000** para invertir." Route = chip with 3 options. Everything else (freight, fees, FX, arancel) sits under "Ajustar supuestos" (collapsed).
+- [ ] Right: verdict recomputes on every change: 2,000 scenarios while dragging (debounced 150 ms), full 10,000 with seed 42 on release. Split-flap "7/10" flips, stamp re-stamps only when the verdict changes, container glyphs fill/empty, 1-line "qué cambió" ("Subir el precio a Bs 50 te pasa de 5 a 7 de cada 10"). Legal/benefit/capital warnings appear inline next to the chip that triggers them.
+- [ ] Respect `prefers-reduced-motion`; keyboard: chips are focusable, arrows adjust, Enter types.
+- [ ] Mobile 375 px: sentence wraps, verdict becomes a sticky bottom bar ("Ganas plata en 7 de cada 10 · ver detalle").
+- Check: `/design-review` at 375/1280, `/persona-test` (Doña Rosa must reach a verdict in < 60 s without help), tsc/tests/build green.
+
 ## M4 — Open models via Fireworks (target: 1.5 h) — agent: ai-engineer
 - [ ] `api/classify.ts` → becomes **"Pega tu producto"**: the user pastes the Alibaba/1688/Temu listing text OR drops a screenshot of it. A Fireworks open model returns JSON { productName, category (enum), fobUsd {min, max} from the price tiers, moq, unitsSuggested, confidence, question|null }; GA range comes from data/categories.json, never from the model. Screenshot uses a vision-capable open model (verify ID with a real call, e.g. kimi-k3); text uses glm-5p3-flash(-ultrafast). Everything lands in the step-2 fields for the user to confirm.
 - [ ] A pasted URL alone: try a server-side fetch with 5 s timeout; marketplaces usually block bots, so on failure ask for the text or a screenshot (no scraping workarounds).
@@ -73,13 +90,6 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - [ ] App still completes the flow with the API down (manual category + template report)
 - [ ] docs/ai-examples.md with 3 real request/response pairs (no key)
 - Check: key never in `dist/` (`grep -r fw_ dist/` empty); report contains no number that is not in the engine JSON
-
-## I — Live data integrations (target: 45 min) — agent: ai-engineer + frontend-developer
-- [ ] `api/fx.ts`: GET https://allratestoday.com/api/v1/central-bank/bcbol/latest?source=USD&target=BOB with `Authorization: Bearer $ALLRATES_KEY`. Return { rate, rate_date, stale }. Cache 6 h in memory. On failure fall back to data/fx.json and show its date. The FX chip reads "Dólar 11,74 · BCB 20/12/2026".
-- [ ] `api/alibaba.ts`: GET https://www.searchapi.io/api/v1/search?engine=alibaba_search&q=<query>&api_key=$SEARCHAPI_KEY (key server-side only). Return top 5 { title, image, price_tiers, minimum_order, unit, supplier { name, country, years, verified } }. In step 1, "Buscar en Alibaba" shows 5 cards; picking one prefills product, FOB tiers (min/max from tiers) and MOQ. Save one real response to docs/demo/alibaba-earbuds.json and use it when the key is missing or the trial is used up (the demo must never depend on the live API).
-- [ ] Rate-limit: max 1 Alibaba search per 3 s per browser, and cache identical queries for the session (trial = 100 requests).
-- [ ] Keys never reach the client: check `grep -r "SEARCHAPI\|ALLRATES" dist/` is empty.
-- Check: both endpoints work with and without keys (fallbacks), tsc/tests/build green.
 
 ## M5 — Deploy (target: 45 min)
 - [ ] Vercel project, `FIREWORKS_API_KEY` env var, public URL works in incognito
