@@ -4,7 +4,7 @@ Work top to bottom. Each milestone ends with a commit. Do not start the next one
 Run `/next` in Claude Code to finish the first unfinished milestone (all its items), verify, commit and push.
 After each milestone, add a row to docs/NEXUS-USAGE.md with the output of `nexus claude usage`.
 
-Time plan (Bolivia, Sun Dec 20): D done 14:30 · D2 15:30–16:30 · M4 16:30–17:45 · M5 17:45–18:30 · M6 18:30–19:00 (light) · M7 19:00–23:00 (README 19–20, video 20–22, form 22–23) · buffer to 00:59.
+Time plan (Bolivia, Sun Dec 20): D done 14:30 · D2 15:30–16:45 · L 16:45–17:30 · M4 17:30–18:30 · M5 18:30–19:00 · M6 skipped unless time (use 3 worked examples instead) · M7 19:00–23:00 · buffer to 00:59.
 Hard rule: if M4 is not working by 18:00, ship with the engine-only report and move on.
 
 ## M1 — Scaffold (target: 30 min)
@@ -49,6 +49,13 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - Done 15:47 (before the 16:45 cut): journey animation kept. Note: route delay risk now widens inland transport, so the earbuds example reads 3/10 instead of 5/10.
 - Check: a new user reaches a verdict answering ≤4 questions; `/persona-test` with Doña Rosa; tsc, tests, build green.
 
+## L — Legal and money checks (target: 45 min) — agents: frontend-developer, ux-researcher; engine change needs tests
+- [ ] "¿Se puede importar?" check before simulating, from data/legal.json: new vs used (used clothing → blocked with the rule and source), prior authorization notice (SENASAG/AGEMED, marked "confirma"), ICE products out of scope.
+- [ ] Zero-tariff benefits from `gaBenefit` in data/categories.json (DS 5518 electronics, DS 5516 machinery). Arrival date = today + transit days of the route/mode. If arrival is after `validUntil`, simulate BOTH: "si el beneficio se renueva" (GA 0 %) and "si vence" (category range), and say it plainly: "Tu carga llega en febrero 2027; el arancel 0 % vence el 31/12/2026". This is a headline insight for the demo.
+- [ ] Capital first: ask "¿Cuánto puedes invertir? ($us)" and derive max units from the engine's landed cost per unit; warn if the supplier MOQ (from the pasted listing) is above that.
+- [ ] Shipping mode from order size (assumption, editable): < $us 1,000 FOB → courier/air; up to one container → consolidated sea (LCL); above → container. Mode sets freight range and transit days.
+- Check: engine tests for GA-benefit expiry and capital→units; `/persona-test`; tsc, tests, build green.
+
 ## M4 — Open models via Fireworks (target: 1.5 h) — agent: ai-engineer
 - [ ] `api/classify.ts` → becomes **"Pega tu producto"**: the user pastes the Alibaba/1688/Temu listing text OR drops a screenshot of it. A Fireworks open model returns JSON { productName, category (enum), fobUsd {min, max} from the price tiers, moq, unitsSuggested, confidence, question|null }; GA range comes from data/categories.json, never from the model. Screenshot uses a vision-capable open model (verify ID with a real call, e.g. kimi-k3); text uses glm-5p3-flash(-ultrafast). Everything lands in the step-2 fields for the user to confirm.
 - [ ] A pasted URL alone: try a server-side fetch with 5 s timeout; marketplaces usually block bots, so on failure ask for the text or a screenshot (no scraping workarounds).
@@ -76,6 +83,8 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - [ ] Repo public, HackerSquad form submitted
 
 ## After submission (do not start before)
+- Alibaba keyword search with price tiers and MOQ via SearchAPI.io `engine=alibaba_search` (needs an account/key); 1688 and AliExpress via third-party APIs
+- Full NANDINA subheading lookup and official annex parsing for DS 5516/5518
 - Persona tests with real importers (WhatsApp questions from ux-researcher)
 - Tariff lookup by NANDINA code
 - Saved scenarios / PDF export for advisors
