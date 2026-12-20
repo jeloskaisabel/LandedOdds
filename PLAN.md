@@ -120,6 +120,9 @@ Audit path: typed "quiero traer 500 mochilas escolares de china a 4 dolares cada
 - [ ] **Plain AI meta line:** show "IA de Fireworks · 0,7 s" (full model id in a tooltip/Detalle avanzado), confidence as words ("seguro / revisa"), and only ask the "falta un dato" question when something is really missing (price was given here).
 - [ ] Alibaba cards: show the product image (the API returns it) or hide the empty thumbnail box.
 - [ ] Show the "Arancel 0 % · DS 5518" banner once (right column), not in both columns.
+- [ ] **Picking an Alibaba card must ask for the sale price (critical).** Today choosing "Parlante karaoke $us 35" keeps "200 audífonos … Bs 80" from the previous state → "−87 %, pierdes 10 de 10", which is just stale data. After a card is chosen: units = max(MOQ, previous units) with the product's short name, and the sale-price chip turns empty + highlighted with the question "¿A cuánto lo venderías en La Paz? (Bs)" and no verdict until it is filled (suggest a hint: "Mira Marketplace o Mercado Libre"). Same when the AI could not read a sale price from the text.
+- [ ] **The AI advisor is the Fireworks feature: make it visible.** Move "Lo que te diría un asesor" from the last tab to right under the verdict card (auto-loads, 0,5 s). Show "IA de Fireworks · 0,5 s" (full model id in a tooltip). Dates in the text as "31 de diciembre de 2026", never ISO (pass formatted dates in the report JSON).
+- [ ] Desktop: make the left column sticky (`position: sticky; top: 72px`) so the sentence stays visible while scrolling the results (today the left side is empty below the fold).
 - [ ] Re-run the audit path above after the fixes: the sentence must read "Traigo 500 mochilas a $us 4 c/u … y los vendo a Bs 100 c/u", capital math consistent. Then /demo-check on the public URL at 375 and 1280 px.
 
 ## U2 — UI/UX audit fixes (target: 40 min, 19:15 audit at 375 and 1280 px) — agents: ui-designer, frontend-developer, ux-researcher
