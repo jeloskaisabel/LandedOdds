@@ -59,3 +59,11 @@ Allowed extras (installed through the shadcn CLI, they are copy-in components, n
 
 ## Accessibility
 WCAG AA contrast, visible focus, labels on every input, color is never the only signal (icons + text for win/loss).
+
+
+## 2026 references (Dec 20 research)
+- Templated prompt / cloze input: a sentence with editable slots instead of a form (GenUI pattern libraries 2026, e.g. elpassion "Generative UI patterns", Aug 2026). Our version: "Traigo [1.000] audífonos a [$us 2,25]…".
+- Simulator as the hero: 2026 finance sites lead with an interactive simulator (Ramify, Goodvest, Yomoni) and show fees/figures transparently (digidop, "2026 design trends for finance websites").
+- Dribbble 2026 best shots: restrained neutral palette with one accent, modular bento cards, clear hierarchy, subtle micro-motion; high-contrast accents for finance data. Manifest already fits: paper + ink + signal orange.
+- Designed trust: sources and caveats next to each number (citations, limits, undo) rather than a footer disclaimer.
+- Header: slim, sticky, with live data (FX chip) instead of decorative static text.
