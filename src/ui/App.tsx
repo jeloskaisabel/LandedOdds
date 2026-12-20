@@ -25,6 +25,7 @@ import { Results } from "./Results";
 import { planFor, TODAY_ISO, type Plan } from "./plan";
 import { isBlocked, legalCheck } from "../data/legal";
 import { routeById } from "../data/routes";
+import { categoryById } from "../data";
 import { NO_WHAT_IF, type WhatIf } from "@/components/blocks/simulator/WhatIf";
 
 function toSimInputs(f: FormState, plan: Plan): SimInputs {
@@ -313,6 +314,16 @@ export function App() {
                   onWhatIfChange={setWhatIf}
                   portLabel={routeById(form.routeId).label[lang].split(" (")[0]}
                   runId={simCount}
+                  productName={form.productText || (lang === "es" ? categoryById(form.categoryId)?.es : categoryById(form.categoryId)?.en) || ""}
+                  categoryLabel={
+                    lang === "es"
+                      ? (categoryById(form.categoryId)?.es ?? form.categoryId).split(" (")[0]
+                      : (categoryById(form.categoryId)?.en ?? form.categoryId)
+                  }
+                  units={form.units}
+                  salePriceBs={form.saleMode}
+                  fobUnitUsd={form.fobMode}
+                  fxPay={form.fxPayMode}
                 />
               </div>
             </section>

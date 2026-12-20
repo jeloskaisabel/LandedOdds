@@ -5,6 +5,7 @@ import { fill } from "./i18n";
 import { dateLong, pct } from "./format";
 import { SHIPPING } from "../data";
 import type { Plan } from "./plan";
+import { buildReportJson } from "../ai/report";
 import { AdvancedDetail } from "@/components/blocks/simulator/AdvancedDetail";
 import { AiReportCard } from "@/components/blocks/simulator/AiReportCard";
 import { CostManifest } from "@/components/blocks/simulator/CostManifest";
@@ -33,6 +34,12 @@ export function Results({
   onWhatIfChange,
   portLabel,
   runId,
+  productName,
+  categoryLabel,
+  units,
+  salePriceBs,
+  fobUnitUsd,
+  fxPay,
 }: {
   out: SimOutputs;
   /** "If the 0% benefit ends" scenario, only when it expires before arrival. */
@@ -47,8 +54,29 @@ export function Results({
   portLabel: string;
   /** Changes once per simulation so the journey plays again. */
   runId: number;
+  productName: string;
+  categoryLabel: string;
+  units: number;
+  salePriceBs: number;
+  fobUnitUsd: number;
+  fxPay: number;
 }) {
   const r = strings.results;
+  const report = buildReportJson({
+    out,
+    altOut,
+    plan,
+    manifest,
+    targetPct,
+    productName,
+    categoryLabel,
+    driverLabels: strings.drivers as Record<string, string>,
+    lang,
+    units,
+    salePriceBs,
+    fobUnitUsd,
+    fxPay,
+  });
 
   return (
     <div className="flex flex-col gap-6">
@@ -158,7 +186,7 @@ export function Results({
           <Drivers out={out} strings={strings} lang={lang} />
         </TabsContent>
         <TabsContent value="report" className="mt-0">
-          <AiReportCard strings={strings} />
+          <AiReportCard strings={strings} report={report} />
         </TabsContent>
         <TabsContent value="advanced" className="mt-0">
           <AdvancedDetail out={out} strings={strings} lang={lang} />

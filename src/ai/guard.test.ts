@@ -1,0 +1,189 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  correctionMessage,
+  fabricatedNumbers,
+  templateReport,
+  type ReportJson,
+} from "./guard";
+import { POST as explainPOST } from "../../api/explain";
+import { POST as classifyPOST } from "../../api/classify";
+import {
+  classifyJsonSchema,
+  parseListingOffline,
+  sanitizeClassify,
+} from "./classify";
+import { readFileSync } from "node:fs";
+
+const report: ReportJson = {
+  lang: "es",
+  verdict: "risky",
+  winsOfTen: 5,
+  lossesOfTen: 5,
+  probLoss: 0.52,
+  probTarget: 0.3,
+  targetMarginPct: 0.3,
+  naiveMarginPct: 1.09,
+  realMargin: { p10: -0.4, p50: 0.12, p90: 0.55 },
+  paybackMonths: { p10: 3.2, p50: 7.8, p90: null },
+  paybackNeverPct: 0.2,
+  topDrivers: [{ label: "el precio de venta", spearman: 0.81 }],
+  product: "Audífonos bluetooth",
+  category: "Electrónica de consumo pequeña",
+  gaRatePct: 15,
+  shippingMode: "Courier express (aéreo)",
+  landedUsd: 1270,
+  landedBs: 15244,
+  units: 200,
+  salePriceBs: 80,
+  fobUnitUsd: 3.2,
+  fxPay: 12,
+};
+
+describe("number-fidelity guard", () => {
+  it("accepts numbers that are in the engine JSON (incl. % and frequency forms)", () => {
+    const text =
+      "Con estos números, es arriesgado. Ganas plata en 5 de cada 10 casos. El precio es Bs 80 y el arancel 15 %.";
+    expect(fabricatedNumbers(text, report)).toEqual([]);
+  });
+
+  it("flags a fabricated number", () => {
+    const text = "Ganas plata en 5 de cada 10 casos y tu ganancia será de Bs 9.876.";
+    expect(fabricatedNumbers(text, report)).toEqual(["9.876"]);
+  });
+
+  it("flags a number close to but not equal to an engine value", () => {
+    expect(fabricatedNumbers("Tu margen es 13 % seguro.", report)).toEqual(["13"]);
+  });
+
+  it("the engine-only template always passes its own guard", () => {
+    const text = templateReport(report);
+    expect(fabricatedNumbers(text, report)).toEqual([]);
+    expect(text.split(/(?<=\.)\s+/).length).toBeLessThanOrEqual(6);
+  });
+
+  it("correction message names the bad numbers", () => {
+    expect(correctionMessage(["9.876"], "es")).toContain("9.876");
+  });
+});
+
+describe("/api/explain", () => {
+  const req = () =>
+    new Request("http://local/api/explain", {
+      method: "POST",
+      body: JSON.stringify({ report }),
+    });
+
+  it("without a key returns the engine-only template", async () => {
+    delete process.env.FIREWORKS_API_KEY;
+    const res = await explainPOST(req());
+    const data = await res.json();
+    expect(data.source).toBe("template");
+    expect(data.text).toBe(templateReport(report));
+  });
+
+  it("fabricated number → retry → valid answer is returned with the model name and ms", async () => {
+    process.env.FIREWORKS_API_KEY = "test-key";
+    const calls: string[] = [];
+    const mockFetch = vi.fn(async (_url: unknown, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}");
+      calls.push(JSON.stringify(body.messages));
+      const bad = calls.length === 1;
+      const content = bad
+        ? "Vas a ganar Bs 9.876 seguro."
+        : "Con estos números, es arriesgado. Ganas en 5 de cada 10 casos.";
+      return new Response(
+        JSON.stringify({ choices: [{ message: { content } }] }),
+        { status: 200 },
+      );
+    });
+    vi.stubGlobal("fetch", mockFetch);
+    const res = await explainPOST(req());
+    const data = await res.json();
+    expect(data.source).toBe("model");
+    expect(data.retries).toBe(1);
+    expect(data.model).toContain("deepseek");
+    expect(typeof data.ms).toBe("number");
+    expect(calls[1]).toContain("9.876"); // correction message sent on retry
+    vi.unstubAllGlobals();
+    delete process.env.FIREWORKS_API_KEY;
+  });
+
+  it("fabricated number twice → engine-only template", async () => {
+    process.env.FIREWORKS_API_KEY = "test-key";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "Ganas Bs 9.876 siempre." } }] }),
+          { status: 200 },
+        ),
+      ),
+    );
+    const res = await explainPOST(req());
+    const data = await res.json();
+    expect(data.source).toBe("template");
+    expect(data.text).toBe(templateReport(report));
+    vi.unstubAllGlobals();
+    delete process.env.FIREWORKS_API_KEY;
+  });
+});
+
+describe("classify", () => {
+  it("schema restricts category to the data/categories.json ids", () => {
+    const schema = classifyJsonSchema();
+    expect(schema.properties.category.enum).toContain("electronics_small");
+    expect(schema.properties.category.enum).not.toContain("weapons");
+  });
+
+  it("offline parser reads the demo Alibaba listing (price tier, MOQ, category)", () => {
+    const text = readFileSync("docs/demo/earbuds.txt", "utf8");
+    const r = parseListingOffline(text);
+    expect(r.category).toBe("electronics_small");
+    expect(r.fobUsd.min).toBeCloseTo(2.3, 6);
+    expect(r.fobUsd.max).toBeCloseTo(2.89, 6);
+    expect(r.moq).toBeGreaterThanOrEqual(1);
+    expect(r.unitsSuggested).toBeGreaterThanOrEqual(r.moq);
+    expect(r.source).toBe("offline");
+    expect(r.gaRange).toEqual([0.1, 0.2]); // from data/categories.json
+  });
+
+  it("sanitize rejects an invented category and takes GA from the data file", () => {
+    const bad = sanitizeClassify(
+      { productName: "X", category: "weapons", fobUsd: { min: 1, max: 2 }, moq: 1, unitsSuggested: 100, confidence: 0.9, question: null },
+      { model: "m", ms: 1 },
+    );
+    expect(bad?.category).toBe("");
+    expect(bad?.gaRange).toBeNull();
+    const good = sanitizeClassify(
+      { productName: "Audífonos", category: "electronics_small", fobUsd: { min: 3, max: 2 }, moq: 5, unitsSuggested: 200, confidence: 0.8, question: null },
+      { model: "m", ms: 1 },
+    );
+    expect(good?.fobUsd).toEqual({ min: 2, max: 3 });
+    expect(good?.gaRange).toEqual([0.1, 0.2]);
+  });
+
+  it("/api/classify without a key returns the offline result, and URL-only requests fail gracefully", async () => {
+    delete process.env.FIREWORKS_API_KEY;
+    const res = await classifyPOST(
+      new Request("http://local/api/classify", {
+        method: "POST",
+        body: JSON.stringify({ text: "Audífonos bluetooth USD 3,20-4,50 MOQ: 50 unidades" }),
+      }),
+    );
+    const data = await res.json();
+    expect(data.source).toBe("offline");
+    expect(data.fobUsd).toEqual({ min: 3.2, max: 4.5 });
+    expect(data.moq).toBe(50);
+
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("blocked"); }));
+    const blocked = await classifyPOST(
+      new Request("http://local/api/classify", {
+        method: "POST",
+        body: JSON.stringify({ url: "https://www.alibaba.com/product-detail/x.html" }),
+      }),
+    );
+    const b = await blocked.json();
+    expect(b.error).toBe("url-blocked");
+    vi.unstubAllGlobals();
+  });
+});

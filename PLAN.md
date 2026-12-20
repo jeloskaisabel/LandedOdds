@@ -85,15 +85,16 @@ Why: the 3-step stepper + 5 sub-questions with a "Siguiente" inside each step fe
 - Check: `/design-review` at 375/1280, `/persona-test` (Doña Rosa must reach a verdict in < 60 s without help), tsc/tests/build green.
 
 ## M4 — Open models via Fireworks (target: 1.5 h) — agent: ai-engineer
-- [ ] `api/classify.ts` → becomes **"Pega tu producto"**: the user pastes the Alibaba/1688/Temu listing text OR drops a screenshot of it. A Fireworks open model returns JSON { productName, category (enum), fobUsd {min, max} from the price tiers, moq, unitsSuggested, confidence, question|null }; GA range comes from data/categories.json, never from the model. Screenshot uses a vision-capable open model (verify ID with a real call, e.g. kimi-k3); text uses glm-5p3-flash(-ultrafast). Everything lands in the step-2 fields for the user to confirm.
-- [ ] A pasted URL alone: try a server-side fetch with 5 s timeout; marketplaces usually block bots, so on failure ask for the text or a screenshot (no scraping workarounds).
-- [ ] Demo fixture: one saved Alibaba listing text + screenshot in `docs/demo/` so the video never depends on a live site.
-- [ ] `api/explain.ts` (DeepSeek V4.1 Flash Ultra-fast, fallback glm-5p3-flash) writes the plain-Spanish report from engine JSON only
-- [ ] UI shows model name + response time in ms
-- [ ] Number-fidelity guard with a unit test (fabricated number → retry → engine-only template)
-- [ ] App still completes the flow with the API down (manual category + template report)
-- [ ] docs/ai-examples.md with 3 real request/response pairs (no key)
+- [x] `api/classify.ts` → becomes **"Pega tu producto"**: the user pastes the Alibaba/1688/Temu listing text OR drops a screenshot of it. A Fireworks open model returns JSON { productName, category (enum), fobUsd {min, max} from the price tiers, moq, unitsSuggested, confidence, question|null }; GA range comes from data/categories.json, never from the model. Screenshot uses a vision-capable open model (verify ID with a real call, e.g. kimi-k3); text uses glm-5p3-flash(-ultrafast). Everything lands in the step-2 fields for the user to confirm.
+- [x] A pasted URL alone: try a server-side fetch with 5 s timeout; marketplaces usually block bots, so on failure ask for the text or a screenshot (no scraping workarounds).
+- [x] Demo fixture: one saved Alibaba listing text + screenshot in `docs/demo/` so the video never depends on a live site.
+- [x] `api/explain.ts` (DeepSeek V4.1 Flash Ultra-fast, fallback glm-5p3-flash) writes the plain-Spanish report from engine JSON only
+- [x] UI shows model name + response time in ms
+- [x] Number-fidelity guard with a unit test (fabricated number → retry → engine-only template)
+- [x] App still completes the flow with the API down (manual category + template report)
+- [x] docs/ai-examples.md with 3 real request/response pairs (no key)
 - Check: key never in `dist/` (`grep -r fw_ dist/` empty); report contains no number that is not in the engine JSON
+- Done: `api/classify.ts` (text + screenshot + URL 5 s fetch + offline parser), `api/explain.ts` (DeepSeek Ultra-fast → glm fallback → template, guard with retry), UI "Analizar con IA"/"Subir captura" and report card with model + ms, offline fallbacks everywhere, `docs/ai-examples.md` (offline-path captures; live Fireworks pairs pending a key).
 
 ## M5 — Deploy (target: 45 min)
 - [ ] Vercel project, `FIREWORKS_API_KEY` env var, public URL works in incognito

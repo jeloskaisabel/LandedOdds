@@ -20,6 +20,7 @@ import {
   type ShippingMode,
 } from "../data";
 import { legalCheck, type Condition, type LegalIssue } from "../data/legal";
+import { parseListingOffline, type ClassifyResult } from "../ai/classify";
 import {
   DEFAULT_ROUTE_ID,
   routeById,
@@ -354,6 +355,15 @@ export function SimulatorForm({
 }) {
   const t = strings.form;
   const [stepError, setStepError] = useState<string | null>(null);
+  const [ai, setAi] = useState<{
+    state: "idle" | "working" | "done" | "error";
+    model?: string;
+    ms?: number;
+    confidence?: number;
+    question?: string | null;
+    offline?: boolean;
+    error?: string;
+  }>({ state: "idle" });
   const cat = categoryById(form.categoryId) ?? CATEGORIES[0];
   const route = routeById(form.routeId);
   const rt = routeTransport(cat, route);
@@ -369,6 +379,68 @@ export function SimulatorForm({
   const blocked = legal.some((i) => i.level === "blocked");
   const maxUnits = affordableUnits(form, plan);
   const modeSpec = SHIPPING.modes[plan.mode];
+
+  const applyClassify = (r: ClassifyResult) => {
+    const nextCat = r.category ? categoryById(r.category) : undefined;
+    let f = nextCat ? applyCategory(form, nextCat) : form;
+    const mid = r.fobUsd.min > 0 ? round2((r.fobUsd.min + r.fobUsd.max) / 2) : f.fobMode;
+    f = {
+      ...f,
+      productText: r.productName || f.productText,
+      units: r.unitsSuggested || f.units,
+      moq: r.moq || f.moq,
+      fobMin: r.fobUsd.min > 0 ? r.fobUsd.min : f.fobMin,
+      fobMode: mid,
+      fobMax: r.fobUsd.max > 0 ? r.fobUsd.max : f.fobMax,
+    };
+    setForm(normalize(f));
+    setAi({
+      state: "done",
+      model: r.model,
+      ms: r.ms,
+      confidence: r.confidence,
+      question: r.question,
+      offline: r.source === "offline",
+    });
+  };
+
+  const analyze = async (payload: { text?: string; imageBase64?: string; mime?: string }) => {
+    setAi({ state: "working" });
+    try {
+      const res = await fetch("/api/classify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as Partial<ClassifyResult> & { error?: string; message?: string };
+      if (!res.ok || data.error || !data.productName) {
+        if (payload.text && !payload.imageBase64) {
+          // API down: same deterministic parser in the browser.
+          applyClassify(parseListingOffline(payload.text));
+          return;
+        }
+        setAi({ state: "error", error: data.message ?? t.q1.aiFailed });
+        return;
+      }
+      applyClassify(data as ClassifyResult);
+    } catch {
+      if (payload.text && !payload.imageBase64) {
+        applyClassify(parseListingOffline(payload.text));
+        return;
+      }
+      setAi({ state: "error", error: t.q1.aiFailed });
+    }
+  };
+
+  const onScreenshot = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const b64 = String(reader.result).split(",")[1] ?? "";
+      void analyze({ imageBase64: b64, mime: file.type || "image/png" });
+    };
+    reader.readAsDataURL(file);
+  };
 
   const next = () => {
     setStepError(null);
@@ -443,6 +515,39 @@ export function SimulatorForm({
               }}
             />
             <p className="text-sm text-muted-foreground">{t.q1.hint}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!form.productText.trim() || ai.state === "working"}
+                onClick={() => void analyze({ text: form.productText })}
+              >
+                {ai.state === "working" ? t.q1.aiWorking : t.q1.aiAnalyze}
+              </Button>
+              <label className="inline-flex h-8 cursor-pointer items-center rounded-[var(--radius-md)] border border-border bg-card px-3 text-xs font-medium text-foreground hover:bg-accent">
+                {t.q1.aiUpload}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e) => onScreenshot(e.target.files?.[0])}
+                />
+              </label>
+            </div>
+            {ai.state === "done" ? (
+              <div className="rounded-[var(--radius-md)] bg-(--field) px-3 py-2 text-xs leading-relaxed text-foreground">
+                <p className="font-mono">
+                  {ai.model} · {ai.ms} ms ·{" "}
+                  {fill(t.q1.aiConfidence, { pct: Math.round((ai.confidence ?? 0) * 100) })}
+                </p>
+                <p>{ai.offline ? t.q1.aiOfflineNote : t.q1.aiApplied}</p>
+                {ai.question ? <p className="text-warning-text">{fill(t.q1.aiQuestionLabel, { q: ai.question })}</p> : null}
+              </div>
+            ) : null}
+            {ai.state === "error" ? (
+              <p className="text-xs font-medium text-destructive-text">{ai.error}</p>
+            ) : null}
           </div>
 
           <fieldset className="flex flex-col gap-2">
