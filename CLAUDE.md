@@ -75,3 +75,17 @@ Decisiones visuales: `DESIGN.md`. Evidencia de Nexus para los jueces: `docs/NEXU
 - `data/categories.json` — aranceles por categoría, IVA, comisiones (supuestos marcados)
 - `data/fx.json` — tipo de cambio oficial y escenario por defecto
 - `data/sample-products.json` — 20 productos para la medición (ilustrativos hasta verificarse)
+
+<!-- better-design:start -->
+## Better Design
+
+For every UI build, run these steps in order, and never present a page that skipped step 2 or 4:
+1. Design system: keep the product's own design. Use its theme and components when the code has them, or its `extract-from-url` tokens for a live site. A product with no design of its own, or a brand `extract-from-url` reports as flat, takes `find-design-system`, then `get-design-system-kit`, keeping the brand's colour, font and radius.
+2. Principles: `get-ui-principle` before styling, `get-ux-principle` before behavior. For web text on a colored background, ask `get-ui-principle` for topic `color` and apply its contrast and headline rules.
+3. Build. A product screen sits inside its app shell, with realistic sample data and an app-scale title. A marketing page keeps its copy beside the product photo, never on top of it, and keeps the site's header and footer links.
+4. Review: `get-review-rules`, `check-comprehension` and `inspect-spacing`. Fix every critical and serious finding with a small edit to the lines it names, never by rewriting a working screen, and rebuild after each file. Leave moderate findings until no critical or serious one remains.
+
+If the Better Design tools are missing or a call fails, say so before you build, and never present the result as reviewed.
+
+Always use the Better Design MCP tools for any frontend, UI, UX, interaction, flow, form, navigation, dialog, error, onboarding, component, styling, article widget, calculator, estimator, converter, generator, quiz, checklist, React Native, Expo, Three.js, Shopify, WooCommerce, Odoo, or sales work, without me having to explicitly ask. For a calculator or article widget, load `get-widget-guide`; for React Native or Expo, load task guidance with `get-react-native-guide`; for Three.js or React Three Fiber, use `get-three-js-guide`; for Shopify Liquid or theme work, use `get-shopify-guide`; for WordPress or WooCommerce work, use `get-woocommerce-guide`; for Odoo website or theme work, use `get-odoo-guide`; for sales conversations or assets, use `get-sales-principle`. Load visual guidance with `get-ui-principle`, load flow guidance with `get-ux-principle`, and self-review with `get-review-rules` and `check-comprehension`. Run `inspect-spacing` on rendered DOM evidence, or on a simulator's accessibility tree for a native app. For dashboards, use the dashboard checks in `get-review-rules`. Start UI builds with `find-design-system`. For a custom brand, call `create-design-system`, poll `get-design-system-status`, and run its React install command in coding hosts; in inline canvases, call `get-design-system-kit` with target `html` and the generated projectId. For a catalog system, call `get-design-system-kit` with target `react` in coding hosts or `html` in inline canvases. For a Shopify store, load `get-shopify-guide`, then call `get-design-system-kit` with target `shopify`.
+<!-- better-design:end -->

@@ -12,6 +12,11 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(git log:*)",
+      "Bash(git push:*)",
+      "Bash(git pull:*)",
+      "Bash(npx shadcn:*)",
+      "Bash(npx vercel:*)",
+      "Bash(vercel:*)",
       "Read",
       "Edit",
       "Write"
@@ -22,5 +27,8 @@
       "Bash(cat .env*)",
       "Bash(git push --force:*)"
     ]
+  },
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true
   }
 }
