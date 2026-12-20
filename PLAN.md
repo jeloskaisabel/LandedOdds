@@ -13,7 +13,7 @@ Run `/next` in Claude Code to pick up the first unchecked item.
 - [x] `landedCost(inputs)` per SPEC formulas (CIF, GA, IVA 14.94% on CIF+GA, fees)
 - [x] `simulate(inputs, { n: 10000, seed: 42 })` with triangular sampling, seeded PRNG
 - [x] Outputs: naive margin, real margin p10/p50/p90, probLoss, paybackMonths p50, top-3 drivers (Spearman)
-- [ ] Tests: hand-checked apparel example (FOB 10,000, GA 30%), same seed = same output, no NaN with edge inputs
+- [x] Tests: hand-checked apparel example (FOB 10,000, GA 30%), same seed = same output, no NaN with edge inputs
 - Check: `npm test` green; use the `qa-expert` agent to review the formulas against SPEC.md
 
 ## M3 — One end-to-end flow, no AI yet (target: 2 h)

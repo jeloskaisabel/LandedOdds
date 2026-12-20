@@ -4,6 +4,7 @@ import { isTri, mulberry32, triangular } from "./rng";
 import type {
   Driver,
   FactorName,
+  PaybackPercentiles,
   Percentiles,
   Range,
   SimInputs,
@@ -14,12 +15,13 @@ import type {
 
 const DEFAULT_N = 10000;
 const DEFAULT_SEED = 42;
+/** Drivers weaker than this |rho| are treated as noise and not reported. */
+export const MIN_DRIVER_RHO = 0.05;
 
 /** Fixed order in which the PRNG is consumed, one draw per factor per scenario. */
 const FACTORS: FactorName[] = [
   "salePriceBs",
   "unitsPerMonth",
-  "fxSell",
   "fxPay",
   "freightUsd",
   "fobUnitUsd",
@@ -51,6 +53,10 @@ function percentiles(values: number[]): Percentiles {
     return a + (b - a) * (idx - lo);
   };
   return { p10: at(0.1), p50: at(0.5), p90: at(0.9) };
+}
+
+function finiteOrNull(v: number): number | null {
+  return Number.isFinite(v) ? v : null;
 }
 
 /** Ranks with ties averaged (1-based). */
@@ -95,20 +101,81 @@ function defaultFeesRange(): Tri {
   return { min, mode: 0.05, max };
 }
 
+function checkRange(
+  errors: string[],
+  name: string,
+  r: Range,
+  opts: { min?: number; max?: number; gt?: number } = {},
+): void {
+  const values = isTri(r) ? [r.min, r.mode, r.max] : [r];
+  if (values.some((v) => !Number.isFinite(v))) {
+    errors.push(`${name} must be finite`);
+    return;
+  }
+  if (opts.min !== undefined && values.some((v) => v < opts.min!)) {
+    errors.push(`${name} must be >= ${opts.min}`);
+  }
+  if (opts.max !== undefined && values.some((v) => v > opts.max!)) {
+    errors.push(`${name} must be <= ${opts.max}`);
+  }
+  if (opts.gt !== undefined && values.some((v) => v <= opts.gt!)) {
+    errors.push(`${name} must be > ${opts.gt}`);
+  }
+  if (isTri(r) && (r.min > r.mode || r.mode > r.max)) {
+    errors.push(`${name} must satisfy min <= mode <= max`);
+  }
+}
+
+/** Returns human-readable validation errors; empty array means valid. */
+export function validateInputs(inputs: SimInputs): string[] {
+  const errors: string[] = [];
+  if (!Number.isFinite(inputs.qty) || inputs.qty < 0) errors.push("qty must be >= 0");
+  checkRange(errors, "fxToday", inputs.fxToday, { gt: 0 });
+  checkRange(errors, "fxPay", inputs.fxPay, { gt: 0 });
+  if (inputs.fxSell !== undefined) checkRange(errors, "fxSell", inputs.fxSell, { gt: 0 });
+  checkRange(errors, "fobUnitUsd", inputs.fobUnitUsd, { min: 0 });
+  checkRange(errors, "freightUsd", inputs.freightUsd, { min: 0 });
+  checkRange(errors, "gaRate", inputs.gaRate, { min: 0, max: 1 });
+  if (inputs.ivaRate !== undefined) checkRange(errors, "ivaRate", inputs.ivaRate, { min: 0, max: 1 });
+  if (inputs.insurancePctOfFob !== undefined) {
+    checkRange(errors, "insurancePctOfFob", inputs.insurancePctOfFob, { min: 0, max: 1 });
+  }
+  if (inputs.feesPctOfFob !== undefined) {
+    checkRange(errors, "feesPctOfFob", inputs.feesPctOfFob, { min: 0, max: 1 });
+  }
+  if (inputs.internalTransportUsd !== undefined && inputs.internalTransportUsd < 0) {
+    errors.push("internalTransportUsd must be >= 0");
+  }
+  checkRange(errors, "salePriceBs", inputs.salePriceBs, { min: 0 });
+  checkRange(errors, "unitsPerMonth", inputs.unitsPerMonth, { min: 0 });
+  if (inputs.contrabandPressure !== undefined) {
+    checkRange(errors, "contrabandPressure", inputs.contrabandPressure, { min: 0, max: 1 });
+  }
+  if (inputs.targetMarginPct !== undefined && !Number.isFinite(inputs.targetMarginPct)) {
+    errors.push("targetMarginPct must be finite");
+  }
+  return errors;
+}
+
 /**
- * Seeded Monte Carlo per SPEC.md. All random inputs are triangular.
- * Real margin and profit are in USD at the selling rate (fxSell), so they compare
- * with the naive margin, which converts at today's rate (fxToday).
- * Payback is measured in Bs against landedBs = landedUsd * fxPay (SPEC).
+ * Seeded Monte Carlo following SPEC.md literally:
+ *   ganancia (Bs) = ingresos (Bs) − landedBs,  landedBs = landedUsd * fxPay
+ *   realMarginPct = ganancia / landedBs
+ *   probLoss      = P(ganancia < 0)
+ *   paybackMonths = month (fractional, approx.) when cumulative Bs revenue exceeds landedBs;
+ *                   null in the output when stock sells out first or nothing is sold.
+ * fxSell is accepted and validated but SPEC's formulas do not use it yet (see Límites).
  */
 export function simulate(inputs: SimInputs, options: SimOptions = {}): SimOutputs {
+  const errors = validateInputs(inputs);
+  if (errors.length > 0) throw new Error(`Invalid inputs: ${errors.join("; ")}`);
+
   const n = options.n ?? DEFAULT_N;
   const seed = options.seed ?? DEFAULT_SEED;
 
   const ranges: Record<FactorName, Range> = {
     salePriceBs: inputs.salePriceBs,
     unitsPerMonth: inputs.unitsPerMonth,
-    fxSell: inputs.fxSell,
     fxPay: inputs.fxPay,
     freightUsd: inputs.freightUsd,
     fobUnitUsd: inputs.fobUnitUsd,
@@ -121,7 +188,6 @@ export function simulate(inputs: SimInputs, options: SimOptions = {}): SimOutput
   const samples: Record<FactorName, number[]> = {
     salePriceBs: [],
     unitsPerMonth: [],
-    fxSell: [],
     fxPay: [],
     freightUsd: [],
     fobUnitUsd: [],
@@ -156,54 +222,63 @@ export function simulate(inputs: SimInputs, options: SimOptions = {}): SimOutput
     const pressure = Math.min(Math.max(v.contrabandPressure, 0), 1);
     const effPriceBs = v.salePriceBs * (1 - pressure);
     const revenueBs = effPriceBs * inputs.qty;
-
-    const revenueUsd = v.fxSell > 0 ? revenueBs / v.fxSell : revenueBs > 0 ? Infinity : 0;
-    const profitUsd = revenueUsd - lc.landedUsd;
-    const marginPct = lc.landedUsd > 0 ? profitUsd / lc.landedUsd : 0;
-    profits.push(profitUsd);
+    const landedBs = lc.landedUsd * v.fxPay;
+    const profitBs = revenueBs - landedBs;
+    const marginPct = landedBs > 0 ? profitBs / landedBs : 0;
+    profits.push(profitBs);
     margins.push(marginPct);
 
     // Payback: month in which cumulative Bs revenue exceeds landedBs.
-    const landedBs = lc.landedUsd * v.fxPay;
-    const monthlyRevenueBs = effPriceBs * v.unitsPerMonth;
     let payback = Infinity;
     if (landedBs <= 0) {
       payback = 0;
-    } else if (monthlyRevenueBs > 0 && v.unitsPerMonth > 0) {
-      const t = landedBs / monthlyRevenueBs;
-      const monthsToSell = inputs.qty / v.unitsPerMonth;
-      if (t <= monthsToSell) payback = t;
+    } else if (v.unitsPerMonth > 0) {
+      const monthlyRevenueBs = effPriceBs * v.unitsPerMonth;
+      if (monthlyRevenueBs > 0) {
+        const t = landedBs / monthlyRevenueBs;
+        const monthsToSell = inputs.qty / v.unitsPerMonth;
+        if (t <= monthsToSell) payback = t;
+      }
     }
     paybacks.push(payback);
   }
 
   const naiveBase = likely(inputs.fobUnitUsd);
+  const saleLikely = inputs.salePriceLikelyBs ?? likely(inputs.salePriceBs);
   const naiveMarginPct =
-    naiveBase > 0 && inputs.fxToday > 0
-      ? (inputs.salePriceLikelyBs / inputs.fxToday - naiveBase) / naiveBase
-      : 0;
+    naiveBase > 0 ? (saleLikely / inputs.fxToday - naiveBase) / naiveBase : 0;
 
   let loss = 0;
   let hitTarget = 0;
+  let never = 0;
   for (let i = 0; i < n; i++) {
     if (profits[i] < 0) loss++;
     if (margins[i] >= target) hitTarget++;
+    if (!Number.isFinite(paybacks[i])) never++;
   }
 
   const drivers: Driver[] = FACTORS.map((factor) => ({
     factor,
     spearman: spearman(samples[factor], profits),
   }))
-    .filter((d) => d.spearman !== 0)
+    .filter((d) => Math.abs(d.spearman) >= MIN_DRIVER_RHO)
     .sort((a, b) => Math.abs(b.spearman) - Math.abs(a.spearman))
     .slice(0, 3);
+
+  const pb = percentiles(paybacks);
+  const paybackMonths: PaybackPercentiles = {
+    p10: finiteOrNull(pb.p10),
+    p50: finiteOrNull(pb.p50),
+    p90: finiteOrNull(pb.p90),
+  };
 
   return {
     naiveMarginPct,
     realMargin: percentiles(margins),
     probLoss: n > 0 ? loss / n : 0,
     probTarget: n > 0 ? hitTarget / n : 0,
-    paybackMonths: percentiles(paybacks),
+    paybackMonths,
+    paybackNeverPct: n > 0 ? never / n : 0,
     drivers,
     n,
     seed,

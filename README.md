@@ -22,6 +22,7 @@ Work in progress. See [SPEC.md](SPEC.md) for the full spec and [CLAUDE.md](CLAUD
 
 - Duty ranges are category-level estimates, not an official NANDINA classification. Always confirm with a customs agent.
 - Freight, exchange-rate and demand ranges are user assumptions; results are only as good as those inputs.
+- Real margin and probability of loss are in bolivianos: profit = Bs revenue − landedBs (landed cost at the payment rate). The selling exchange rate (fxSell) is accepted and validated but not yet part of the core formulas; payback is returned in fractional months (null when stock sells out before cost is recovered).
 - Not financial advice.
 
 ## Data sources

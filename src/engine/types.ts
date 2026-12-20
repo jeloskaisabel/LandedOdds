@@ -49,10 +49,13 @@ export interface SimInputs {
   fxToday: number;
   /** Bs/USD when paying for the import. */
   fxPay: Range;
-  /** Bs/USD when selling (45–60 days later by sea, 7–15 by air). */
-  fxSell: Range;
-  /** Most likely local sale price per unit in Bs (used for the naive margin). */
-  salePriceLikelyBs: number;
+  /**
+   * Bs/USD when selling (45–60 days later by sea, 7–15 by air).
+   * Accepted and validated, but SPEC's core formulas do not use it yet (see Límites).
+   */
+  fxSell?: Range;
+  /** Most likely local sale price per unit in Bs for the naive margin. Defaults to salePriceBs mode. */
+  salePriceLikelyBs?: number;
   /** Local sale price per unit in Bs. */
   salePriceBs: Range;
   unitsPerMonth: Range;
@@ -75,7 +78,6 @@ export interface Driver {
 export type FactorName =
   | "salePriceBs"
   | "unitsPerMonth"
-  | "fxSell"
   | "fxPay"
   | "freightUsd"
   | "fobUnitUsd"
@@ -89,12 +91,21 @@ export interface Percentiles {
   p90: number;
 }
 
+/** null means the investment is never recovered in that percentile (JSON-safe). */
+export interface PaybackPercentiles {
+  p10: number | null;
+  p50: number | null;
+  p90: number | null;
+}
+
 export interface SimOutputs {
   naiveMarginPct: number;
   realMargin: Percentiles;
   probLoss: number;
   probTarget: number;
-  paybackMonths: Percentiles;
+  paybackMonths: PaybackPercentiles;
+  /** Share of scenarios that never pay back (stock sells out or no sales). */
+  paybackNeverPct: number;
   /** Top 3 factors by |Spearman rank correlation| with profit. */
   drivers: Driver[];
   n: number;
