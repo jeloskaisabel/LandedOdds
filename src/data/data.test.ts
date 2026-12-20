@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, IVA_RATE, fxData } from "../data";
+import { CATEGORIES, IVA_RATE, fxData } from ".";
 
 describe("data", () => {
   it("loads categories, IVA and FX from data/*.json", () => {
