@@ -43,6 +43,7 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - [ ] "Ajustes avanzados (para asesores)" collapsed: all min/probable/max ranges, freight, transport to La Paz, FX, contraband, target margin, duty.
 - [ ] Results: verdict + "Lo que creías vs lo que ganas" visible; manifest, histogram and drivers behind "Ver el detalle" tabs.
 - [ ] What-if sliders under the verdict ("¿Y si el dólar sube?", "¿Y si vendes más barato?") that re-run the engine live.
+- [ ] Route chips in step 2: "¿Por dónde llega?" Arica (default) · Ilo/Matarani · Iquique, from data/routes.json. The route scales transport to La Paz and adds a delay-risk range shown in plain words ("Si hay bloqueos, cada día extra cuesta"). Keep the engine pure: route → inputs mapping lives in src/data, delay cost enters as part of internalTransportUsd range unless qty is a container (then demurrage per day). Mark as assumptions in the UI and Limits.
 - [ ] Back/next, Enter advances, progress shows 1/3·2/3·3/3; the example button still jumps straight to the verdict.
 - Check: a new user reaches a verdict answering ≤4 questions; `/persona-test` with Doña Rosa; tsc, tests, build green.
 

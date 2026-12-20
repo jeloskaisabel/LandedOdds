@@ -1,0 +1,34 @@
+{
+  "_note": "Entry routes for sea cargo to La Paz/El Alto. Factors scale the category's internalTransportUsd range; delayDays model border/port delays (blockades, saturation) that add demurrage on containers. ALL factors and delay ranges are ASSUMPTIONS for the demo, editable by the user; only the facts in 'facts' are sourced.",
+  "default": "arica",
+  "routes": [
+    {
+      "id": "arica",
+      "label": { "es": "Arica (Chile)", "en": "Arica (Chile)" },
+      "roadKmToLaPaz": 488,
+      "inlandFactor": 1.0,
+      "delayDays": { "min": 0, "mode": 3, "max": 20 },
+      "facts": "Main route: about 70% of Bolivia's foreign-trade cargo (Empresa Portuaria Arica, June 2026). June 2026 road blockades left the port at 120% occupancy; demurrage about $us 100 per container per day after 21 free days.",
+      "sources": ["https://eju.tv/2026/06/colapsa-la-salida-al-pacifico-y-el-comercio-exterior-entra-en-jaque/"]
+    },
+    {
+      "id": "peru",
+      "label": { "es": "Ilo o Matarani (Perú)", "en": "Ilo or Matarani (Peru)" },
+      "roadKmToLaPaz": 512,
+      "inlandFactor": 1.1,
+      "delayDays": { "min": 0, "mode": 2, "max": 12 },
+      "facts": "Growing alternative: Peru's share of Bolivian export tonnage rose from 7.4% (2018) to 13.3% (2020). Ilo is 512 km from La Paz/El Alto.",
+      "sources": ["https://www.unav.edu/web/global-affairs/bolivia-reduce-su-dependencia-de-los-puertos-de-chile-con-alternativas-en-peru-y-la-via-fluvial-atlantica"]
+    },
+    {
+      "id": "iquique",
+      "label": { "es": "Iquique / ZOFRI (Chile)", "en": "Iquique / ZOFRI free zone (Chile)" },
+      "roadKmToLaPaz": null,
+      "inlandFactor": 1.25,
+      "delayDays": { "min": 0, "mode": 3, "max": 15 },
+      "facts": "Used mainly for vehicles and goods bought in the ZOFRI free zone. Distance and costs not verified: edit before relying on it.",
+      "sources": ["https://www.meganoticias.cl/nacional/523266-puerto-iquique-aumenta-transferencia-carga-pese-crisis-bolivia-28-05-2026.html"]
+    }
+  ],
+  "demurrage": { "usdPerContainerPerDay": 100, "freeDays": 21, "source": "https://eju.tv/2026/06/colapsa-la-salida-al-pacifico-y-el-comercio-exterior-entra-en-jaque/" }
+}
