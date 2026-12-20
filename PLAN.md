@@ -27,13 +27,14 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - Check: run the `/demo-check` command
 
 ## D — Design pass (target: 90 min) — agents: ui-designer (+ frontend-design skill), ux-researcher for copy
-- [ ] Migrate UI to Tailwind v4 + shadcn/ui + shadcn charts + lucide-react (no other libraries)
-- [ ] Hero + "Probar con un ejemplo" + 3-step progress (Producto → Números → Veredicto), two columns on desktop
-- [ ] Verdict card: "Ganas en X de cada 10 escenarios" + 10 container icons + label (Vale la pena / Riesgoso / No conviene)
-- [ ] "Lo que creías vs lo que realmente ganas" bars (naive vs real p50) and cost waterfall to La Paz
-- [ ] Histogram with loss/profit zones, tornado drivers with plain sentences, placeholder card for the AI report
-- [ ] Count-up and reveal motion, prefers-reduced-motion respected
-- Check: `/design-review` (Playwright screenshots at 375 and 1280 px vs DESIGN.md); `npm test` and `npm run build` green
+- [x] Better Design `create-design-system` custom system "LandedOdds Manifest" (project 5f0313f2) + React kit installed; DESIGN.md tokens override the generated palette (Geist + Geist Mono, lucide)
+- [x] Migrate UI to Tailwind v4 + shadcn/ui + shadcn charts + lucide-react (no other libraries)
+- [x] Hero + "Probar con un ejemplo" + 3-step progress (Producto → Números → Veredicto), two columns on desktop
+- [x] Verdict card: "Ganas en X de cada 10 escenarios" + 10 container icons + stamp (DESPACHABLE / REVISAR / RETENER) + label (Vale la pena / Riesgoso / No conviene)
+- [x] "Lo que creías vs lo que realmente ganas" bars (naive vs real p50) and cost waterfall to La Paz
+- [x] Histogram with loss/profit zones, tornado drivers with plain sentences, placeholder card for the AI report
+- [x] Split-flap hero number, stamp drop-in and manifest reveal, prefers-reduced-motion respected
+- Check: `/design-review` (Playwright screenshots at 375 and 1280 px vs DESIGN.md); `npm test` and `npm run build` green; Better Design review-screen-structure PASS
 
 ## M4 — Open models via Fireworks (target: 1.5 h) — agent: ai-engineer
 - [ ] `api/classify.ts` (glm-5p3-flash, JSON schema) prefills category + GA range + question if unsure

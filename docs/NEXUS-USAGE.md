@@ -9,7 +9,7 @@ Setup: Claude Code connected with `nexus claude` (provider Fireworks, model `aut
 | M1 Scaffold | Vite + React + TS, vitest | | | | |
 | M2 Engine | Landed cost + Monte Carlo + Spearman drivers, 22 tests | | | | qa-expert review found 8 issues, all fixed |
 | M3 Flow | Form, results, histogram, ES/EN | | | | /demo-check in a real browser |
-| Design pass | | | | | |
+| Design pass | Better Design custom system "LandedOdds Manifest" + React kit, Tailwind v4 + shadcn/ui, Manifest UI (split-flap, stamp, manifest, waterfall) | glm-5p3 (96%), deepseek-v4p1-flash-1214-ultra-fast (4%) | 119 calls | ~$1.95 | session 71db57fc; Better Design MCP review (screen-structure PASS, comprehension, spacing blocked) |
 | M4 AI | classify + explain via Fireworks API | | | | |
 | M5 Deploy | | | | | |
 | M6 Measure | | | | | |

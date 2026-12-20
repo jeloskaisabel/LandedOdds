@@ -1,0 +1,520 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+    --layout-card-padding: var(--layout-card-padding);
+    --layout-column-gap: var(--layout-column-gap);
+    --layout-section-gap: var(--layout-section-gap);
+    --layout-inset: var(--layout-inset);
+    --layout-sidebar: var(--layout-sidebar);
+    --layout-density-source: var(--layout-density-source);
+    --layout-density: var(--layout-density);
+    --color-ai-label-foreground: var(--ai-label-foreground);
+    --color-ai-label: var(--ai-label);
+    --shadow-thumb: var(--shadow-thumb);
+    --shadow-overlay: var(--shadow-overlay);
+    --shadow-menu: var(--shadow-menu);
+    --shadow-card: var(--shadow-card);
+    --shadow-lg: var(--shadow-lg);
+    --shadow-md: var(--shadow-md);
+    --shadow-sm: var(--shadow-sm);
+    --shadow-xs: var(--shadow-xs);
+    --default-transition-timing-function: var(--default-transition-timing-function);
+    --default-transition-duration: var(--default-transition-duration);
+    --ease-in: var(--ease-in);
+    --ease-in-out: var(--ease-in-out);
+    --ease-out: var(--ease-out);
+    --transition-duration-slow: var(--transition-duration-slow);
+    --transition-duration-base: var(--transition-duration-base);
+    --transition-duration-fast: var(--transition-duration-fast);
+    --font-mono: var(--font-mono);
+    --font-serif: var(--font-serif);
+    --color-clause-gutter: var(--clause-gutter);
+    --color-clause-key: var(--clause-key);
+    --color-clause-op: var(--clause-op);
+    --color-clause-escape: var(--clause-escape);
+    --color-clause-number: var(--clause-number);
+    --color-clause-doc: var(--clause-doc);
+    --color-clause-string: var(--clause-string);
+    --color-clause-fn: var(--clause-fn);
+    --color-clause-ident: var(--clause-ident);
+    --color-clause-control: var(--clause-control);
+    --color-clause-keyword: var(--clause-keyword);
+    --color-clause-comment: var(--clause-comment);
+    --destructive-face: var(--destructive-face);
+    --selected-edge: var(--selected-edge);
+    --field-edge: var(--field-edge);
+    --control-edge-hover: var(--control-edge-hover);
+    --control-edge: var(--control-edge);
+    --slot-edge: var(--slot-edge);
+    --field-shade: var(--field-shade);
+    --color-field-hover: var(--field-hover);
+    --pill-edge-hover: var(--pill-edge-hover);
+    --pill-edge: var(--pill-edge);
+    --color-pill-face-hover: var(--pill-face-hover);
+    --mark-edge: var(--mark-edge);
+    --mark-face: var(--mark-face);
+    --ox-hairline: var(--ox-hairline);
+    --ox-edge: var(--ox-edge);
+    --ox-face-hover: var(--ox-face-hover);
+    --ox-face: var(--ox-face);
+    --color-field: var(--field);
+    --color-rust-text: var(--rust-text);
+    --color-amber-text: var(--amber-text);
+    --color-slate-text: var(--slate-text);
+    --color-olive-text: var(--olive-text);
+    --color-info-text: var(--info-text);
+    --color-destructive-text: var(--destructive-text);
+    --color-warning-text: var(--warning-text);
+    --color-success-text: var(--success-text);
+    --color-mark-foreground: var(--mark-foreground);
+    --color-mark: var(--mark);
+    --color-scrim: var(--scrim);
+    --color-rust: var(--rust);
+    --color-amber: var(--amber);
+    --color-slate: var(--slate);
+    --color-olive: var(--olive);
+    --color-info-foreground: var(--info-foreground);
+    --color-info: var(--info);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-warning: var(--warning);
+    --color-success-foreground: var(--success-foreground);
+    --color-success: var(--success);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-primary-text: var(--primary-text);
+}
+
+:root {
+    --background: oklch(0.975 0.012 85);
+    --foreground: oklch(0.24 0.02 260);
+    --card: oklch(0.99 0.008 85);
+    --card-foreground: oklch(0.24 0.02 260);
+    --popover: oklch(0.99 0.008 85);
+    --popover-foreground: oklch(0.24 0.02 260);
+    --primary: oklch(0.42 0.13 25);
+    --primary-foreground: oklch(0.985 0.01 85);
+    --secondary: oklch(0.955 0.014 85);
+    --secondary-foreground: oklch(0.24 0.02 260);
+    --muted: oklch(0.955 0.014 85);
+    --muted-foreground: oklch(0.46 0.02 260);
+    --accent: oklch(0.935 0.016 85);
+    --accent-foreground: oklch(0.24 0.02 260);
+    --destructive: oklch(0.52 0.18 29);
+    --border: oklch(0.89 0.014 85);
+    --input: oklch(0.82 0.016 85);
+    --ring: oklch(0.42 0.13 25 / 0.32);
+    --chart-1: oklch(0.42 0.13 25);
+    --chart-2: oklch(0.52 0.05 245);
+    --chart-3: oklch(0.55 0.09 115);
+    --chart-4: oklch(0.7 0.13 75);
+    --chart-5: oklch(0.58 0.12 45);
+    --radius: 0.25rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+    --primary-text: oklch(0.42 0.13 25);
+    --destructive-foreground: oklch(0.985 0.01 85);
+    --success: oklch(0.5 0.09 115);
+    --success-foreground: oklch(0.985 0.01 85);
+    --warning: oklch(0.74 0.13 75);
+    --warning-foreground: oklch(0.24 0.02 260);
+    --info: oklch(0.5 0.05 245);
+    --info-foreground: oklch(0.985 0.01 85);
+    --olive: oklch(0.55 0.09 115);
+    --slate: oklch(0.52 0.05 245);
+    --amber: oklch(0.74 0.13 75);
+    --rust: oklch(0.58 0.12 45);
+    --scrim: oklch(0.24 0.02 260 / 0.32);
+    --mark: oklch(0.895 0.04 28);
+    --mark-foreground: oklch(0.38 0.12 25);
+    --success-text: oklch(0.4 0.08 115);
+    --warning-text: oklch(0.4 0.09 70);
+    --destructive-text: oklch(0.45 0.16 28);
+    --info-text: oklch(0.4 0.05 245);
+    --olive-text: oklch(0.4 0.08 115);
+    --slate-text: oklch(0.4 0.05 245);
+    --amber-text: oklch(0.4 0.09 70);
+    --rust-text: oklch(0.39 0.1 40);
+    --field: oklch(0.99 0.008 85);
+    --ox-face: linear-gradient(oklch(0.42 0.13 25), oklch(0.42 0.13 25));
+    --ox-face-hover: linear-gradient(oklch(0.37 0.12 25), oklch(0.37 0.12 25));
+    --ox-edge: 0 0 0 0.0625rem oklch(0.35 0.11 25);
+    --ox-hairline: 0 0 0 0.0625rem oklch(0.35 0.11 25);
+    --mark-face: linear-gradient(oklch(0.895 0.04 28), oklch(0.895 0.04 28));
+    --mark-edge: inset 0 0 0 0.0625rem oklch(0.42 0.13 25 / 0.2);
+    --pill-face-hover: oklch(0.955 0.014 85);
+    --pill-edge: inset 0 0 0 0.0625rem oklch(0.82 0.016 85);
+    --pill-edge-hover: inset 0 0 0 0.0625rem oklch(0.72 0.02 85);
+    --field-hover: oklch(0.965 0.012 85);
+    --field-shade: inset 0 0 0 0 oklch(0 0 0 / 0);
+    --slot-edge: inset 0 0 0 0.0625rem oklch(0.57 0.02 80);
+    --control-edge: inset 0 0 0 0.0625rem oklch(0.56 0.02 80);
+    --control-edge-hover: inset 0 0 0 0.0625rem oklch(0.42 0.02 260);
+    --field-edge: inset 0 0 0 0.0625rem oklch(0.6 0.02 80);
+    --selected-edge: inset 0 0 0 0.09375rem oklch(0.42 0.13 25);
+    --destructive-face: linear-gradient(oklch(0.52 0.18 29), oklch(0.52 0.18 29));
+    --clause-comment: oklch(0.55 0.015 85);
+    --clause-keyword: oklch(0.42 0.13 25);
+    --clause-control: oklch(0.45 0.1 40);
+    --clause-ident: oklch(0.4 0.05 245);
+    --clause-fn: oklch(0.4 0.05 245);
+    --clause-string: oklch(0.42 0.08 115);
+    --clause-doc: oklch(0.45 0.07 115);
+    --clause-number: oklch(0.47 0.1 65);
+    --clause-escape: oklch(0.45 0.05 245);
+    --clause-op: oklch(0.42 0.02 260);
+    --clause-key: oklch(0.42 0.13 25);
+    --clause-gutter: oklch(0.58 0.015 85);
+    --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: "Newsreader", "Iowan Old Style", Georgia, ui-serif, serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    --radius-sm: 0.125rem;
+    --radius-md: 0.1875rem;
+    --radius-lg: 0.25rem;
+    --radius-xl: 0.375rem;
+    --radius-2xl: 0.375rem;
+    --radius-3xl: 0.5rem;
+    --transition-duration-fast: 180ms;
+    --transition-duration-base: 240ms;
+    --transition-duration-slow: 300ms;
+    --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-in: cubic-bezier(0.895, 0.03, 0.685, 0.22);
+    --default-transition-duration: var(--transition-duration-fast);
+    --default-transition-timing-function: var(--ease-out);
+    --shadow-xs: 0 0.0625rem 0 oklch(0.24 0.02 260 / 0.04);
+    --shadow-sm: var(--pill-edge);
+    --shadow-md: var(--shadow-menu);
+    --shadow-lg: 0 0 0 0.0625rem oklch(0.24 0.02 260 / 0.1), 0 1rem 2.5rem -1.25rem oklch(0.24 0.02 260 / 0.22);
+    --shadow-card: 0 0 0 0.0625rem oklch(0.89 0.014 85);
+    --shadow-menu: 0 0 0 0.0625rem oklch(0.24 0.02 260 / 0.1), 0 0.5rem 1.5rem -0.5rem oklch(0.24 0.02 260 / 0.18);
+    --shadow-overlay: var(--shadow-lg);
+    --shadow-thumb: 0 0 0 0.0625rem oklch(0.56 0.02 80), 0 0.0625rem 0.125rem oklch(0.24 0.02 260 / 0.12);
+    --ai-label: oklch(0.94 0.04 80);
+    --ai-label-foreground: oklch(0.45 0.09 70);
+    --layout-density: spacious;
+    --layout-density-source: design-system;
+    --layout-sidebar: calc(var(--spacing, 0.25rem) * 62);
+    --layout-inset: calc(var(--spacing, 0.25rem) * 10);
+    --layout-section-gap: calc(var(--spacing, 0.25rem) * 12);
+    --layout-column-gap: calc(var(--spacing, 0.25rem) * 4);
+    --layout-card-padding: calc(var(--spacing, 0.25rem) * 6);
+}
+
+.dark {
+    --background: oklch(0.2 0.012 260);
+    --foreground: oklch(0.92 0.015 85);
+    --card: oklch(0.23 0.014 260);
+    --card-foreground: oklch(0.92 0.015 85);
+    --popover: oklch(0.24 0.014 260);
+    --popover-foreground: oklch(0.92 0.015 85);
+    --primary: oklch(0.52 0.14 25);
+    --primary-foreground: oklch(0.98 0.01 85);
+    --secondary: oklch(0.18 0.012 260);
+    --secondary-foreground: oklch(0.92 0.015 85);
+    --muted: oklch(0.18 0.012 260);
+    --muted-foreground: oklch(0.72 0.015 85);
+    --accent: oklch(0.28 0.014 260);
+    --accent-foreground: oklch(0.92 0.015 85);
+    --destructive: oklch(0.62 0.17 29);
+    --border: oklch(0.3 0.014 260);
+    --input: oklch(0.36 0.014 260);
+    --ring: oklch(0.7 0.11 25 / 0.45);
+    --chart-1: oklch(0.7 0.12 25);
+    --chart-2: oklch(0.72 0.05 245);
+    --chart-3: oklch(0.72 0.09 115);
+    --chart-4: oklch(0.8 0.12 78);
+    --chart-5: oklch(0.74 0.11 45);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+    --primary-text: oklch(0.76 0.1 25);
+    --destructive-foreground: oklch(0.16 0.01 260);
+    --success: oklch(0.7 0.14 115);
+    --success-foreground: oklch(0.16 0.01 260);
+    --warning: oklch(0.8 0.12 78);
+    --warning-foreground: oklch(0.16 0.01 260);
+    --info: oklch(0.7 0.05 245);
+    --info-foreground: oklch(0.16 0.01 260);
+    --olive: oklch(0.7 0.09 115);
+    --slate: oklch(0.7 0.05 245);
+    --amber: oklch(0.8 0.12 78);
+    --rust: oklch(0.72 0.11 45);
+    --scrim: oklch(0 0 0 / 0.55);
+    --mark: oklch(0.32 0.05 25);
+    --mark-foreground: oklch(0.88 0.06 30);
+    --success-text: oklch(0.86 0.09 115);
+    --warning-text: oklch(0.87 0.1 80);
+    --destructive-text: oklch(0.86 0.09 28);
+    --info-text: oklch(0.86 0.04 245);
+    --olive-text: oklch(0.86 0.08 115);
+    --slate-text: oklch(0.86 0.04 245);
+    --amber-text: oklch(0.87 0.1 80);
+    --rust-text: oklch(0.86 0.08 45);
+    --field: oklch(0.22 0.014 260);
+    --ox-face: linear-gradient(oklch(0.52 0.14 25), oklch(0.52 0.14 25));
+    --ox-face-hover: linear-gradient(oklch(0.56 0.14 25), oklch(0.56 0.14 25));
+    --ox-edge: 0 0 0 0.0625rem oklch(0.6 0.13 25);
+    --ox-hairline: 0 0 0 0.0625rem oklch(0.6 0.13 25);
+    --mark-face: linear-gradient(oklch(0.32 0.05 25), oklch(0.32 0.05 25));
+    --mark-edge: inset 0 0 0 0.0625rem oklch(0.76 0.1 25 / 0.25);
+    --pill-face-hover: oklch(0.28 0.014 260);
+    --pill-edge: inset 0 0 0 0.0625rem oklch(0.36 0.014 260);
+    --pill-edge-hover: inset 0 0 0 0.0625rem oklch(0.46 0.014 260);
+    --field-hover: oklch(0.26 0.014 260);
+    --field-shade: inset 0 0 0 0 oklch(0 0 0 / 0);
+    --slot-edge: inset 0 0 0 0.0625rem oklch(0.58 0.015 85);
+    --control-edge: inset 0 0 0 0.0625rem oklch(0.58 0.015 85);
+    --control-edge-hover: inset 0 0 0 0.0625rem oklch(0.7 0.015 85);
+    --field-edge: inset 0 0 0 0.0625rem oklch(0.56 0.015 85);
+    --selected-edge: inset 0 0 0 0.09375rem oklch(0.7 0.11 25);
+    --destructive-face: linear-gradient(oklch(0.62 0.17 29), oklch(0.62 0.17 29));
+    --shadow-sm: var(--pill-edge);
+    --shadow-md: var(--shadow-menu);
+    --shadow-card: 0 0 0 0.0625rem oklch(0.3 0.014 260);
+    --shadow-menu: 0 0 0 0.0625rem oklch(1 0 0 / 0.08), 0 0.75rem 1.5rem -0.5rem oklch(0 0 0 / 0.5);
+    --clause-comment: oklch(0.62 0.015 85);
+    --clause-keyword: oklch(0.78 0.09 25);
+    --clause-control: oklch(0.78 0.09 45);
+    --clause-ident: oklch(0.8 0.05 245);
+    --clause-fn: oklch(0.8 0.05 245);
+    --clause-string: oklch(0.8 0.08 115);
+    --clause-doc: oklch(0.78 0.07 115);
+    --clause-number: oklch(0.82 0.1 78);
+    --clause-escape: oklch(0.78 0.05 245);
+    --clause-op: oklch(0.8 0.015 85);
+    --clause-key: oklch(0.78 0.09 25);
+    --clause-gutter: oklch(0.56 0.015 85);
+    --shadow-xs: 0 0.0625rem 0 oklch(0 0 0 / 0.3);
+    --shadow-lg: 0 0 0 0.0625rem oklch(1 0 0 / 0.06), 0 1.5rem 3rem -1.5rem oklch(0 0 0 / 0.6);
+    --shadow-thumb: 0 0 0 0.0625rem oklch(0 0 0 / 0.3), 0 0.0625rem 0.125rem oklch(0 0 0 / 0.4);
+    --ai-label: oklch(0.32 0.05 80);
+    --ai-label-foreground: oklch(0.85 0.09 85);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+
+@layer utilities;
+
+/* ---------------------------------------------------------------------------
+ * LandedOdds — "Manifest" tokens (DESIGN.md, source of truth).
+ * The generated system's structure is kept; every value below overrides it.
+ * Primary solid faces use #D63E0C (international orange one step deep) so
+ * white label text passes WCAG AA (4.6:1). Pure #FF4F1A stays on the
+ * split-flap hero number (large text, 3:1), focus rings and accents.
+ * ------------------------------------------------------------------------- */
+:root {
+  --background: #f6f5f1;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #d63e0c;
+  --primary-foreground: #ffffff;
+  --primary-text: #c43a0b;
+  --secondary: #efede7;
+  --secondary-foreground: #111111;
+  --muted: #f0eee9;
+  --muted-foreground: #6a6a6a;
+  --accent: #e8e5df;
+  --accent-foreground: #111111;
+  --destructive: #c8302b;
+  --destructive-foreground: #ffffff;
+  --destructive-text: #a8251f;
+  --success: #0e7a4f;
+  --success-foreground: #ffffff;
+  --success-text: #0c6b45;
+  --warning: #b7791f;
+  --warning-foreground: #ffffff;
+  --warning-text: #7c5410;
+  --info: #38506e;
+  --info-foreground: #ffffff;
+  --info-text: #38506e;
+  --border: #dad8d2;
+  --input: #c6c3bc;
+  --ring: #ff4f1a;
+  --chart-1: #0e7a4f;
+  --chart-2: #c8302b;
+  --chart-3: #ff4f1a;
+  --chart-4: #b7791f;
+  --chart-5: #6a6a6a;
+  --radius: 0.375rem;
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.625rem;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, Menlo, Consolas, monospace;
+  --font-serif: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --field: #ffffff;
+  --field-hover: #f6f5f1;
+  --mark: #f9e3d9;
+  --mark-foreground: #a93307;
+  --ox-face: linear-gradient(#d63e0c, #d63e0c);
+  --ox-face-hover: linear-gradient(#b83607, #b83607);
+  --ox-edge: 0 0 0 0.0625rem #a93307;
+  --ox-hairline: 0 0 0 0.0625rem #a93307;
+  --mark-face: linear-gradient(#f9e3d9, #f9e3d9);
+  --mark-edge: inset 0 0 0 0.0625rem #d63e0c29;
+  --destructive-face: linear-gradient(#c8302b, #c8302b);
+  --selected-edge: inset 0 0 0 0.09375rem #d63e0c;
+  --shadow-card: 0 0 0 0.0625rem #dad8d2;
+  --stamp-shadow:
+    0 0 0 0.0625rem rgba(17, 17, 17, 0.05),
+    0 0.75rem 1.75rem -0.75rem rgba(17, 17, 17, 0.28);
+}
+
+/* Verdict stamp: drops in with a short scale-down. */
+@keyframes stamp-in {
+  from {
+    transform: rotate(-2deg) scale(1.22);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-2deg) scale(1);
+    opacity: 1;
+  }
+}
+.stamp-in {
+  animation: stamp-in 200ms cubic-bezier(0.2, 0, 0.175, 1) both;
+}
+
+/* Manifest lines reveal top to bottom. */
+@keyframes manifest-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.manifest-line-in {
+  animation: manifest-line-in 240ms cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+
+/* Split-flap cell: the hairline through the middle of each departure-board
+ * digit. The flipping itself is done in SplitFlapText (JS). */
+.flap-cell {
+  position: relative;
+}
+.flap-cell::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+}
+
+/* Totals underlined twice, like a customs manifest. */
+.rule-double {
+  border-bottom: 1px solid var(--foreground);
+  box-shadow: 0 2px 0 -1px var(--foreground);
+  padding-bottom: 1px;
+}
+
+/* The results pane scrolls inside the page: no platform scrollbar, and its
+ * edges fade where content is hidden instead of cutting on a hard line. */
+.results-pane {
+  scrollbar-width: none;
+}
+.results-pane::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .results-pane {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 0.75rem,
+      #000 calc(100% - 1.5rem),
+      transparent 100%
+    );
+  }
+}
+
+/* iOS Safari zooms into any field under 16px: keep inputs at 1rem on phones. */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp-in,
+  .manifest-line-in {
+    animation: none;
+  }
+}
