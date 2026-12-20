@@ -14,14 +14,7 @@ Cierre: lunes 21 dic, 12:59 AM (domingo 20, 8:59 PM PT). Apunta a entregar el do
 ## Bloques
 | Cuándo | Qué | Listo cuando |
 | --- | --- | --- |
-| Sáb 18:30–22:00 | Motor + Monte Carlo + tests | `npm test` pasa con 3 casos verificados |
-| Sáb 22:00–01:00 | UI del flujo + resultados + gráficos | El ejemplo de audífonos corre de punta a punta en local |
-| Dom 09:00–12:00 | `/api/classify` y `/api/explain` con Fireworks + despliegue en Vercel | Link público funcionando |
-| Dom 12:00–14:00 | Medición `npm run measure` + página de resultados y límites | Número final para el video |
-| Dom 14:00 | Office hours de entregas del buildathon (opcional) | |
-| Dom 14:00–17:00 | README, captura del panel de Nexus, nota de uso de Nexus | Checklist completo |
-| Dom 17:00–19:00 | Grabar video | Video subido |
-| Dom 19:00–20:00 | Entregar en HackerSquad | Confirmación recibida |
+| Ver PLAN.md | El horario vigente está en `PLAN.md` (se actualiza ahí) | |
 
 Si el sábado a medianoche el flujo no corre de punta a punta, recorta: sin explorador de categorías, sin selector de idioma.
 

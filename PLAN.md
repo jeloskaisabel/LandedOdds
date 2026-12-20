@@ -4,7 +4,8 @@ Work top to bottom. Each milestone ends with a commit. Do not start the next one
 Run `/next` in Claude Code to finish the first unfinished milestone (all its items), verify, commit and push.
 After each milestone, add a row to docs/NEXUS-USAGE.md with the output of `nexus claude usage`.
 
-Time plan (Bolivia, Sun Dec 20): design 13:45–15:15 · M4 15:15–16:45 · M5 16:45–17:30 · M6 17:30–18:15 · M7 18:15–22:30 · buffer to 00:59.
+Time plan (Bolivia, Sun Dec 20): D design 14:30–16:00 · M4 16:00–17:30 · M5 17:30–18:15 · M6 18:15–19:00 · M7 19:00–23:00 (README 19–20, video 20–22, form 22–23) · buffer to 00:59.
+Hard rule: if M4 is not working by 18:00, ship with the engine-only report and move on.
 
 ## M1 — Scaffold (target: 30 min)
 - [x] Vite + React + TypeScript app, vitest, Recharts, tsx for scripts

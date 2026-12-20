@@ -5,3 +5,7 @@ dist/
 !.env.example
 .vercel/
 .DS_Store
+.agents/
+.claude/skills/
+skills-lock.json
+.claude/settings.local.json
