@@ -4,9 +4,9 @@ Cierre: lunes 21 dic, 12:59 AM (domingo 20, 8:59 PM PT). Apunta a entregar el do
 
 ## Paso 0 (ahora, 20 minutos)
 1. Reclama el Nexus Pass con el link del correo "Your Nexus Pass is ready" (mismo email del registro).
-2. Instala Nexus y conecta Claude Code: `nexus login` y luego `nexus claude on`. Modelo: Auto. Opción: open weights only.
+2. Instala Nexus CLI (necesita Node 22+): `curl -fsSL https://nexus.fireworks.ai/install.sh | bash`, luego `nexus login` y `nexus claude`. Reinicia Claude Code. Verifica con `nexus claude status` (proveedor Fireworks, modelo `auto`). Sin claves de Anthropic/OpenAI en Nexus, Auto usa solo modelos abiertos. Revisa por turno con `nexus claude usage` y en la status line de Claude Code.
 3. Crea el repo público en GitHub y copia dentro el contenido de `repo-kit/` (SPEC.md, CLAUDE.md, .claude/agents/, data/).
-4. Crea una API key de Fireworks para la app y guárdala solo en `.env.local` y en Vercel.
+4. Crea una API key de la plataforma Fireworks (cuenta separada de Nexus) en https://app.fireworks.ai/settings/users/api-keys y guárdala solo en `.env.local` y en Vercel como `FIREWORKS_API_KEY`. Pruébala con el curl de `SPEC.md`.
 
 ## Primer mensaje para Claude Code (pégalo tal cual)
 > Lee SPEC.md y CLAUDE.md. Usa el subagente product-manager para convertir la spec en un plan de tareas para las próximas 24 horas, en bloques de 2 a 4 horas, priorizando el flujo único de punta a punta. Después crea el proyecto Vite + React + TypeScript con vitest, y empieza por src/engine con los tests del ejemplo de ropa (FOB 10.000 USD, GA 30%). No avances a la UI hasta que los tests pasen.

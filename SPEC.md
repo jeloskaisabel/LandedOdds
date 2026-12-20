@@ -44,8 +44,15 @@ Reglas:
 - Tests (vitest) con al menos 3 casos verificados a mano, incluido el ejemplo de ropa de la guía de Detodo (FOB 10.000, GA 30%).
 
 ## Uso de modelos (Fireworks, open weights, vía Nexus para construir)
-- **Para construir:** Claude Code con Nexus (`nexus claude on`), modelo Auto, opción "open weights only". Guardar captura del panel de uso.
-- **Dentro de la app (2 llamadas):** API compatible con OpenAI de Fireworks (verificar URL base y nombre exacto del modelo en fireworks.ai/models). La clave va en una función de servidor (`/api/*`), nunca en el navegador.
+- **Para construir:** Claude Code con Nexus CLI (`nexus claude`), modelo `auto`, sin claves de modelos cerrados (Auto usa solo modelos abiertos de Fireworks). Ver qué modelo sirvió cada turno con `nexus claude usage`. Guardar captura del panel de uso.
+- **Dentro de la app (2 llamadas):** API compatible con OpenAI de Fireworks, base URL `https://api.fireworks.ai/inference/v1`. La clave va en una función de servidor (`/api/*`), nunca en el navegador.
+  - `/api/classify`: `accounts/fireworks/models/glm-5p3-flash` con `response_format: { type: "json_schema", ... }` → `{ category, gaMin, gaMax, confidence, question? }`. La categoría debe existir en `data/categories.json`; si no, se pide confirmación.
+  - `/api/explain`: `accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast` (Ultra-fast, preview) para que el reporte aparezca casi al instante; si falla, reintentar con `glm-5p3-flash`. Mostrar en la UI el modelo y el tiempo de respuesta (ms): es el gancho "ultra-fast" del demo.
+  - Prueba rápida de la clave:
+    ```
+    curl https://api.fireworks.ai/inference/v1/chat/completions -H "Authorization: Bearer $FIREWORKS_API_KEY" -H "Content-Type: application/json" -d '{"model":"accounts/fireworks/models/glm-5p3-flash","messages":[{"role":"user","content":"Hola"}]}'
+    ```
+  - Verificar los IDs en https://fireworks.ai/models antes de usarlos (docs revisadas el 20 dic 2026).
   1. `classify`: descripción → `{categoria, gaRango, confianza, preguntaSiFalta}` en JSON.
   2. `explain`: resultados del motor (JSON) → reporte en español de 150–250 palabras + checklist de 5 puntos.
 
