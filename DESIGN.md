@@ -5,6 +5,12 @@ Source of truth for visual decisions. The ui-designer agent follows it; change i
 ## Concept: "the verdict first"
 Someone who has never imported understands in 3 seconds whether it is worth it. A judge thinks "real product" at first glance.
 
+## Interaction principle: simple by default, flexible on demand
+- Ask only what the user knows (what, how many, price in China, sale price, capital). Everything else is inferred.
+- Every inferred value appears as an **editable chip with its source**: `Arancel 0 % · DS 5518 · hasta 31/12/2026`, `Ruta Arica · 70 % de la carga`, `Dólar 11,96 · BCB 02/12`. Tap → change it or see why.
+- Choices are offered only where the user really decides: route, shipping mode, new vs used, sale channel. Each has a recommended default.
+- Advanced mode (for advisors) shows all ranges at once.
+
 ## Structure
 1. **Hero**: "LandedOdds" + tagline "Know if your import will pay off before you wire the money" (ES: "Sabe si tu importación va a rendir antes de transferir la plata") + primary button "Probar con un ejemplo" (prefills the bluetooth earbuds and simulates right away).
 2. **3-step flow with a progress bar**: Producto → Números → Veredicto. Before simulating: a guided flow, one question per screen (product + category cards → units → price in China → sale price → optional sales per month with route chips and collapsed "Ajustes avanzados"), on the left (7/12) with the empty prompt on the right (5/12) on desktop; stacked on mobile. After simulating, the form folds away (an "Editar números" button reopens it above the result) and **the result takes the full width**: journey strip, verdict card, what-if sliders, naive-vs-real bars, then the detail tabs. No internal scroll pane; the page scrolls, and a successful simulation brings the verdict into view.
