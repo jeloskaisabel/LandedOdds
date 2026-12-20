@@ -35,6 +35,13 @@ Personality from the product itself, not from folklore or a generic SaaS kit. La
 - Radius small (6 px) for a document feel; hairline 1 px rules instead of shadows; one shadow only under the stamp card.
 - 4/8 px grid; wide margins like a printed form.
 
+## Journey animation (the "character" is the container, not a mascot)
+No mascots or human-like characters: a 2026 study of a financial-advisor chatbot (arXiv 2602.13625, n=1,256) found human-like design lowers perceived risk, most strongly for low-knowledge users. LandedOdds exists to make risk visible, so personality comes from objects instead.
+- While simulating (≤1.5 s), a container glyph travels a thin route line: Shanghai → port (Arica / Ilo / Iquique, from the selected route) → La Paz. At each checkpoint a manifest line "stamps" its cost (FLETE, ARANCEL, IVA, TRANSPORTE).
+- On arrival the split-flap shows the odds and the verdict stamp drops.
+- What-if sliders move the same scene: raising the dollar or a blockade delay visibly adds weight/time to the container's trip.
+- Build with SVG + the `motion` library (no Rive/Lottie assets needed). Skip with prefers-reduced-motion and on the example shortcut after the first run.
+
 ## Motion
 Split-flap on the hero number (≤900 ms, once per simulation), stamp drops in with a short scale-down (200 ms), manifest lines reveal top to bottom (30 ms stagger), histogram bars grow from 0. Everything else 150–250 ms. Respect `prefers-reduced-motion`.
 
