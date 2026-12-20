@@ -2,6 +2,7 @@
 
 Proyecto: LandedOdds — simulador de rentabilidad y riesgo para importadores en Bolivia.
 Lee `SPEC.md` antes de cualquier cambio. Es la fuente de verdad del alcance.
+Sigue `PLAN.md` en orden (hitos M1 a M7). Usa `/next` para avanzar un ítem a la vez.
 
 ## Contexto
 - Buildathon Fireworks Ultra-fast (track Indie, open weights). Cierre: domingo 20 dic 2026, 8:59 PM PT.
@@ -27,3 +28,16 @@ Lee `SPEC.md` antes de cualquier cambio. Es la fuente de verdad del alcance.
 - `ux-researcher`: flujo, textos, pruebas con personas simuladas del contexto boliviano.
 - `frontend-developer`: UI en React, gráficos, accesibilidad básica.
 - `qa-expert`: tests del motor, pruebas de punta a punta en el navegador, revisión antes de cada entrega.
+
+## Comandos de Claude Code (`.claude/commands/`)
+- `/next` — toma el siguiente ítem de PLAN.md, lo implementa, lo verifica y hace commit
+- `/check` — tipos, tests, build y búsqueda de claves filtradas
+- `/demo-check` — recorre el flujo del demo como un juez
+- `/persona-test` — prueba con personas simuladas (Doña Rosa, Marco)
+- `/measure` — corre la medición ingenuo vs real y actualiza el README
+- `/ship` — revisión final antes de hacer público el repo
+
+## Datos
+- `data/categories.json` — aranceles por categoría, IVA, comisiones (supuestos marcados)
+- `data/fx.json` — tipo de cambio oficial y escenario por defecto
+- `data/sample-products.json` — 20 productos para la medición (ilustrativos hasta verificarse)
