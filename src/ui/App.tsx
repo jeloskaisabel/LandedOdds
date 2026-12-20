@@ -1,22 +1,39 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pencil } from "lucide-react";
 
 import { Steps } from "@/components/ui/steps";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { simulate, validateInputs, type SimInputs, type SimOutputs } from "../engine";
+import {
+  simulate,
+  validateInputs,
+  type Range,
+  type SimInputs,
+  type SimOutputs,
+} from "../engine";
 import { localizeError, strings, type Lang } from "./i18n";
 import { buildManifest, type Manifest } from "./manifest";
-import { EXAMPLE_PRODUCT_TEXT, initialForm, SimulatorForm, type FormState } from "./SimulatorForm";
+import {
+  EXAMPLE_CHIPS,
+  initialForm,
+  SimulatorForm,
+  type FormState,
+} from "./SimulatorForm";
 import { Results } from "./Results";
+import { routeById } from "../data/routes";
+import { NO_WHAT_IF, type WhatIf } from "@/components/blocks/simulator/WhatIf";
 
 function toSimInputs(f: FormState): SimInputs {
   return {
     fobUnitUsd: { min: f.fobMin, mode: f.fobMode, max: f.fobMax },
     qty: f.units,
     freightUsd: { min: f.freightMin, mode: f.freightMode, max: f.freightMax },
-    internalTransportUsd: f.internalTransportUsd,
+    internalTransportUsd: {
+      min: f.transportMin,
+      mode: f.internalTransportUsd,
+      max: f.transportMax,
+    },
     gaRate: f.gaRatePct / 100,
     fxToday: f.fxToday,
     fxPay: { min: f.fxPayMin, mode: f.fxPayMode, max: f.fxPayMax },
@@ -27,14 +44,39 @@ function toSimInputs(f: FormState): SimInputs {
   };
 }
 
+function shiftRange(r: Range, delta: number): Range {
+  const clamp = (v: number) => Math.max(0.01, v + delta);
+  return typeof r === "number"
+    ? clamp(r)
+    : { min: clamp(r.min), mode: clamp(r.mode), max: clamp(r.max) };
+}
+
+function scaleRange(r: Range, factor: number): Range {
+  return typeof r === "number"
+    ? r * factor
+    : { min: r.min * factor, mode: r.mode * factor, max: r.max * factor };
+}
+
+/** Re-run the engine on the last inputs with the what-if changes applied. */
+export function applyWhatIf(inputs: SimInputs, w: WhatIf): SimInputs {
+  if (w.fxDelta === 0 && w.discountPct === 0) return inputs;
+  return {
+    ...inputs,
+    fxPay: shiftRange(inputs.fxPay, w.fxDelta),
+    salePriceBs: scaleRange(inputs.salePriceBs, 1 - w.discountPct / 100),
+  };
+}
+
 export function App() {
   const [lang, setLang] = useState<Lang>("es");
   const [form, setFormState] = useState(initialForm);
+  const [screen, setScreen] = useState(0);
   const [errors, setErrors] = useState<string[]>([]);
   const [out, setOut] = useState<SimOutputs | null>(null);
+  const [lastInputs, setLastInputs] = useState<SimInputs | null>(null);
+  const [whatIf, setWhatIf] = useState<WhatIf>(NO_WHAT_IF);
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [stale, setStale] = useState(false);
-  const [touchedNumbers, setTouchedNumbers] = useState(false);
   const [showForm, setShowForm] = useState(true);
   const [simCount, setSimCount] = useState(0);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -57,7 +99,6 @@ export function App() {
 
   const setForm = (f: FormState) => {
     setFormState(f);
-    setTouchedNumbers(true);
     if (out) setStale(true);
   };
 
@@ -72,6 +113,8 @@ export function App() {
     setStale(false);
     if (codes.length === 0) {
       setOut(simulate(inputs));
+      setLastInputs(inputs);
+      setWhatIf(NO_WHAT_IF);
       setManifest(buildManifest(f));
       setShowForm(false);
       setSimCount((c) => c + 1);
@@ -87,9 +130,14 @@ export function App() {
   };
 
   const tryExample = () => {
-    const f = { ...initialForm(), productText: EXAMPLE_PRODUCT_TEXT };
+    const chip = EXAMPLE_CHIPS[0];
+    const cat = initialForm();
+    const f: FormState = {
+      ...cat,
+      productText: chip.text,
+    };
     setFormState(f);
-    setTouchedNumbers(true);
+    setScreen(4);
     run(f);
   };
 
@@ -100,7 +148,13 @@ export function App() {
     );
   };
 
-  const currentStep = out && !stale ? 2 : touchedNumbers ? 1 : 0;
+  const displayOut = useMemo(() => {
+    if (!out || !lastInputs) return null;
+    if (whatIf.fxDelta === 0 && whatIf.discountPct === 0) return out;
+    return simulate(applyWhatIf(lastInputs, whatIf));
+  }, [out, lastInputs, whatIf]);
+
+  const currentStep = out && !stale ? 2 : screen === 0 ? 0 : 1;
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -140,9 +194,9 @@ export function App() {
             className="mb-6 lg:mb-8"
             currentStep={currentStep}
             steps={[
-              { title: t.steps.product },
-              { title: t.steps.numbers },
-              { title: t.steps.verdict },
+              { title: `1/3 · ${t.steps.product}` },
+              { title: `2/3 · ${t.steps.numbers}` },
+              { title: `3/3 · ${t.steps.verdict}` },
             ]}
           />
 
@@ -150,7 +204,7 @@ export function App() {
             {showForm ? (
               <section
                 ref={formRef}
-                className={`scroll-mt-4 ${out && manifest ? "lg:col-span-7" : "lg:col-span-5"}`}
+                className="scroll-mt-4 lg:col-span-7"
                 aria-labelledby="form-heading"
               >
                 <SimulatorForm
@@ -160,12 +214,14 @@ export function App() {
                   lang={lang}
                   errors={errors}
                   onSubmit={onSubmit}
+                  screen={screen}
+                  setScreen={setScreen}
                 />
               </section>
             ) : null}
 
             {!out || !manifest ? (
-              <section className="lg:col-span-7" aria-labelledby="results-heading">
+              <section className="lg:col-span-5" aria-labelledby="results-heading">
                 <h2 id="results-heading" className="sr-only">
                   {t.results.heading}
                 </h2>
@@ -180,7 +236,7 @@ export function App() {
             ) : null}
           </div>
 
-          {out && manifest ? (
+          {out && manifest && displayOut ? (
             <section
               ref={resultsRef}
               className="scroll-mt-4"
@@ -208,7 +264,17 @@ export function App() {
                     {t.stale}
                   </p>
                 ) : null}
-                <Results out={out} manifest={manifest} strings={t} lang={lang} targetPct={form.targetPct} />
+                <Results
+                  out={displayOut}
+                  manifest={manifest}
+                  strings={t}
+                  lang={lang}
+                  targetPct={form.targetPct}
+                  whatIf={whatIf}
+                  onWhatIfChange={setWhatIf}
+                  portLabel={routeById(form.routeId).label[lang].split(" (")[0]}
+                  runId={simCount}
+                />
               </div>
             </section>
           ) : null}

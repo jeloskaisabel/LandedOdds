@@ -8,7 +8,9 @@ import { CostManifest } from "@/components/blocks/simulator/CostManifest";
 import { Drivers } from "@/components/blocks/simulator/Drivers";
 import { NaiveVsReal } from "@/components/blocks/simulator/NaiveVsReal";
 import { OutcomeHistogram } from "@/components/blocks/simulator/OutcomeHistogram";
+import { Journey } from "@/components/blocks/simulator/Journey";
 import { VerdictCard } from "@/components/blocks/simulator/VerdictCard";
+import { WhatIfCard, type WhatIf } from "@/components/blocks/simulator/WhatIf";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /**
@@ -22,18 +24,31 @@ export function Results({
   strings,
   lang,
   targetPct,
+  whatIf,
+  onWhatIfChange,
+  portLabel,
+  runId,
 }: {
   out: SimOutputs;
   manifest: Manifest;
   strings: Strings;
   lang: Lang;
   targetPct: number;
+  whatIf: WhatIf;
+  onWhatIfChange: (w: WhatIf) => void;
+  portLabel: string;
+  /** Changes once per simulation so the journey plays again. */
+  runId: number;
 }) {
   const r = strings.results;
 
   return (
     <div className="flex flex-col gap-6">
+      <Journey key={runId} manifest={manifest} portLabel={portLabel} strings={strings} lang={lang} />
+
       <VerdictCard out={out} strings={strings} lang={lang} targetPct={targetPct} />
+
+      <WhatIfCard value={whatIf} onChange={onWhatIfChange} strings={strings} lang={lang} />
 
       <NaiveVsReal
         naivePct={out.naiveMarginPct}
