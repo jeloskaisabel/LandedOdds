@@ -2,7 +2,8 @@
 
 Proyecto: LandedOdds — simulador de rentabilidad y riesgo para importadores en Bolivia.
 Lee `SPEC.md` antes de cualquier cambio. Es la fuente de verdad del alcance.
-Sigue `PLAN.md` en orden (hitos M1 a M7). Usa `/next` para avanzar un ítem a la vez.
+Sigue `PLAN.md` en orden (M1–M3, D, M4–M7). `/next` completa un hito entero, lo verifica, hace commit y push.
+Decisiones visuales: `DESIGN.md`. Evidencia de Nexus para los jueces: `docs/NEXUS-USAGE.md` (llénala al cerrar cada hito).
 
 ## Contexto
 - Buildathon Fireworks Ultra-fast (track Indie, open weights). Cierre: domingo 20 dic 2026, 8:59 PM PT.
@@ -23,10 +24,32 @@ Sigue `PLAN.md` en orden (hitos M1 a M7). Usa `/next` para avanzar un ítem a la
 - `npm test` — tests del motor
 - `npm run measure` — corre `scripts/naive-vs-real.ts`
 
+## Mapa del código
+- `src/engine/` — `landedCost.ts`, `simulate.ts` (Monte Carlo, semilla 42, Spearman), `rng.ts`, `types.ts`. Único lugar donde se calculan números.
+- `src/data/` — acceso tipado a `data/*.json`.
+- `src/ui/` — componentes; `format.ts` (formato Bs/$us), `i18n.ts` (todo el texto ES/EN).
+- `api/` — funciones de Vercel que llaman a Fireworks (`classify`, `explain`).
+- `scripts/naive-vs-real.ts` — medición para el README.
+
+## Ciclo de verificación (siempre)
+1. Lee los archivos que vas a tocar y sus tests.
+2. Cambia lo mínimo.
+3. `npx tsc --noEmit` · `npm test` · `npm run build`. Si tocaste UI, míralo en el navegador (Playwright MCP).
+4. Commit pequeño y `git push`.
+
+## Herramientas (MCP en `.mcp.json`; aprobarlas al abrir Claude Code)
+- `playwright` — abrir la app, hacer clic, capturas a 375/1280 px.
+- `shadcn` — buscar e instalar componentes de shadcn/ui.
+- `context7` — documentación actualizada de librerías (Tailwind v4, shadcn, Recharts 3, Vercel). Úsala antes de adivinar una API.
+- Skill `frontend-design` (plugin instalado) — úsala en todo trabajo visual.
+
 ## Equipo de subagentes (`.claude/agents/`)
 - `product-manager`: alcance, prioridades, criterios de aceptación. Corta todo lo que no sirva al demo.
 - `ux-researcher`: flujo, textos, pruebas con personas simuladas del contexto boliviano.
-- `frontend-developer`: UI en React, gráficos, accesibilidad básica.
+- `frontend-developer`: React, estado, formularios, rutas `/api`.
+- `ui-designer`: sistema visual, Tailwind + shadcn, gráficos, movimiento (sigue `DESIGN.md`).
+- `ai-engineer`: llamadas a Fireworks, prompts, esquemas JSON, latencia, guardia de cifras.
+- `storyteller`: README, resumen de 180 caracteres, nota de Nexus, guion del video.
 - `qa-expert`: tests del motor, pruebas de punta a punta en el navegador, revisión antes de cada entrega.
 
 ## Comandos de Claude Code (`.claude/commands/`)
@@ -34,6 +57,7 @@ Sigue `PLAN.md` en orden (hitos M1 a M7). Usa `/next` para avanzar un ítem a la
 - `/check` — tipos, tests, build y búsqueda de claves filtradas
 - `/demo-check` — recorre el flujo del demo como un juez
 - `/persona-test` — prueba con personas simuladas (Doña Rosa, Marco)
+- `/design-review` — capturas a 375/1280 px contra `DESIGN.md`
 - `/measure` — corre la medición ingenuo vs real y actualiza el README
 - `/ship` — revisión final antes de hacer público el repo
 

@@ -1,7 +1,10 @@
 # PLAN — LandedOdds (deadline: Mon Dec 21, 00:59 Bolivia = Sun Dec 20, 8:59 PM PT)
 
 Work top to bottom. Each milestone ends with a commit. Do not start the next one until the current one passes its check.
-Run `/next` in Claude Code to pick up the first unchecked item.
+Run `/next` in Claude Code to finish the first unfinished milestone (all its items), verify, commit and push.
+After each milestone, add a row to docs/NEXUS-USAGE.md with the output of `nexus claude usage`.
+
+Time plan (Bolivia, Sun Dec 20): design 13:45–15:15 · M4 15:15–16:45 · M5 16:45–17:30 · M6 17:30–18:15 · M7 18:15–22:30 · buffer to 00:59.
 
 ## M1 — Scaffold (target: 30 min)
 - [x] Vite + React + TypeScript app, vitest, Recharts, tsx for scripts
@@ -22,10 +25,22 @@ Run `/next` in Claude Code to pick up the first unchecked item.
 - [x] Spanish by default, English toggle if time allows
 - Check: run the `/demo-check` command
 
-## M4 — Open models via Fireworks (target: 1.5 h)
+## D — Design pass (target: 90 min) — agents: ui-designer (+ frontend-design skill), ux-researcher for copy
+- [ ] Migrate UI to Tailwind v4 + shadcn/ui + shadcn charts + lucide-react (no other libraries)
+- [ ] Hero + "Probar con un ejemplo" + 3-step progress (Producto → Números → Veredicto), two columns on desktop
+- [ ] Verdict card: "Ganas en X de cada 10 escenarios" + 10 container icons + label (Vale la pena / Riesgoso / No conviene)
+- [ ] "Lo que creías vs lo que realmente ganas" bars (naive vs real p50) and cost waterfall to La Paz
+- [ ] Histogram with loss/profit zones, tornado drivers with plain sentences, placeholder card for the AI report
+- [ ] Count-up and reveal motion, prefers-reduced-motion respected
+- Check: `/design-review` (Playwright screenshots at 375 and 1280 px vs DESIGN.md); `npm test` and `npm run build` green
+
+## M4 — Open models via Fireworks (target: 1.5 h) — agent: ai-engineer
 - [ ] `api/classify.ts` (glm-5p3-flash, JSON schema) prefills category + GA range + question if unsure
 - [ ] `api/explain.ts` (DeepSeek V4.1 Flash Ultra-fast, fallback glm-5p3-flash) writes the plain-Spanish report from engine JSON only
 - [ ] UI shows model name + response time in ms
+- [ ] Number-fidelity guard with a unit test (fabricated number → retry → engine-only template)
+- [ ] App still completes the flow with the API down (manual category + template report)
+- [ ] docs/ai-examples.md with 3 real request/response pairs (no key)
 - Check: key never in `dist/` (`grep -r fw_ dist/` empty); report contains no number that is not in the engine JSON
 
 ## M5 — Deploy (target: 45 min)
@@ -37,8 +52,13 @@ Run `/next` in Claude Code to pick up the first unchecked item.
 - [ ] Replace ≥5 illustrative products with real prices (sources in JSON)
 - Check: `npm run measure` prints the table; numbers copied to README
 
-## M7 — Submission (target: 2 h)
+## M7 — Submission (target: 4 h incl. video) — agent: storyteller, then qa-expert `/ship`
 - [ ] README: overview, screenshot, how it works, measured number, how Nexus was used, limits
 - [ ] Nexus usage screenshot (redacted) + `nexus claude usage` summary
 - [ ] Video (live voice) per docs/GUIA-ENTREGA.md
 - [ ] Repo public, HackerSquad form submitted
+
+## After submission (do not start before)
+- Persona tests with real importers (WhatsApp questions from ux-researcher)
+- Tariff lookup by NANDINA code
+- Saved scenarios / PDF export for advisors
