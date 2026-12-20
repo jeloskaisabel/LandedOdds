@@ -4,7 +4,7 @@ Work top to bottom. Each milestone ends with a commit. Do not start the next one
 Run `/next` in Claude Code to finish the first unfinished milestone (all its items), verify, commit and push.
 `/next` pulls first and adds the docs/NEXUS-USAGE.md row itself.
 
-Time plan (Bolivia, Sun Dec 20, updated 17:05): V, L done · I 17:05–17:50 · D3 17:50–19:00 · M4 19:00–19:45 (text paste + explain; screenshot paste only if time) · M5 deploy 19:45–20:15 · M6 skipped (3 worked examples instead) · M7 20:15–23:30 (README, video, form) · buffer to 00:59. If I is not done by 17:50, ship with the demo fixtures.
+Time plan (Bolivia, Sun Dec 20, updated 17:55): P polish 18:00–18:45 · M5 deploy 18:45–19:15 · M7 19:15–23:30. Older plan: (updated 17:05): V, L done · I 17:05–17:50 · D3 17:50–19:00 · M4 19:00–19:45 (text paste + explain; screenshot paste only if time) · M5 deploy 19:45–20:15 · M6 skipped (3 worked examples instead) · M7 20:15–23:30 (README, video, form) · buffer to 00:59. If I is not done by 17:50, ship with the demo fixtures.
 Hard rule: if M4 is not working by 19:45, ship with the engine-only report and move on.
 
 ## M1 — Scaffold (target: 30 min)
@@ -97,6 +97,17 @@ Why: the 3-step stepper + 5 sub-questions with a "Siguiente" inside each step fe
 - [x] docs/ai-examples.md with 3 real request/response pairs (no key)
 - Check: key never in `dist/` (`grep -r fw_ dist/` empty); report contains no number that is not in the engine JSON
 - Done: `api/classify.ts` (text + screenshot + URL 5 s fetch + offline parser), `api/explain.ts` (DeepSeek Ultra-fast → glm fallback → template, guard with retry), UI "Analizar con IA"/"Subir captura" and report card with model + ms, offline fallbacks everywhere, `docs/ai-examples.md` (offline-path captures; live Fireworks pairs pending a key).
+
+## P — Polish before deploy (target: 45 min, from the 17:55 browser review) — agents: frontend-developer, ai-engineer, ux-researcher
+- [ ] **Honest headline when the 0 % expires before arrival.** If arrival > validUntil, the big verdict (split-flap, stamp, "Te conviene") uses the "si vence" case (DS 5646 rate) — today it shows the "si se renueva" case (9/10, 13,6 %) while the law says it expires (7/10, 4,8 %). Show the renewal as the alternative line: "Si el Gobierno lo renueva: 9 de cada 10".
+- [ ] **Sentence first.** Left column order: product box (collapses to one line "Audífonos TWS · de Alibaba · cambiar" once a product is chosen) → the editable sentence → warnings. Category cards and "¿Nuevo o usado?" move into "Ajustar supuestos"; show the category as a chip in the sentence area ("Electrónica · arancel 0 % → 15 %"), set by the AI or the example.
+- [ ] **No duplicates.** The cost list appears twice (bento + "El detalle" tab). Keep the bento one; the tabs keep only "Cómo te puede ir", "Lo que más pesa", "Consejo", "Detalle avanzado".
+- [ ] "Cambiar el producto te pasa de 10 a 9 de cada 10" appears right after loading an example: show the "qué cambió" line only after the user edits a chip.
+- [ ] Legal notes in the UI language: the DS 5518 note shows in English inside the Spanish UI; add ES/EN text for every note in data/*.json used by the UI.
+- [ ] **Number guard too strict:** DeepSeek Ultra-fast failed twice because it rounds (13,6 % vs 0.13627). Send the report JSON with values already rounded as the UI shows them (and dates, DS numbers, 10 000), and accept a token if it equals an allowed value rounded to 0–2 decimals. Re-run live: explain must answer with the Ultra-fast model in < 2 s without retries. Update docs/ai-examples.md.
+- [ ] **Real Alibaba data:** with the server on 3002 (keys loaded), run one live search "tws earbuds" and save it as docs/demo/alibaba-earbuds.json (replaces the illustrative fixture). Confirm the FX chip shows the live BCB rate (it did: 11,74) and does not truncate to "Dólar…" while loading.
+- [ ] Screenshot reading takes ~14 s (kimi-k3): show a progress line "Leyendo tu captura… (unos 15 s)" with a skeleton; in the video use pasted text.
+- Check: tsc/tests/build; /demo-check with the main example; screenshot 1280 + 375.
 
 ## M5 — Deploy (target: 45 min)
 - [ ] Vercel project, `FIREWORKS_API_KEY` env var, public URL works in incognito
