@@ -4,7 +4,7 @@ Work top to bottom. Each milestone ends with a commit. Do not start the next one
 Run `/next` in Claude Code to finish the first unfinished milestone (all its items), verify, commit and push.
 After each milestone, add a row to docs/NEXUS-USAGE.md with the output of `nexus claude usage`.
 
-Time plan (Bolivia, Sun Dec 20): D design 14:30–16:00 · M4 16:00–17:30 · M5 17:30–18:15 · M6 18:15–19:00 · M7 19:00–23:00 (README 19–20, video 20–22, form 22–23) · buffer to 00:59.
+Time plan (Bolivia, Sun Dec 20): D done 14:30 · D2 15:30–16:30 · M4 16:30–17:45 · M5 17:45–18:30 · M6 18:30–19:00 (light) · M7 19:00–23:00 (README 19–20, video 20–22, form 22–23) · buffer to 00:59.
 Hard rule: if M4 is not working by 18:00, ship with the engine-only report and move on.
 
 ## M1 — Scaffold (target: 30 min)
@@ -35,6 +35,16 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - [x] Histogram with loss/profit zones, tornado drivers with plain sentences, placeholder card for the AI report
 - [x] Split-flap hero number, stamp drop-in and manifest reveal, prefers-reduced-motion respected
 - Check: `/design-review` (Playwright screenshots at 375 and 1280 px vs DESIGN.md); `npm test` and `npm run build` green; Better Design review-screen-structure PASS
+
+## D2 — Guided flow instead of a big form (target: 60 min) — agents: ux-researcher (copy), ui-designer, frontend-developer
+- [ ] Step 1 "¿Qué quieres traer?": one text box + 4 example chips; category as icon cards (not a dropdown). M4 will auto-pick it.
+- [ ] Step 2 "Tus números": only 3 required questions, one per screen, big inputs: units, price per unit in China ($us), price you would sell at (Bs). Optional 4th: units sold per month (slider with a default).
+- [ ] Uncertainty is automatic: FOB ±10 %, sale price −20 %/+10 %, freight/FX/duty from category and data/fx.json. One line explains it: "Probamos 10.000 escenarios con variaciones realistas".
+- [ ] "Ajustes avanzados (para asesores)" collapsed: all min/probable/max ranges, freight, transport to La Paz, FX, contraband, target margin, duty.
+- [ ] Results: verdict + "Lo que creías vs lo que ganas" visible; manifest, histogram and drivers behind "Ver el detalle" tabs.
+- [ ] What-if sliders under the verdict ("¿Y si el dólar sube?", "¿Y si vendes más barato?") that re-run the engine live.
+- [ ] Back/next, Enter advances, progress shows 1/3·2/3·3/3; the example button still jumps straight to the verdict.
+- Check: a new user reaches a verdict answering ≤4 questions; `/persona-test` with Doña Rosa; tsc, tests, build green.
 
 ## M4 — Open models via Fireworks (target: 1.5 h) — agent: ai-engineer
 - [ ] `api/classify.ts` (glm-5p3-flash, JSON schema) prefills category + GA range + question if unsure
