@@ -49,6 +49,10 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - Done 15:47 (before the 16:45 cut): journey animation kept. Note: route delay risk now widens inland transport, so the earbuds example reads 3/10 instead of 5/10.
 - Check: a new user reaches a verdict answering ≤4 questions; `/persona-test` with Doña Rosa; tsc, tests, build green.
 
+## V — Voice pass (target: 20 min, right after D2) — agent: ux-researcher
+- [ ] Apply docs/VOICE.md: rewrite src/ui/i18n.ts (ES and EN) with the glossary and the rewrite table; technical terms only in "Detalle avanzado"; AI report prompt follows the voice section.
+- Check: no FOB/CIF/GA/landed/mediana/escenario/ρ on the main flow (`grep` the rendered main screens via Playwright); `/persona-test` Doña Rosa understands every screen.
+
 ## L — Legal and money checks (target: 60 min) — agents: frontend-developer, ux-researcher; engine change needs tests
 - [ ] "¿Se puede importar?" check before simulating, from data/legal.json: new vs used (used clothing → blocked with the rule and source), prior authorization notice (SENASAG/AGEMED, marked "confirma"), ICE products out of scope.
 - [ ] **Engine: 2026 tariff law (with tests).** Effective GA = max(0, base − 5 pp) (DS 5646, until 2027-12-31). GA base = FOB + 10 % of freight + 10 % of insurance (DS 5646); IVA stays 14.94 % on CIF + GA (assumption, configurable). Temporary 0 % benefits (DS 5518/5516) override until their validUntil.
