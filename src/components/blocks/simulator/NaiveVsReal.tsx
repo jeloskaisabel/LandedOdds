@@ -5,20 +5,17 @@ import type { Lang, Strings } from "@/ui/i18n";
 /**
  * "What you thought vs what you actually make": two big bars side by side,
  * naive margin against the real median, with the gap in points highlighted.
- * This is the product's key number.
+ * This is the product's key number. The p10/p90 range lives in the advanced
+ * detail tab.
  */
 export function NaiveVsReal({
   naivePct,
   realP50,
-  realP10,
-  realP90,
   strings,
   lang,
 }: {
   naivePct: number;
   realP50: number;
-  realP10: number;
-  realP90: number;
   strings: Strings;
   lang: Lang;
 }) {
@@ -64,7 +61,7 @@ export function NaiveVsReal({
           realWidth,
           realP50,
           realP50 >= 0 ? "bg-success" : "bg-destructive",
-          `p10 ${pct(realP10, lang)} · p90 ${pct(realP90, lang)}`,
+          t.realNote,
         )}
         <p className="flex items-center gap-2 border-t border-border pt-3 text-sm text-foreground">
           <span className="font-mono font-semibold tabular-nums text-primary-text">

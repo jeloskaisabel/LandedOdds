@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Pencil } from "lucide-react";
 
 import { Steps } from "@/components/ui/steps";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -34,12 +35,25 @@ export function App() {
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [stale, setStale] = useState(false);
   const [touchedNumbers, setTouchedNumbers] = useState(false);
+  const [showForm, setShowForm] = useState(true);
+  const [simCount, setSimCount] = useState(0);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLElement>(null);
   const t = strings[lang];
 
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+
+  // After a successful simulation the form folds away and the full-width
+  // verdict takes its place: bring it into view.
+  useEffect(() => {
+    if (simCount === 0) return;
+    const id = requestAnimationFrame(() =>
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [simCount]);
 
   const setForm = (f: FormState) => {
     setFormState(f);
@@ -59,6 +73,8 @@ export function App() {
     if (codes.length === 0) {
       setOut(simulate(inputs));
       setManifest(buildManifest(f));
+      setShowForm(false);
+      setSimCount((c) => c + 1);
     } else {
       setOut(null);
       setManifest(null);
@@ -66,24 +82,22 @@ export function App() {
     return codes.length === 0;
   };
 
-  const scrollToResults = () => {
-    // On mobile the verdict follows the form: bring it into view.
-    if (window.innerWidth < 1024) {
-      requestAnimationFrame(() =>
-        resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      );
-    }
-  };
-
   const onSubmit = () => {
-    if (run(form)) scrollToResults();
+    run(form);
   };
 
   const tryExample = () => {
     const f = { ...initialForm(), productText: EXAMPLE_PRODUCT_TEXT };
     setFormState(f);
     setTouchedNumbers(true);
-    if (run(f)) scrollToResults();
+    run(f);
+  };
+
+  const openForm = () => {
+    setShowForm(true);
+    requestAnimationFrame(() =>
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
   };
 
   const currentStep = out && !stale ? 2 : touchedNumbers ? 1 : 0;
@@ -133,40 +147,28 @@ export function App() {
           />
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <section className="lg:col-span-5" aria-labelledby="form-heading">
-              <SimulatorForm
-                form={form}
-                setForm={setForm}
-                strings={t}
-                lang={lang}
-                errors={errors}
-                onSubmit={onSubmit}
-              />
-            </section>
+            {showForm ? (
+              <section
+                ref={formRef}
+                className={`scroll-mt-4 ${out && manifest ? "lg:col-span-7" : "lg:col-span-5"}`}
+                aria-labelledby="form-heading"
+              >
+                <SimulatorForm
+                  form={form}
+                  setForm={setForm}
+                  strings={t}
+                  lang={lang}
+                  errors={errors}
+                  onSubmit={onSubmit}
+                />
+              </section>
+            ) : null}
 
-            <section
-              ref={resultsRef}
-              className="scroll-mt-4 lg:col-span-7"
-              aria-labelledby="results-heading"
-            >
-              <h2 id="results-heading" className="sr-only">
-                {t.results.heading}
-              </h2>
-              {out && manifest ? (
-                <div
-                  aria-live="polite"
-                  className={`results-pane flex flex-col gap-4 transition-opacity duration-200 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1 ${
-                    stale ? "opacity-60" : ""
-                  }`}
-                >
-                  {stale ? (
-                    <p className="rounded-[var(--radius-md)] bg-(--mark) px-3 py-2 text-sm text-(--mark-foreground)">
-                      {t.stale}
-                    </p>
-                  ) : null}
-                  <Results out={out} manifest={manifest} strings={t} lang={lang} targetPct={form.targetPct} />
-                </div>
-              ) : (
+            {!out || !manifest ? (
+              <section className="lg:col-span-7" aria-labelledby="results-heading">
+                <h2 id="results-heading" className="sr-only">
+                  {t.results.heading}
+                </h2>
                 <Card className="border-dashed">
                   <CardContent className="py-10 text-center">
                     <p className="mx-auto max-w-sm text-sm text-muted-foreground">
@@ -174,9 +176,42 @@ export function App() {
                     </p>
                   </CardContent>
                 </Card>
-              )}
-            </section>
+              </section>
+            ) : null}
           </div>
+
+          {out && manifest ? (
+            <section
+              ref={resultsRef}
+              className="scroll-mt-4"
+              aria-labelledby="results-heading"
+            >
+              <div
+                aria-live="polite"
+                className={`flex flex-col gap-4 transition-opacity duration-200 ${
+                  stale ? "opacity-60" : ""
+                }`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <h2 id="results-heading" className="font-mono text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    {t.results.heading}
+                  </h2>
+                  {!showForm ? (
+                    <Button variant="outline" size="sm" onClick={openForm}>
+                      <Pencil className="size-3.5" aria-hidden />
+                      {t.editNumbers}
+                    </Button>
+                  ) : null}
+                </div>
+                {stale ? (
+                  <p className="rounded-[var(--radius-md)] bg-(--mark) px-3 py-2 text-sm text-(--mark-foreground)">
+                    {t.stale}
+                  </p>
+                ) : null}
+                <Results out={out} manifest={manifest} strings={t} lang={lang} targetPct={form.targetPct} />
+              </div>
+            </section>
+          ) : null}
         </main>
 
         <footer className="border-t border-border">

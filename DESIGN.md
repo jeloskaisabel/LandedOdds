@@ -7,14 +7,16 @@ Someone who has never imported understands in 3 seconds whether it is worth it. 
 
 ## Structure
 1. **Hero**: "LandedOdds" + tagline "Know if your import will pay off before you wire the money" (ES: "Sabe si tu importación va a rendir antes de transferir la plata") + primary button "Probar con un ejemplo" (prefills the bluetooth earbuds and simulates right away).
-2. **3-step flow with a progress bar**: Producto → Números → Veredicto. Desktop ≥1024 px: form on the left (5/12), sticky verdict on the right (7/12). Mobile: stacked, verdict after simulating with an automatic scroll.
-3. **Verdict card (the star)**: split-flap number "7 / 10" + "Ganas en 7 de cada 10 escenarios"; 10 container glyphs colored win/loss; stamp DESPACHABLE (≥70%), REVISAR (40–69%), RETENER (<40%) with its plain meaning below ("Vale la pena" / "Riesgoso" / "No conviene"). Below: payback as "Recuperas tu inversión en ~N meses" or "Recuperas la inversión en X de cada 10 escenarios".
-4. **"What you thought vs what you actually make"**: two big bars side by side (naive margin vs real margin p50) with the gap in points highlighted. This is our key number.
-5. **Cost manifest + waterfall**: numbered manifest lines FOB → freight → insurance → GA → IVA → fees → transport to La Paz = landed cost in Bolivia, next to the sale price. Each step carries a one-line explanation in a tooltip.
-6. **Histogram of outcomes**: loss zone red, profit zone green, line at 0, direct labels ("pierdes" / "ganas"), no legend.
-7. **What drives your result**: horizontal tornado bars with plain sentences ("Si el dólar sube a 13, tu margen baja N puntos").
-8. **AI report**: card with a badge "⚡ 380 ms · DeepSeek Ultra-fast"; text in short sentences; "Copiar para WhatsApp" button.
-9. **Footer**: limits in one line + link to the README.
+2. **3-step flow with a progress bar**: Producto → Números → Veredicto. Before simulating: form on the left (5/12) and the empty prompt on the right (7/12) on desktop; stacked on mobile. After simulating, the form folds away (an "Editar números" button reopens it above the result) and **the result takes the full width**: verdict card first, then the naive-vs-real bars, then the detail tabs. No internal scroll pane; the page scrolls, and a successful simulation brings the verdict into view.
+3. **Verdict card (the star)**: split-flap number "7 / 10" + "Ganas en 7 de cada 10 escenarios"; 10 container glyphs colored win/loss; stamp DESPACHABLE (≥70%), REVISAR (40–69%), RETENER (<40%) with its plain meaning below ("Vale la pena" / "Riesgoso" / "No conviene"). On desktop the card is two columns: left the number, sentence and glyphs; right the payback line ("Recuperas tu inversión en ~N meses" / "Recuperas la inversión en X de cada 10 escenarios") and the probability tiles.
+4. **"What you thought vs what you actually make"**: two big full-width bars (naive margin vs real margin median) with the gap in points highlighted. This is our key number and stays in the main view. Only the median appears here; p10/p90 live in the advanced detail tab.
+5. **Detail tabs** below the key number (Radix tabs, horizontally scrollable on phones):
+   - **Cost manifest + waterfall**: numbered manifest lines FOB → freight → insurance → GA → IVA → fees → transport to La Paz = landed cost in Bolivia, next to the sale price. Each step carries a one-line explanation in a tooltip. The waterfall shows the amount in $us above every bar (scrolls horizontally on phones).
+   - **Histogram of outcomes**: loss zone red, profit zone green, line at 0, direct labels ("pierdes" / "ganas"), no legend.
+   - **What drives your result**: horizontal tornado bars with plain sentences ("Cuando el precio de venta sube, tu margen sube"). No ρ values and no "Spearman" in this view.
+   - **AI report**: card with a badge "⚡ 380 ms · DeepSeek Ultra-fast"; text in short sentences; "Copiar para WhatsApp" button.
+   - **Detalle avanzado**: the technical readings kept out of the main view — real margin p10/p50/p90, payback p10/p50/p90, Spearman's ρ per driver — each with a plain-language explanation of what the number means.
+6. **Footer**: limits in one line + link to the README.
 
 ## Visual direction: "Manifest"
 Personality from the product itself, not from folklore or a generic SaaS kit. LandedOdds is about cargo, customs and odds, so the interface borrows the language of **shipping manifests, customs declarations and departure boards**, rendered with modern restraint.

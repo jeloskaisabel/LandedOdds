@@ -32,7 +32,7 @@ function ContainerGlyph({ win, i }: { win: boolean; i: number }) {
   return (
     <svg
       viewBox="0 0 24 16"
-      className={`h-6 w-8 ${win ? "text-success" : "text-destructive"}`}
+      className={`h-auto w-full ${win ? "text-success" : "text-destructive"}`}
       aria-hidden
       focusable="false"
     >
@@ -101,58 +101,62 @@ export function VerdictCard({
     <Card className="relative overflow-visible border-border bg-card pt-6">
       <Stamp label={t.stamps[tone]} tone={tone} />
 
-      <CardContent className="flex flex-col gap-5">
-        <div>
-          <SplitFlapText
-            text={`${wins}/10`}
-            className="font-mono font-bold leading-none tracking-tight"
-            cellClassName="rounded-[var(--radius-sm)] bg-primary text-primary-foreground px-1.5 py-0.5 text-[2.75rem] leading-none lg:text-[4.5rem] mx-0.5 first:ml-0 tabular-nums"
-          />
-          <p className="mt-3 text-base font-medium text-foreground">
-            {fill(t.winSentence, { n: wins })}
-          </p>
-          <p className={`mt-1 text-sm font-semibold ${toneText[tone]}`}>
-            {t.meanings[tone]}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-1.5" aria-hidden>
-          {Array.from({ length: 10 }, (_, i) => (
-            <ContainerGlyph key={i} win={i < wins} i={i} />
-          ))}
-        </div>
-
-        <div className="flex items-start gap-2 border-t border-border pt-4">
-          <CalendarCheck2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-          <p className="text-sm text-foreground">
-            {payback === null
-              ? t.paybackNever
-              : fill(t.payback, { n: months(payback, lang) })}
-            {out.paybackNeverPct > 0 ? (
-              <span className="text-muted-foreground"> · {fill(t.neverPct, { pct: pct(out.paybackNeverPct, lang, 0) })}</span>
-            ) : null}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex items-start gap-2 rounded-[var(--radius-md)] bg-(--field) p-3">
-            <TrendingDown className="mt-0.5 size-4 shrink-0 text-destructive-text" aria-hidden />
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">{t.probLoss}</p>
-              <p className="font-mono text-lg font-medium tabular-nums text-destructive-text">
-                {pct(out.probLoss, lang, 0)}
-              </p>
-            </div>
+      <CardContent className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
+        <div className="flex flex-col gap-5">
+          <div>
+            <SplitFlapText
+              text={`${wins}/10`}
+              className="font-mono font-bold leading-none tracking-tight"
+              cellClassName="rounded-[var(--radius-sm)] bg-primary text-primary-foreground px-1.5 py-0.5 text-[2.75rem] leading-none lg:text-[4.5rem] mx-0.5 first:ml-0 tabular-nums"
+            />
+            <p className="mt-3 text-base font-medium text-foreground">
+              {fill(t.winSentence, { n: wins })}
+            </p>
+            <p className={`mt-1 text-sm font-semibold ${toneText[tone]}`}>
+              {t.meanings[tone]}
+            </p>
           </div>
-          <div className="flex items-start gap-2 rounded-[var(--radius-md)] bg-(--field) p-3">
-            <Target className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">
-                {fill(t.probTarget, { target: num(targetPct, lang, 0) })}
-              </p>
-              <p className="font-mono text-lg font-medium tabular-nums text-foreground">
-                {pct(out.probTarget, lang, 0)}
-              </p>
+
+          <div className="grid w-full max-w-[22rem] grid-cols-10 gap-1 sm:gap-1.5" aria-hidden>
+            {Array.from({ length: 10 }, (_, i) => (
+              <ContainerGlyph key={i} win={i < wins} i={i} />
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-4 lg:border-l lg:border-border lg:pl-10">
+          <div className="flex items-start gap-2 border-t border-border pt-4 lg:border-t-0 lg:pt-0">
+            <CalendarCheck2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <p className="text-sm text-foreground">
+              {payback === null
+                ? t.paybackNever
+                : fill(t.payback, { n: months(payback, lang) })}
+              {out.paybackNeverPct > 0 ? (
+                <span className="text-muted-foreground"> · {fill(t.neverPct, { pct: pct(out.paybackNeverPct, lang, 0) })}</span>
+              ) : null}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex items-start gap-2 rounded-[var(--radius-md)] bg-(--field) p-3">
+              <TrendingDown className="mt-0.5 size-4 shrink-0 text-destructive-text" aria-hidden />
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">{t.probLoss}</p>
+                <p className="font-mono text-lg font-medium tabular-nums text-destructive-text">
+                  {pct(out.probLoss, lang, 0)}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2 rounded-[var(--radius-md)] bg-(--field) p-3">
+              <Target className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">
+                  {fill(t.probTarget, { target: num(targetPct, lang, 0) })}
+                </p>
+                <p className="font-mono text-lg font-medium tabular-nums text-foreground">
+                  {pct(out.probTarget, lang, 0)}
+                </p>
+              </div>
             </div>
           </div>
         </div>

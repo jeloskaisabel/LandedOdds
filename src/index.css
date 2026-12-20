@@ -483,26 +483,6 @@
   padding-bottom: 1px;
 }
 
-/* The results pane scrolls inside the page: no platform scrollbar, and its
- * edges fade where content is hidden instead of cutting on a hard line. */
-.results-pane {
-  scrollbar-width: none;
-}
-.results-pane::-webkit-scrollbar {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .results-pane {
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0,
-      #000 0.75rem,
-      #000 calc(100% - 1.5rem),
-      transparent 100%
-    );
-  }
-}
-
 /* iOS Safari zooms into any field under 16px: keep inputs at 1rem on phones. */
 @media (max-width: 639px) {
   input,

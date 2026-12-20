@@ -1,12 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SimOutputs } from "@/engine";
-import { num } from "@/ui/format";
 import type { Lang, Strings } from "@/ui/i18n";
 
 /**
  * What drives the result: horizontal tornado bars with one plain sentence
- * per driver. The direction comes from the sign of the engine's Spearman
- * correlation; no number is invented here.
+ * per driver. The direction and bar length come from the engine's Spearman
+ * correlation; the ρ values themselves live in the advanced detail tab.
  */
 export function Drivers({
   out,
@@ -50,20 +49,11 @@ export function Drivers({
                       </>
                     )}
                   </p>
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="h-2.5 flex-1 rounded-full bg-(--field) shadow-(--field-edge)"
-                      role="presentation"
-                    >
-                      <div
-                        className="h-full rounded-full bg-foreground/75"
-                        style={{ width }}
-                      />
-                    </div>
-                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                      ρ {d.spearman >= 0 ? "+" : ""}
-                      {num(d.spearman, lang, 2)}
-                    </span>
+                  <div
+                    className="h-2.5 w-full rounded-full bg-(--field) shadow-(--field-edge)"
+                    role="presentation"
+                  >
+                    <div className="h-full rounded-full bg-foreground/75" style={{ width }} />
                   </div>
                 </li>
               );
