@@ -2,6 +2,7 @@ import {
   Bar,
   BarChart,
   Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -98,9 +99,14 @@ export function CostManifest({
           · {bs(manifest.perUnitBs, lang)} {t.perUnit}
         </p>
 
-        <div role="img" aria-label={t.heading}>
-          <ResponsiveContainer width="100%" height={170}>
-            <BarChart data={waterfall} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
+        <div
+          role="img"
+          aria-label={t.heading}
+          className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:overflow-visible sm:px-0"
+        >
+          <div className="min-w-[460px] sm:min-w-0">
+          <ResponsiveContainer width="100%" height={190}>
+            <BarChart data={waterfall} margin={{ top: 22, right: 4, bottom: 0, left: 4 }}>
               <XAxis
                 dataKey="name"
                 tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
@@ -128,6 +134,30 @@ export function CostManifest({
               />
               <Bar dataKey="base" stackId="w" fill="transparent" isAnimationActive={false} />
               <Bar dataKey="value" stackId="w" isAnimationActive={!reduced} animationDuration={400}>
+                <LabelList
+                  dataKey="value"
+                  position="top"
+                  content={(props) => {
+                    const { x, y, width, value } = props as {
+                      x?: number;
+                      y?: number;
+                      width?: number;
+                      value?: number;
+                    };
+                    if (typeof value !== "number" || x === undefined || y === undefined) return null;
+                    return (
+                      <text
+                        x={x + (width ?? 0) / 2}
+                        y={y - 5}
+                        textAnchor="middle"
+                        className="font-mono text-[9px] tabular-nums sm:text-[10px]"
+                        style={{ fill: "var(--foreground)" }}
+                      >
+                        {usd(value, lang).replace(" ", "\u00A0")}
+                      </text>
+                    );
+                  }}
+                />
                 {waterfall.map((_d, i) => (
                   <Cell
                     key={i}
@@ -138,6 +168,7 @@ export function CostManifest({
               </Bar>
             </BarChart>
           </ResponsiveContainer>
+          </div>
         </div>
 
         <p className="border-t border-border pt-3 text-sm text-muted-foreground">
