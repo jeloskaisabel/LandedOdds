@@ -37,15 +37,16 @@ Hard rule: if M4 is not working by 18:00, ship with the engine-only report and m
 - Check: `/design-review` (Playwright screenshots at 375 and 1280 px vs DESIGN.md); `npm test` and `npm run build` green; Better Design review-screen-structure PASS
 
 ## D2 — Guided flow instead of a big form (target: 60 min) — agents: ux-researcher (copy), ui-designer, frontend-developer
-- [ ] Step 1 "¿Qué quieres traer?": one text box + 4 example chips; category as icon cards (not a dropdown). M4 will auto-pick it.
-- [ ] Step 2 "Tus números": only 3 required questions, one per screen, big inputs: units, price per unit in China ($us), price you would sell at (Bs). Optional 4th: units sold per month (slider with a default).
-- [ ] Uncertainty is automatic: FOB ±10 %, sale price −20 %/+10 %, freight/FX/duty from category and data/fx.json. One line explains it: "Probamos 10.000 escenarios con variaciones realistas".
-- [ ] "Ajustes avanzados (para asesores)" collapsed: all min/probable/max ranges, freight, transport to La Paz, FX, contraband, target margin, duty.
+- [x] Step 1 "¿Qué quieres traer?": one text box + 4 example chips; category as icon cards (not a dropdown). M4 will auto-pick it.
+- [x] Step 2 "Tus números": only 3 required questions, one per screen, big inputs: units, price per unit in China ($us), price you would sell at (Bs). Optional 4th: units sold per month (slider with a default).
+- [x] Uncertainty is automatic: FOB ±10 %, sale price −20 %/+10 %, freight/FX/duty from category and data/fx.json. One line explains it: "Probamos 10.000 escenarios con variaciones realistas".
+- [x] "Ajustes avanzados (para asesores)" collapsed: all min/probable/max ranges, freight, transport to La Paz, FX, contraband, target margin, duty.
 - [x] Results: verdict + "Lo que creías vs lo que ganas" visible; manifest, histogram and drivers behind "Ver el detalle" tabs (full-width verdict, no internal scroll, "Detalle avanzado" tab hides ρ/p10/p90/Spearman, $us above waterfall bars)
-- [ ] What-if sliders under the verdict ("¿Y si el dólar sube?", "¿Y si vendes más barato?") that re-run the engine live.
-- [ ] Route chips in step 2: "¿Por dónde llega?" Arica (default) · Ilo/Matarani · Iquique, from data/routes.json. The route scales transport to La Paz and adds a delay-risk range shown in plain words ("Si hay bloqueos, cada día extra cuesta"). Keep the engine pure: route → inputs mapping lives in src/data, delay cost enters as part of internalTransportUsd range unless qty is a container (then demurrage per day). Mark as assumptions in the UI and Limits.
-- [ ] Journey animation from DESIGN.md (container travels the selected route while simulating; costs stamp at checkpoints). CUT FIRST if D2 runs past 16:45.
-- [ ] Back/next, Enter advances, progress shows 1/3·2/3·3/3; the example button still jumps straight to the verdict.
+- [x] What-if sliders under the verdict ("¿Y si el dólar sube?", "¿Y si vendes más barato?") that re-run the engine live.
+- [x] Route chips in step 2: "¿Por dónde llega?" Arica (default) · Ilo/Matarani · Iquique, from data/routes.json. The route scales transport to La Paz and adds a delay-risk range shown in plain words ("Si hay bloqueos, cada día extra cuesta"). Keep the engine pure: route → inputs mapping lives in src/data, delay cost enters as part of internalTransportUsd range unless qty is a container (then demurrage per day). Mark as assumptions in the UI and Limits.
+- [x] Journey animation from DESIGN.md (container travels the selected route while simulating; costs stamp at checkpoints). CUT FIRST if D2 runs past 16:45.
+- [x] Back/next, Enter advances, progress shows 1/3·2/3·3/3; the example button still jumps straight to the verdict.
+- Done 15:47 (before the 16:45 cut): journey animation kept. Note: route delay risk now widens inland transport, so the earbuds example reads 3/10 instead of 5/10.
 - Check: a new user reaches a verdict answering ≤4 questions; `/persona-test` with Doña Rosa; tsc, tests, build green.
 
 ## M4 — Open models via Fireworks (target: 1.5 h) — agent: ai-engineer
