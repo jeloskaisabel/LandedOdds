@@ -52,7 +52,7 @@ Reglas:
     ```
     curl https://api.fireworks.ai/inference/v1/chat/completions -H "Authorization: Bearer $FIREWORKS_API_KEY" -H "Content-Type: application/json" -d '{"model":"accounts/fireworks/models/glm-5p3-flash","messages":[{"role":"user","content":"Hola"}]}'
     ```
-  - Verificar los IDs en https://fireworks.ai/models antes de usarlos (docs revisadas el 20 dic 2026).
+  - Verificar los IDs en https://fireworks.ai/models antes de usarlos (docs revisadas el 20 dic 2026). Nexus lista además `deepseek-v4p1-flash-1214-ultrafast` y `glm-5p3-flash-ultrafast`: si la API acepta esas versiones, usar la más nueva. Dejar el ID en una constante configurable.
   1. `classify`: descripción → `{categoria, gaRango, confianza, preguntaSiFalta}` en JSON.
   2. `explain`: resultados del motor (JSON) → reporte en español de 150–250 palabras + checklist de 5 puntos.
 
