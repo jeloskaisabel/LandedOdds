@@ -13,6 +13,7 @@ Setup: Claude Code connected with `nexus claude` (provider Fireworks, model `aut
 | D2 Guided flow | Guided questions, route picker, journey animation, what-if sliders, verdict view | Auto (open models only) | session 220a57eb: 142 calls | $3.61 | Largest milestone: full UX rework of results |
 | V Voice | Plain-language ES/EN copy from docs/VOICE.md; Playwright jargon scan of rendered flow | Auto (open models only) | session 5f1a9658: 30 calls | $0.036 | Cheapest milestone thanks to cache |
 | M4 AI | classify + explain via Fireworks API | | | | |
+| I Live data | FX + Alibaba endpoints, fallbacks, header FX chip, Alibaba cards | deepseek-v4p1-flash-1214-ultrafast (24%), kimi-k3p1-pro-ultrafast (76%) | session 790a1264: 86 calls | $0.4869 | Two subagents (ai-engineer, frontend-developer); Playwright checked fallback FX chip and 5 search cards |
 | M5 Deploy | | | | | |
 | M6 Measure | | | | | |
 
