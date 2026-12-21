@@ -150,12 +150,12 @@ References: Wise (calculator at the entry point, result next to the input, fee l
 
 ## M7 — Submission (target: 4 h incl. video) — agent: storyteller, then qa-expert `/ship`
 - [x] README: overview, screenshot, how it works, measured number, how Nexus was used, limits
-- [ ] Nexus usage screenshot (redacted) + `nexus claude usage` summary
-  - Partial: textual summary is in `docs/NEXUS-USAGE.md`; redacted terminal screenshot still needs to be attached.
+- [x] Nexus usage screenshot (redacted) + `nexus claude usage` summary
+  - Added `docs/nexus-usage.png` (redacted real output) and linked it from `docs/NEXUS-USAGE.md`.
 - [ ] Video (live voice) per docs/GUIA-ENTREGA.md
   - Pending: requires live voice recording by the presenter.
 - [ ] Repo public, HackerSquad form submitted
-  - Pending: external repository visibility and submission form action.
+  - Pending: repository is still private on GitHub (`gh repo view` reports PRIVATE); making it public and submitting the HackerSquad form require an explicit external action by the owner.
 
 ## After submission (do not start before)
 - Alibaba keyword search with price tiers and MOQ via SearchAPI.io `engine=alibaba_search` (needs an account/key); 1688 and AliExpress via third-party APIs

@@ -2,6 +2,10 @@
 
 Evidence log for judges. Fill one row per milestone right after finishing it (run `nexus claude usage` and copy the main models and turns).
 
+![Redacted nexus claude usage output](nexus-usage.png)
+
+_Redacted capture of the real `nexus claude usage` output for session `790a1264`; no keys, emails or sensitive paths are shown._
+
 Setup: Claude Code connected with `nexus claude` (provider Fireworks, model `auto`; Sonnet and subagent slots pinned to `auto`). Open-weights-only category: no Anthropic/OpenAI models used for building.
 
 | Milestone | What was built | Models Auto chose (from `nexus claude usage`) | Turns | Est. cost | Notes (ultra-fast moments, subagents used) |
