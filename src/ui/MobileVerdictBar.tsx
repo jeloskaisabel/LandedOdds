@@ -1,8 +1,23 @@
+import type { VerdictTone } from "../engine";
 import { fill, type Strings } from "./i18n";
 import { prefersReducedMotion } from "./motion";
 
-/** Mobile 375 px sticky bottom bar: verdict summary + jump to the detail section. */
-export function MobileVerdictBar({ wins, strings }: { wins: number; strings: Strings }) {
+const toneBg: Record<VerdictTone, string> = {
+  ok: "bg-success text-success-foreground",
+  risky: "bg-warning text-warning-foreground",
+  no: "bg-destructive text-destructive-foreground",
+};
+
+/** Mobile 375 px sticky bottom bar: verdict summary in the verdict colour + jump to the detail section. */
+export function MobileVerdictBar({
+  wins,
+  tone,
+  strings,
+}: {
+  wins: number;
+  tone: VerdictTone;
+  strings: Strings;
+}) {
   const jump = () => {
     const el = document.getElementById("detail");
     el?.scrollIntoView({
@@ -15,7 +30,7 @@ export function MobileVerdictBar({ wins, strings }: { wins: number; strings: Str
       <button
         type="button"
         onClick={jump}
-        className="flex w-full items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className={`flex w-full items-center justify-center gap-1.5 rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${toneBg[tone]}`}
       >
         {fill(strings.results.mobileBar, { n: wins })}
       </button>

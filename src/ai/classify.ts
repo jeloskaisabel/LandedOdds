@@ -7,6 +7,12 @@ export interface ClassifyResult {
   fobUsd: { min: number; max: number };
   moq: number;
   unitsSuggested: number;
+  /** Sale price per unit in Bs the user wrote in their own text ("a 100 bs"), or null. */
+  salePriceBs: number | null;
+  /** Order quantity the user wrote ("500 mochilas"), or null. */
+  units: number | null;
+  /** Money the user wrote they can invest ("con $us 1.000"), or null. */
+  capitalUsd: number | null;
   confidence: number;
   question: string | null;
   gaRange: [number, number] | null;
@@ -48,10 +54,24 @@ export function classifyJsonSchema() {
       },
       moq: { type: "integer" },
       unitsSuggested: { type: "integer" },
+      salePriceBs: { type: ["number", "null"] },
+      units: { type: ["integer", "null"] },
+      capitalUsd: { type: ["number", "null"] },
       confidence: { type: "number" },
       question: { type: ["string", "null"] },
     },
-    required: ["productName", "category", "fobUsd", "moq", "unitsSuggested", "confidence", "question"],
+    required: [
+      "productName",
+      "category",
+      "fobUsd",
+      "moq",
+      "unitsSuggested",
+      "salePriceBs",
+      "units",
+      "capitalUsd",
+      "confidence",
+      "question",
+    ],
   };
 }
 
@@ -62,9 +82,12 @@ Return JSON only, matching the schema:
 - fobUsd: supplier price per unit range in USD from the listing's price tiers.
 - moq: minimum order quantity in units (1 if not stated).
 - unitsSuggested: a sensible first order for a beginner (between MOQ and 500).
+- salePriceBs: ONLY if the user's own text says at what price they would sell each unit in Bolivia, in bolivianos (e.g. "venderlas a 100 bs" → 100; "a Bs 45 cada una" → 45). Otherwise null.
+- units: ONLY if the user's own text says how many units they want to bring (e.g. "500 mochilas" → 500; "200 unidades" → 200). Otherwise null.
+- capitalUsd: ONLY if the user's own text says how much money they can invest, in dollars (e.g. "con $us 1.000" → 1000; "tengo 4000 dólares" → 4000). Otherwise null.
 - confidence: 0 to 1.
-- question: one short question in Spanish if something important is missing (e.g. price or units), else null.
-Never invent prices that are not in the listing.`;
+- question: one short question in Spanish ONLY if a required number is truly missing (supplier price or units), else null. Never ask for the sale price if salePriceBs is set.
+Never invent prices that are not in the listing or in the user's text.`;
 
 const KEYWORDS: Array<[string, RegExp]> = [
   ["electronics_small", /aud[ií]fonos?|earbuds?|auricular|bluetooth|reloj|watch|cargador|charger|parlante|speaker|c[aá]mara|camera|tablet|laptop|celular|phone|funda|case|power bank/i],
@@ -95,6 +118,47 @@ export function parseMoqFromText(text: string): number {
   if (!m) return 0;
   const n = Number(m[1].replace(/[.,]/g, ""));
   return Number.isFinite(n) ? Math.floor(n) : 0;
+}
+
+/** "1.000" / "1,000" / "100" / "2,30" → number. */
+function parseLooseNumber(raw: string): number | null {
+  const s = raw.trim();
+  if (!s) return null;
+  const clean = /^\d{1,3}([.,]\d{3})+$/.test(s) ? s.replace(/[.,]/g, "") : s.replace(",", ".");
+  const n = Number(clean);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Sale price in Bs written by the user ("venderlas a 100 bs", "a Bs 45 c/u"), or null. */
+export function parseSalePriceBs(text: string): number | null {
+  const m =
+    text.match(/(\d[\d.,]*)\s*(?:bs\.?|bolivianos)\b/i) ??
+    text.match(/(?:bs\.?|bolivianos)\s*(\d[\d.,]*)/i);
+  if (!m) return null;
+  const n = parseLooseNumber(m[1]);
+  return n !== null && n > 0 ? n : null;
+}
+
+/** Order quantity written by the user ("500 mochilas", "200 unidades", "traer 300"), or null. */
+export function parseUnitsFromText(text: string): number | null {
+  const m =
+    text.match(/(\d[\d.,]*)\s*(?:unidades|unidad|units?|piezas|pzas?\.?|pcs|u\.)\b/i) ??
+    text.match(/(?:traer|comprar|importar|quiero|necesito|pedir)\s+(\d[\d.,]*)\s+[a-záéíóúüñ]/i);
+  if (!m) return null;
+  const n = parseLooseNumber(m[1]);
+  return n !== null && n >= 1 ? Math.floor(n) : null;
+}
+
+/** Investment capital in USD written by the user ("con $us 1.000", "tengo 4000 dólares"), or null. */
+export function parseCapitalUsdFromText(text: string): number | null {
+  const m = text.match(
+    /(tengo|capital(?:\s+de)?|invierto|invertir(?:\s+en)?|presupuesto(?:\s+de)?|con)\s*:?\s*(us\$|\$us|usd|\$)?\s*(\d[\d.,]*)\s*(us\$|\$us|usd|d[oó]lares|dollars)?/i,
+  );
+  if (!m) return null;
+  // A bare "con 30" is not capital: "con" needs a currency marker next to it.
+  if (/^con$/i.test(m[1]) && !m[2] && !m[4]) return null;
+  const n = parseLooseNumber(m[3]);
+  return n !== null && n > 0 ? n : null;
 }
 
 function guessCategory(text: string): string {
@@ -134,13 +198,19 @@ export function parseListingOffline(text: string): ClassifyResult {
   const moq = parseMoqFromText(text) || 1;
   const category = guessCategory(text) || "electronics_small";
   const cat = categoryById(category);
-  const unitsSuggested = Math.min(500, Math.max(moq, 200));
+  const unitsFromText = parseUnitsFromText(text);
+  const salePriceBs = parseSalePriceBs(text);
+  const capitalUsd = parseCapitalUsdFromText(text);
+  const unitsSuggested = unitsFromText ?? Math.min(500, Math.max(moq, 200));
   return {
     productName,
     category,
     fobUsd: tier ?? { min: 0, max: 0 },
     moq,
     unitsSuggested,
+    salePriceBs,
+    units: unitsFromText,
+    capitalUsd,
     confidence: tier ? 0.45 : 0.15,
     question: tier ? null : "No encontré el precio en el anuncio. ¿Cuánto cuesta cada unidad?",
     gaRange: cat ? cat.gaRange : null,
@@ -167,12 +237,21 @@ export function sanitizeClassify(
       ? { min: Math.min(min, max), max: Math.max(min, max) }
       : { min: 0, max: 0 };
   const num = (v: unknown, d: number) => (Number.isFinite(Number(v)) ? Number(v) : d);
+  const optPos = (v: unknown): number | null => {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const units = optPos(r.units);
   return {
     productName: String(r.productName ?? "").slice(0, 80),
     category,
     fobUsd,
     moq: Math.max(1, Math.round(num(r.moq, 1))),
     unitsSuggested: Math.max(1, Math.round(num(r.unitsSuggested, 200))),
+    salePriceBs: optPos(r.salePriceBs),
+    units: units === null ? null : Math.max(1, Math.round(units)),
+    capitalUsd: optPos(r.capitalUsd),
     confidence: Math.min(1, Math.max(0, num(r.confidence, 0.5))),
     question: typeof r.question === "string" && r.question.trim() ? r.question.trim() : null,
     gaRange: cat ? cat.gaRange : null,

@@ -1,6 +1,10 @@
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { verdictTone } from "../engine";
 import { DetailTabs } from "./DetailTabs";
+import { EXAMPLE_ORDER } from "./examples";
+import { fill } from "./i18n";
 import { Header } from "./Header";
 import { winsOfTen } from "./live";
 import { MobileVerdictBar } from "./MobileVerdictBar";
@@ -48,12 +52,13 @@ export function App() {
               <h2 id="results-heading" className="sr-only">
                 {b.t.results.heading}
               </h2>
-              {b.out && b.manifest ? (
+              {b.out && b.manifest && b.report ? (
                 <Results
                   out={b.out}
                   altOut={b.altOut}
                   manifest={b.manifest}
                   plan={b.activePlan}
+                  report={b.report}
                   strings={b.t}
                   lang={b.lang}
                   targetPct={b.activeForm.targetPct}
@@ -66,6 +71,41 @@ export function App() {
                   fobSource={b.activeForm.fobSource}
                   fxLabel={b.fxLabel}
                 />
+              ) : !b.hasProduct ? (
+                <Card className="border-dashed">
+                  <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
+                    <p className="mx-auto max-w-sm text-sm text-muted-foreground">
+                      {b.form.productText.trim()
+                        ? b.t.results.analyzeFirst
+                        : b.t.results.firstScreen}
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {EXAMPLE_ORDER.map((key) => (
+                        <Button
+                          key={key}
+                          type="button"
+                          variant={key === "earbuds" ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => b.onExample(key)}
+                        >
+                          {b.t.examples[key]}
+                        </Button>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : b.saleMissing ? (
+                <Card className="border-dashed">
+                  <CardContent className="py-10 text-center">
+                    <p className="mx-auto max-w-sm text-sm font-medium text-foreground">
+                      {fill(b.t.results.saleNeededLong, {
+                        product:
+                          b.form.productShort.trim().toLowerCase() ||
+                          b.form.productText.slice(0, 40),
+                      })}
+                    </p>
+                  </CardContent>
+                </Card>
               ) : (
                 <Card className="border-dashed">
                   <CardContent className="py-10 text-center">
@@ -86,12 +126,7 @@ export function App() {
               >
                 {b.t.results.detailHeading}
               </h2>
-              <DetailTabs
-                out={b.out}
-                report={b.report}
-                strings={b.t}
-                lang={b.lang}
-              />
+              <DetailTabs out={b.out} strings={b.t} lang={b.lang} />
             </section>
           ) : null}
         </main>
@@ -110,7 +145,13 @@ export function App() {
           </div>
         </footer>
 
-        {b.out ? <MobileVerdictBar wins={winsOfTen(b.out)} strings={b.t} /> : null}
+        {b.out ? (
+          <MobileVerdictBar
+            wins={winsOfTen(b.out)}
+            tone={verdictTone(winsOfTen(b.out), b.out.realMargin.p50)}
+            strings={b.t}
+          />
+        ) : null}
       </div>
     </TooltipProvider>
   );

@@ -5,6 +5,7 @@ import {
   courierEligible,
   generalRegimeGaRate,
   maxUnitsForCapital,
+  verdictTone,
   shippingModeForFob,
 } from "./checks.js";
 import { landedCost } from "./landedCost.js";
@@ -71,6 +72,18 @@ describe("capital → max units", () => {
     expect(maxUnitsForCapital(0, 45.5)).toBe(0);
     expect(maxUnitsForCapital(1000, 0)).toBe(0);
     expect(maxUnitsForCapital(Number.NaN, 10)).toBe(0);
+  });
+});
+
+describe("verdict words match the numbers", () => {
+  it("8+ of 10 only says Te conviene with typical margin ≥ 15 %", () => {
+    expect(verdictTone(8, 0.15)).toBe("ok");
+    expect(verdictTone(10, 0.3)).toBe("ok");
+    expect(verdictTone(8, 0.149)).toBe("risky");
+    expect(verdictTone(7, 0.3)).toBe("risky");
+    expect(verdictTone(5, 0.02)).toBe("risky");
+    expect(verdictTone(4, 0.3)).toBe("no");
+    expect(verdictTone(0, -0.5)).toBe("no");
   });
 });
 

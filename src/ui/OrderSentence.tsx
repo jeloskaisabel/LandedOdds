@@ -46,7 +46,11 @@ export function OrderSentence({
   const [categoryOpen, setCategoryOpen] = useState(false);
   const cat = categoryById(form.categoryId) ?? CATEGORIES[0];
   const maxUnits = affordableUnits(form, plan);
-  const noun = (strings.categoryNouns as Record<string, string>)[form.categoryId] ?? "";
+  const shortName = form.productShort.trim();
+  const noun = shortName
+    ? shortName.charAt(0).toLowerCase() + shortName.slice(1)
+    : ((strings.categoryNouns as Record<string, string>)[form.categoryId] ?? "");
+  const saleMissing = form.saleMode <= 0;
   const routeText = shortRouteLabel(form.routeId, lang);
   const categoryName =
     (strings.categoryShort as Record<string, string>)[form.categoryId] ??
@@ -161,16 +165,17 @@ export function OrderSentence({
           <span>{s.afterRoute} </span>
           <ScrubChip
             value={form.saleMode}
-            display={saleText}
+            display={saleMissing ? strings.results.saleNeeded : saleText}
             step={1}
             min={0}
             decimals={0}
-            ariaLabel={fill(s.ariaSale, { v: saleText })}
+            missing={saleMissing}
+            ariaLabel={saleMissing ? s.ariaSaleMissing : fill(s.ariaSale, { v: saleText })}
             onValueChange={setSale}
             onScrubStart={onScrubStart}
             onScrubEnd={onScrubEnd}
           />
-          <span> {s.afterSale} </span>
+          <span> {saleMissing ? s.afterSaleMissing : s.afterSale} </span>
           <ScrubChip
             value={form.capitalUsd}
             display={capitalText}

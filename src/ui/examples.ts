@@ -95,11 +95,13 @@ export function exampleForm(base: FormState, key: ExampleKey): FormState {
     ...f,
     productText: spec.productText,
     productShort: spec.productShort,
+    productReady: true,
     units: spec.units,
     capitalUsd: spec.capitalUsd,
     moq: spec.moq,
     unitsPerMonth: spec.unitsPerMonth,
     fobSource: spec.fobSource,
+    saleFromText: false,
     condition: "new",
     shippingMode: "auto",
   };

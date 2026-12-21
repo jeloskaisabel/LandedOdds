@@ -41,7 +41,7 @@ export function SentenceWarnings({
   return (
     <div className="flex flex-col gap-2.5">
       <p className="font-mono text-[0.6875rem] leading-relaxed text-muted-foreground">
-        {fill(t.sentence.sources, {
+        {fill(form.saleFromText ? t.sentence.sourcesSale : t.sentence.sources, {
           fob: t.sources[form.fobSource],
           duty,
           fx: fxLabel,

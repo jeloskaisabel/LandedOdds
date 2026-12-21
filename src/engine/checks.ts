@@ -27,6 +27,20 @@ export function maxUnitsForCapital(capitalUsd: number, landedUsdPerUnit: number)
   return Math.floor(capitalUsd / landedUsdPerUnit + 1e-9);
 }
 
+export type VerdictTone = "ok" | "risky" | "no";
+
+/**
+ * Verdict words must match the numbers:
+ * ≤ 4 of 10 win → "no" (Así no te conviene);
+ * ≥ 8 of 10 win AND typical real margin ≥ 15 % → "ok" (Te conviene);
+ * everything else (5–7 of 10, or margin < 15 %) → "risky" (Es arriesgado).
+ */
+export function verdictTone(winsOfTen: number, realMarginP50: number): VerdictTone {
+  if (winsOfTen <= 4) return "no";
+  if (winsOfTen >= 8 && realMarginP50 >= 0.15) return "ok";
+  return "risky";
+}
+
 /** Courier rule: FOB ≤ maxFobUsd AND total weight ≤ maxKg → express courier, no despachante. */
 export function courierEligible(
   fobUsd: number,

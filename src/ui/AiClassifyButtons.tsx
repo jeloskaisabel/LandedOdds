@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { categoryById } from "../data";
 import { parseListingOffline, type ClassifyResult } from "../ai/classify";
-import { applyCategory, type FormState } from "./form";
+import { applyCategory, withAutoSale, type FormState } from "./form";
 import { fill, type Strings } from "./i18n";
 import type { LastEdit } from "./live";
 
@@ -44,17 +44,28 @@ export function AiClassifyButtons({
     const nextCat = r.category ? categoryById(r.category) : undefined;
     let f = nextCat ? applyCategory(form, nextCat) : form;
     const mid = r.fobUsd.min > 0 ? round2((r.fobUsd.min + r.fobUsd.max) / 2) : f.fobMode;
+    const units = r.units ?? (r.unitsSuggested || f.units);
     f = {
       ...f,
       productText: r.productName || f.productText,
       productShort: r.productName || f.productShort,
-      units: r.unitsSuggested || f.units,
+      productReady: true,
+      units,
       moq: r.moq || f.moq,
       fobMin: r.fobUsd.min > 0 ? r.fobUsd.min : f.fobMin,
       fobMode: mid,
       fobMax: r.fobUsd.max > 0 ? r.fobUsd.max : f.fobMax,
       fobSource: r.fobUsd.min > 0 ? "alibaba" : f.fobSource,
     };
+    // Sale price from the user's own text ("a 100 bs") → use it. If the text
+    // does not say it, leave the chip empty: no verdict until the user fills it.
+    if (r.salePriceBs !== null && r.salePriceBs !== undefined && r.salePriceBs > 0) {
+      f = { ...withAutoSale(f, r.salePriceBs), saleFromText: true };
+    } else {
+      f = { ...f, saleMode: 0, saleMin: 0, saleMax: 0, saleFromText: false };
+    }
+    // No capital in the text → assume FOB total × 2 (marked as an assumption).
+    f = { ...f, capitalUsd: r.capitalUsd ?? Math.round(units * f.fobMode * 2) };
     onFormChange(f, null);
     setAi({
       state: "done",

@@ -181,6 +181,7 @@ const es = {
     afterFob: "c/u, por",
     afterRoute: ", y los vendo a",
     afterSale: "c/u. Tengo",
+    afterSaleMissing: "Tengo",
     afterCapital: "para invertir.",
     routeOptions: "¿Por dónde llega?",
     routeClose: "Cerrar",
@@ -191,6 +192,9 @@ const es = {
     ariaRoute: "Ruta de llegada: {v}. Usa las flechas para cambiar o Enter para ver las opciones.",
     hint: "Arrastra los números o usa las flechas. Enter para escribir.",
     sources: "Precio en China: {fob} · Arancel: {duty} · Dólar: {fx}",
+    sourcesSale: "Precio en China: {fob} · Precio de venta: de tu texto · Arancel: {duty} · Dólar: {fx}",
+    ariaSaleMissing:
+      "Falta el precio de venta. Toca para escribir a cuánto lo venderías en La Paz.",
     shippingLine: "Cómo llega tu pedido: {mode}",
     categoryChip: "{category} · arancel {benefit} % → {rate} %",
     categoryChipPlain: "{category} · arancel {rate} %",
@@ -228,6 +232,11 @@ const es = {
   results: {
     heading: "Resultado",
     empty: "Ajusta el producto o los números: el veredicto se actualiza aquí.",
+    firstScreen: "Escribe qué quieres traer o prueba un ejemplo.",
+    analyzeFirst:
+      "Toca «Analizar con IA» o elige una tarjeta de Alibaba para ver el veredicto.",
+    saleNeeded: "¿A cuánto lo venderías en La Paz?",
+    saleNeededLong: "Para darte un veredicto, dinos a cuánto venderías {product} en La Paz.",
     winSentence: "Ganas plata en {n} de cada 10 casos",
     stamps: { ok: "DESPACHABLE", risky: "REVISAR", no: "RETENER" },
     meanings: { ok: "Te conviene", risky: "Es arriesgado", no: "Así no te conviene" },
@@ -327,6 +336,8 @@ const es = {
     ai: {
       heading: "Lo que te diría un asesor",
       badge: "Reporte IA",
+      badgeFireworks: "IA de Fireworks · {s} s",
+      badgeTemplate: "Plantilla del motor · {s} s",
       note: "Solo usa los números del motor.",
       copy: "Copiar para mandar por WhatsApp",
       loading: "Escribiendo el reporte…",
@@ -599,6 +610,7 @@ const en: Strings = {
     afterFob: "each, via",
     afterRoute: ", and sell them at",
     afterSale: "each. I have",
+    afterSaleMissing: "I have",
     afterCapital: "to invest.",
     routeOptions: "Where does it arrive?",
     routeClose: "Close",
@@ -609,6 +621,9 @@ const en: Strings = {
     ariaRoute: "Arrival route: {v}. Use arrows to change or Enter for options.",
     hint: "Drag the numbers or use the arrows. Enter to type.",
     sources: "Price in China: {fob} · Duty: {duty} · Dollar: {fx}",
+    sourcesSale: "Price in China: {fob} · Sale price: from your text · Duty: {duty} · Dollar: {fx}",
+    ariaSaleMissing:
+      "Sale price missing. Tap to type how much you would sell it for in La Paz.",
     shippingLine: "How your order arrives: {mode}",
     categoryChip: "{category} · duty {benefit}% → {rate}%",
     categoryChipPlain: "{category} · duty {rate}%",
@@ -646,6 +661,10 @@ const en: Strings = {
   results: {
     heading: "Result",
     empty: "Adjust the product or the numbers: the verdict updates here.",
+    firstScreen: "Type what you want to bring in or try an example.",
+    analyzeFirst: "Tap \"Analyze with AI\" or pick an Alibaba card to see the verdict.",
+    saleNeeded: "How much would you sell it for in La Paz?",
+    saleNeededLong: "To give you a verdict, tell us how much you would sell {product} for in La Paz.",
     winSentence: "You make money in {n} of every 10 cases",
     stamps: { ok: "DESPACHABLE", risky: "REVISAR", no: "RETENER" },
     meanings: { ok: "It's worth it", risky: "It's risky", no: "It's not worth it" },
@@ -745,6 +764,8 @@ const en: Strings = {
     ai: {
       heading: "What an advisor would tell you",
       badge: "AI report",
+      badgeFireworks: "Fireworks AI · {s} s",
+      badgeTemplate: "Engine template · {s} s",
       note: "Uses engine numbers only.",
       copy: "Copy to send on WhatsApp",
       loading: "Writing the report…",

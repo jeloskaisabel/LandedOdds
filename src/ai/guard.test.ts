@@ -89,15 +89,18 @@ describe("number-fidelity guard", () => {
     expect(p.paybackMonths).toEqual({ p10: 3.2, p50: 3.9, p90: null });
     expect(p.scenarios).toBe(10000);
     expect(p.paybackNeverOfTen).toBe(2);
-    expect(p.arrivalIso).toBe("2027-01-29");
-    expect(p.benefitValidUntil).toBe("2026-12-31");
+    // Dates go to the model readable ("29 de enero de 2027"), never ISO.
+    expect(p.arrivalDate).toBe("29 de enero de 2027");
+    expect(p.benefitValidUntilDate).toBe("31 de diciembre de 2026");
+    expect(p.arrivalIso).toBeUndefined();
     expect(p.gaDecree).toBe("DS 5518");
     const user = explainMessages(r)[1].content;
     expect(user).toContain('"p50":13.6');
     expect(user).not.toContain("0.13627");
+    expect(user).toContain("29 de enero de 2027");
     expect(
       fabricatedNumbers(
-        "Tu carga llega el 2027-01-29 y el arancel 0 % vence el 2026-12-31 según el DS 5518. Si vence, ganas en 7 de cada 10 casos.",
+        "Tu carga llega el 29 de enero de 2027 y el arancel 0 % vence el 31 de diciembre de 2026 según el DS 5518. Si vence, ganas en 7 de cada 10 casos.",
         [r, p],
       ),
     ).toEqual([]);
@@ -230,6 +233,36 @@ describe("classify", () => {
     expect(r.unitsSuggested).toBeGreaterThanOrEqual(r.moq);
     expect(r.source).toBe("offline");
     expect(r.gaRange).toEqual([0.1, 0.2]); // from data/categories.json
+  });
+
+  it("reads sale price, units and capital from the user's own text", () => {
+    const r = parseListingOffline(
+      "quiero traer 500 mochilas escolares de china a 4 dolares cada una y venderlas a 100 bs con $us 2.500 para invertir",
+    );
+    expect(r.salePriceBs).toBe(100);
+    expect(r.units).toBe(500);
+    expect(r.capitalUsd).toBe(2500);
+    // A plain Alibaba listing has none of the user's own numbers.
+    const listing = parseListingOffline(readFileSync("docs/demo/earbuds.txt", "utf8"));
+    expect(listing.salePriceBs).toBeNull();
+    expect(listing.capitalUsd).toBeNull();
+  });
+
+  it("sanitize keeps the three optional fields and treats 0/missing as null", () => {
+    const r = sanitizeClassify(
+      { productName: "Mochilas", category: "apparel", fobUsd: { min: 4, max: 4 }, moq: 10, unitsSuggested: 200, salePriceBs: 100, units: 500, capitalUsd: 2500, confidence: 0.9, question: null },
+      { model: "m", ms: 1 },
+    );
+    expect(r?.salePriceBs).toBe(100);
+    expect(r?.units).toBe(500);
+    expect(r?.capitalUsd).toBe(2500);
+    const empty = sanitizeClassify(
+      { productName: "X", category: "apparel", fobUsd: { min: 4, max: 4 }, moq: 1, unitsSuggested: 100, salePriceBs: 0, units: null, capitalUsd: null, confidence: 0.9, question: null },
+      { model: "m", ms: 1 },
+    );
+    expect(empty?.salePriceBs).toBeNull();
+    expect(empty?.units).toBeNull();
+    expect(empty?.capitalUsd).toBeNull();
   });
 
   it("sanitize rejects an invented category and takes GA from the data file", () => {

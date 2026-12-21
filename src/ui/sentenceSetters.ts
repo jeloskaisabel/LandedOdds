@@ -29,7 +29,7 @@ export function makeSentenceSetters(form: FormState, onFormChange: ChangeForm, l
     },
     setSale(v: number, phase: Phase) {
       onFormChange(
-        withAutoSale(form, Math.max(0, v)),
+        { ...withAutoSale(form, Math.max(0, v)), saleFromText: false },
         { field: "sale", direction: direction(v, form.saleMode), valueLabel: bs(v, lang, 0) },
         phase,
       );

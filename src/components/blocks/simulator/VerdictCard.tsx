@@ -1,7 +1,7 @@
 import { CalendarCheck2, Target, TrendingDown } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
-import type { SimOutputs } from "@/engine";
+import { verdictTone, type SimOutputs, type VerdictTone } from "@/engine";
 import { num } from "@/ui/format";
 import { fill, type Lang, type Strings } from "@/ui/i18n";
 import { paybackSummary } from "@/ui/live";
@@ -9,13 +9,7 @@ import { prefersReducedMotion } from "@/ui/motion";
 
 import { SplitFlapText } from "./SplitFlapText";
 
-type Tone = "ok" | "risky" | "no";
-
-function verdictTone(winShare: number): Tone {
-  if (winShare >= 0.7) return "ok";
-  if (winShare >= 0.4) return "risky";
-  return "no";
-}
+type Tone = VerdictTone;
 
 const toneText = {
   ok: "text-success-text",
@@ -104,7 +98,7 @@ export function VerdictCard({
   const wins = Math.round(winShare * 10);
   const losses = Math.round(out.probLoss * 10);
   const targetWins = Math.round(out.probTarget * 10);
-  const tone = verdictTone(wins / 10);
+  const tone = verdictTone(wins, out.realMargin.p50);
   const payback = paybackSummary(out, lang, strings);
 
   return (
@@ -178,4 +172,3 @@ export function VerdictCard({
   );
 }
 
-export { verdictTone };

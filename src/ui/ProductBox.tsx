@@ -50,11 +50,21 @@ export function ProductBox({
     setTypedQuery(null);
     setEditing(false);
     const range = priceRange(card);
+    const short = card.title.split(/\s*[|｜,–—]\s*/)[0].trim().slice(0, 40) || card.title;
+    const moq = card.minimum_order > 0 ? card.minimum_order : form.moq;
+    // A new product invalidates the old sale price: empty + highlighted, no
+    // verdict until the user says at what price they would sell it here.
     let next: FormState = {
       ...form,
       productText: card.title,
-      productShort: card.title,
-      moq: card.minimum_order > 0 ? card.minimum_order : form.moq,
+      productShort: short,
+      productReady: true,
+      units: Math.max(moq, form.units),
+      moq,
+      saleMin: 0,
+      saleMode: 0,
+      saleMax: 0,
+      saleFromText: false,
     };
     if (range) {
       next = {
@@ -112,6 +122,7 @@ export function ProductBox({
                   ...form,
                   productText: e.target.value,
                   productShort: e.target.value.trim(),
+                  productReady: form.productReady && e.target.value.trim().length > 0,
                   moq: parseMoq(e.target.value),
                 },
                 null,

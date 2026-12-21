@@ -15,6 +15,8 @@ export interface ScrubChipProps {
   onValueChange: (value: number, phase: "scrub" | "commit") => void;
   onScrubStart?: () => void;
   onScrubEnd?: () => void;
+  /** Empty + highlighted chip asking for a missing value (e.g. the sale price). */
+  missing?: boolean;
   className?: string;
 }
 
@@ -49,6 +51,7 @@ export function ScrubChip({
   onValueChange,
   onScrubStart,
   onScrubEnd,
+  missing = false,
   className,
 }: ScrubChipProps) {
   const [editing, setEditing] = useState(false);
@@ -76,7 +79,7 @@ export function ScrubChip({
   };
 
   const startEditing = () => {
-    setDraft(String(value));
+    setDraft(missing ? "" : String(value));
     setEditing(true);
   };
 
@@ -90,6 +93,10 @@ export function ScrubChip({
 
   const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (editing) return;
+    if (missing) {
+      startEditing();
+      return;
+    }
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { startX: e.clientX, startValue: value, moved: false, lastValue: value };
   };
@@ -127,6 +134,13 @@ export function ScrubChip({
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     const mult = e.shiftKey ? 10 : 1;
+    if (missing) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        startEditing();
+      }
+      return;
+    }
     if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
       e.preventDefault();
       commit(value - step * mult);
@@ -146,6 +160,7 @@ export function ScrubChip({
         type="text"
         inputMode="decimal"
         value={draft}
+        placeholder={missing ? "Bs" : undefined}
         aria-label={ariaLabel}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => finishEditing(true)}
@@ -173,9 +188,12 @@ export function ScrubChip({
       onPointerCancel={(e) => endPointer(e, true)}
       onKeyDown={onKeyDown}
       className={cn(
-        "inline-flex cursor-ew-resize touch-none select-none items-center rounded-sm px-0.5 font-mono font-semibold tabular-nums text-foreground",
+        "inline-flex touch-none select-none items-center rounded-sm px-0.5 font-mono font-semibold tabular-nums text-foreground",
         "underline decoration-primary/70 decoration-2 underline-offset-4 transition-colors duration-150 hover:bg-(--mark) hover:decoration-primary",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        missing
+          ? "cursor-pointer bg-(--mark) text-mark-foreground decoration-warning-text underline-offset-4"
+          : "cursor-ew-resize",
         className,
       )}
     >

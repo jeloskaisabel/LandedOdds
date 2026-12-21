@@ -27,6 +27,9 @@ export interface ReportJson {
   benefitExpires?: boolean;
   arrivalIso?: string;
   benefitValidUntil?: string;
+  /** Readable dates for the report text ("31 de diciembre de 2026"), never ISO. */
+  arrivalDate?: string;
+  benefitValidUntilDate?: string;
   shippingMode: string;
   courierOk?: boolean;
   courierCapUsd?: number;
@@ -186,8 +189,10 @@ export function modelReport(r: ReportJson): Record<string, unknown> {
     gaDecree: r.gaDecree,
     benefitActive: r.benefitActive,
     benefitExpires: r.benefitExpires,
-    arrivalIso: r.arrivalIso,
-    benefitValidUntil: r.benefitValidUntil,
+    arrivalDate: r.arrivalDate ?? (r.arrivalIso ? longDate(r.arrivalIso, r.lang) : undefined),
+    benefitValidUntilDate:
+      r.benefitValidUntilDate ??
+      (r.benefitValidUntil ? longDate(r.benefitValidUntil, r.lang) : undefined),
     shippingMode: r.shippingMode,
     courierOk: r.courierOk,
     courierCapUsd: r.courierCapUsd === undefined ? undefined : whole(r.courierCapUsd),
@@ -200,6 +205,17 @@ export function modelReport(r: ReportJson): Record<string, unknown> {
     expiredWinsOfTen: r.expiredWinsOfTen,
     scenarios: 10000,
   };
+}
+
+function longDate(iso: string, lang: "es" | "en"): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));
+  return new Intl.DateTimeFormat(lang === "es" ? "es-BO" : "en-US", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(dt);
 }
 
 /** 4–6 short sentences from the engine JSON only, in the voice of docs/VOICE.md. */
@@ -240,11 +256,13 @@ export function templateReport(r: ReportJson): string {
         : `You get your money back in about ${fmt(payback, 1)} months.`,
   );
 
-  if (r.benefitExpires && r.arrivalIso && r.benefitValidUntil) {
+  if (r.benefitExpires && (r.arrivalDate || r.arrivalIso) && (r.benefitValidUntilDate || r.benefitValidUntil)) {
+    const arrival = r.arrivalDate ?? longDate(r.arrivalIso!, es ? "es" : "en");
+    const until = r.benefitValidUntilDate ?? longDate(r.benefitValidUntil!, es ? "es" : "en");
     sentences.push(
       es
-        ? `Tu carga llega el ${r.arrivalIso}; el arancel 0 % vence el ${r.benefitValidUntil}. Si vence, ganas plata en ${r.expiredWinsOfTen ?? 0} de cada 10 casos.`
-        : `Your cargo arrives on ${r.arrivalIso}; the 0% duty ends on ${r.benefitValidUntil}. If it ends, you make money in ${r.expiredWinsOfTen ?? 0} of every 10 cases.`,
+        ? `Tu carga llega el ${arrival}; el arancel 0 % vence el ${until}. Si vence, ganas plata en ${r.expiredWinsOfTen ?? 0} de cada 10 casos.`
+        : `Your cargo arrives on ${arrival}; the 0% duty ends on ${until}. If it ends, you make money in ${r.expiredWinsOfTen ?? 0} of every 10 cases.`,
     );
   } else if (r.benefitActive && r.gaDecree) {
     sentences.push(
@@ -280,13 +298,13 @@ export function templateReport(r: ReportJson): string {
 
 const VOICE_ES = `Escribe como un amigo que conoce la aduana y te dice la verdad antes de mandar tu plata. Claro, cálido, directo. Tuteo. Frases de máximo 15 palabras.
 Escribe 4 a 6 frases cortas, en este orden: 1) veredicto en palabras simples; 2) lo que más pone en riesgo tu plata; 3) qué revisar antes de pagar (una acción); 4) un límite honesto.
-Reglas de números: el JSON ya trae las cifras redondeadas como se ven en pantalla (porcentajes en %, meses y dólares). Úsalas tal cual aparecen, con el mismo redondeo; no las recalcules, no las sumes y no inventes cifras. Si un número no está en el JSON, no lo escribas. En el JSON, winsOfTen = casos de cada 10 en que ganas y lossesOfTen = casos en que pierdes.
+Reglas de números: el JSON ya trae las cifras redondeadas como se ven en pantalla (porcentajes en %, meses y dólares). Úsalas tal cual aparecen, con el mismo redondeo; no las recalcules, no las sumes y no inventes cifras. Si un número no está en el JSON, no lo escribas. Escribe las fechas tal cual vienen en el JSON (por ejemplo "31 de diciembre de 2026"), nunca en formato ISO. En el JSON, winsOfTen = casos de cada 10 en que ganas y lossesOfTen = casos en que pierdes.
 Usa frecuencias ("5 de cada 10 casos") en vez de porcentajes cuando puedas. Nunca prometas ganancias. No uses FOB, CIF, GA, landed, mediana, escenario ni ρ.
 Responde solo con el texto del reporte, sin título ni viñetas.`;
 
 const VOICE_EN = `Write like a friend who knows customs and tells you the truth before you send your money. Clear, warm, direct. Short sentences (max 15 words).
 Write 4 to 6 short sentences in this order: 1) verdict in plain words; 2) the one thing that most puts your money at risk; 3) what to check before paying (one action); 4) one honest limit.
-Number rules: the JSON already contains figures rounded the way the app shows them (percentages in %, months and dollars). Use them exactly as they appear, with the same rounding; do not recalculate, add or invent figures. If a number is not in the JSON, do not write it. In the JSON, winsOfTen = cases out of 10 where you win and lossesOfTen = cases where you lose.
+Number rules: the JSON already contains figures rounded the way the app shows them (percentages in %, months and dollars). Use them exactly as they appear, with the same rounding; do not recalculate, add or invent figures. If a number is not in the JSON, do not write it. Write dates exactly as they appear in the JSON (for example "December 31, 2026"), never in ISO format. In the JSON, winsOfTen = cases out of 10 where you win and lossesOfTen = cases where you lose.
 Use frequencies ("5 of every 10 cases") instead of percentages when you can. Never promise a profit. No jargon (FOB, CIF, GA, landed, median, scenario, ρ).
 Answer with the report text only, no title or bullets.`;
 

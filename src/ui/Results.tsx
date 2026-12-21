@@ -1,4 +1,6 @@
 import type { SimOutputs } from "../engine";
+import type { ReportJson } from "../ai/guard";
+import { AiReportCard } from "@/components/blocks/simulator/AiReportCard";
 import { Journey } from "@/components/blocks/simulator/Journey";import { NaiveVsReal } from "@/components/blocks/simulator/NaiveVsReal";
 import { VerdictCard } from "@/components/blocks/simulator/VerdictCard";
 import { WhatIfCard, type WhatIf } from "@/components/blocks/simulator/WhatIf";
@@ -20,6 +22,7 @@ export function Results({
   altOut,
   manifest,
   plan,
+  report,
   strings,
   lang,
   targetPct,
@@ -33,6 +36,7 @@ export function Results({
   fxLabel,
 }: {
   out: SimOutputs;
+  report: ReportJson;
   altOut: SimOutputs | null;
   manifest: Manifest;
   plan: Plan;
@@ -74,6 +78,8 @@ export function Results({
         targetPct={targetPct}
         alternative={renewalLine}
       />
+
+      <AiReportCard strings={strings} report={report} lang={lang} />
 
       {change ? (
         <p

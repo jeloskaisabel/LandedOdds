@@ -10,6 +10,8 @@ export interface FormState {
   productText: string;
   /** Short label for the collapsed product line ("Audífonos TWS"). */
   productShort: string;
+  /** True once the user picked an example, an Alibaba card or analyzed with AI. */
+  productReady: boolean;
   categoryId: string;
   routeId: string;
   units: number;
@@ -26,8 +28,11 @@ export interface FormState {
   transportMax: number;
   gaRatePct: number;
   saleMin: number;
+  /** 0 = not given yet (picked from Alibaba or missing from the pasted text): no verdict until filled. */
   saleMode: number;
   saleMax: number;
+  /** Sale price was read from the user's own text ("de tu texto"). */
+  saleFromText: boolean;
   unitsPerMonth: number;
   fxToday: number;
   fxPayMin: number;
@@ -112,6 +117,7 @@ export function initialForm(): FormState {
   const base: FormState = {
     productText: "",
     productShort: "",
+    productReady: false,
     categoryId: cat.id,
     routeId: route.id,
     units: 200,
@@ -127,6 +133,7 @@ export function initialForm(): FormState {
     saleMin: 0,
     saleMode: 80,
     saleMax: 0,
+    saleFromText: false,
     unitsPerMonth: 40,
     fxToday: fxData.official,
     fxPayMin: fxData.suggestedScenario.min,

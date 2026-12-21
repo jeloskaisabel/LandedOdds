@@ -81,8 +81,14 @@ export function useBuilder() {
     );
   }, [form, formPlan, lang]);
 
+  // First screen: no verdict until the user picks an example or analyzes/types
+  // a product. Missing sale price (Alibaba card / text without price): no
+  // verdict until the user fills it.
+  const hasProduct = form.productReady && form.productText.trim().length > 0;
+  const saleMissing = hasProduct && form.saleMode <= 0;
+
   const sim = useMemo(() => {
-    if (errors.length > 0) return null;
+    if (errors.length > 0 || !hasProduct || saleMissing) return null;
     const inputs = applyWhatIf(toSimInputs(activeForm, activePlan), whatIf);
     const n = scrubbing ? 2000 : 10000;
     try {
@@ -97,7 +103,7 @@ export function useBuilder() {
     } catch {
       return null;
     }
-  }, [activeForm, activePlan, whatIf, scrubbing, errors.length]);
+  }, [activeForm, activePlan, whatIf, scrubbing, errors.length, hasProduct, saleMissing]);
 
   const manifest: Manifest = useMemo(
     () => buildManifest(activeForm, activePlan),
@@ -215,6 +221,8 @@ export function useBuilder() {
     fxLabel,
     routeLabel,
     productName,
+    hasProduct,
+    saleMissing,
     categoryLabel,
     showJourney,
     journeyKey,

@@ -1,13 +1,19 @@
-import type { SimOutputs } from "../engine/index.js";
+import { verdictTone as toneFor, type SimOutputs } from "../engine/index.js";
 import type { Plan } from "../ui/plan.js";
 import type { Manifest } from "../ui/manifest.js";
 import { SHIPPING } from "../data/index.js";
-import type { ReportJson, Verdict } from "./guard.js";
+import type { ReportJson } from "./guard.js";
 
-function verdictTone(winShare: number): Verdict {
-  if (winShare >= 0.7) return "ok";
-  if (winShare >= 0.4) return "risky";
-  return "no";
+/** "2027-01-29" → "29 de enero de 2027" / "January 29, 2027". */
+export function longDate(iso: string, lang: "es" | "en"): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));
+  return new Intl.DateTimeFormat(lang === "es" ? "es-BO" : "en-US", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(dt);
 }
 
 /** The JSON the model and the template report may talk about — built from engine outputs only. */
@@ -31,7 +37,7 @@ export function buildReportJson(args: {
   const winsOfTen = Math.round(winShare * 10);
   return {
     lang,
-    verdict: verdictTone(winsOfTen / 10),
+    verdict: toneFor(winsOfTen, out.realMargin.p50),
     winsOfTen,
     lossesOfTen: Math.round(out.probLoss * 10),
     probLoss: out.probLoss,
@@ -53,6 +59,8 @@ export function buildReportJson(args: {
     benefitExpires: plan.benefit && !plan.benefitActive ? true : undefined,
     arrivalIso: plan.benefit ? plan.arrivalIso : undefined,
     benefitValidUntil: plan.benefit ? plan.benefit.validUntil : undefined,
+    arrivalDate: plan.benefit ? longDate(plan.arrivalIso, lang) : undefined,
+    benefitValidUntilDate: plan.benefit ? longDate(plan.benefit.validUntil, lang) : undefined,
     shippingMode: lang === "es" ? SHIPPING.modes[plan.mode].es : SHIPPING.modes[plan.mode].en,
     courierOk: plan.mode === "courier" ? plan.courierOk : undefined,
     courierCapUsd: plan.mode === "courier" ? 4000 : undefined,
