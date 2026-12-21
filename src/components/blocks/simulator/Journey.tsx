@@ -33,7 +33,7 @@ export function Journey({
   const amount = (keys: ManifestKey[]) =>
     manifest.lines.filter((l) => keys.includes(l.key)).reduce((s, l) => s + l.amountUsd, 0);
 
-  // The last point is always El Alto airport ("EL ALTO" + small "aeropuerto").
+  // Sea cargo ends in La Paz; air/courier lands at El Alto airport ("EL ALTO" + small "aeropuerto").
   const places = isAir
     ? [
         { at: 0, name: t.origin },
@@ -42,7 +42,7 @@ export function Journey({
     : [
         { at: 0, name: t.origin },
         { at: 0.5, name: portLabel },
-        { at: 1, name: t.elAlto, sub: t.airportSub },
+        { at: 1, name: t.destination },
       ];
 
   const stops = isAir

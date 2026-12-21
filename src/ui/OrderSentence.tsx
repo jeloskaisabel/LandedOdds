@@ -47,9 +47,11 @@ export function OrderSentence({
   const cat = categoryById(form.categoryId) ?? CATEGORIES[0];
   const maxUnits = affordableUnits(form, plan);
   const shortName = form.productShort.trim();
+  // Short product name from the classifier/example/card; "unidades" when there
+  // is none (local rules), never a piece of the pasted text.
   const noun = shortName
     ? shortName.charAt(0).toLowerCase() + shortName.slice(1)
-    : ((strings.categoryNouns as Record<string, string>)[form.categoryId] ?? "");
+    : s.unitsNoun;
   const saleMissing = form.saleMode <= 0;
   const routeText = shortRouteLabel(form.routeId, lang);
   const categoryName =

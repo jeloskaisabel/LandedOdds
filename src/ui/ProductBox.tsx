@@ -132,7 +132,7 @@ export function ProductBox({
           <p className="text-xs leading-snug text-muted-foreground">{q1.hint}</p>
         </div>
 
-        <AiClassifyButtons form={form} onFormChange={onFormChange} strings={strings} />
+        <AiClassifyButtons form={form} onFormChange={onFormChange} strings={strings} lang={lang} />
 
         <ProductSearch
           query={form.productText}
