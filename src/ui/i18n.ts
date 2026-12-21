@@ -13,6 +13,7 @@ const es = {
   fx: {
     chipLive: "Dólar BCB {rate} · hoy",
     chipFallback: "Dólar BCB {rate} · {date}",
+    chipCompact: "Bs {rate} · BCB",
     loading: "Dólar…",
     liveNote: "Tipo de cambio oficial del Banco Central de Bolivia (BCB).",
     staleNote: "Tipo de cambio guardado: puede no ser el de hoy.",
@@ -351,6 +352,8 @@ const es = {
       origin: "Shanghái",
       destination: "La Paz",
       airport: "El Alto (aeropuerto)",
+      elAlto: "El Alto",
+      airportSub: "aeropuerto",
       air: "Aéreo",
       china: "Precio en China",
       sea: "Flete",
@@ -442,6 +445,7 @@ const en: Strings = {
   fx: {
     chipLive: "BCB dollar {rate} · today",
     chipFallback: "BCB dollar {rate} · {date}",
+    chipCompact: "Bs {rate} · BCB",
     loading: "Dollar…",
     liveNote: "Official exchange rate from the Central Bank of Bolivia (BCB).",
     staleNote: "Saved exchange rate: may not be today's.",
@@ -779,6 +783,8 @@ const en: Strings = {
       origin: "Shanghai",
       destination: "La Paz",
       airport: "El Alto (airport)",
+      elAlto: "El Alto",
+      airportSub: "airport",
       air: "Air",
       china: "Price in China",
       sea: "Freight",

@@ -22,14 +22,20 @@ export function DetailTabs({
 
   return (
     <Tabs defaultValue="distribution" className="flex flex-col gap-4">
-      <div
-        role="presentation"
-        className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0"
-      >
-        <TabsList aria-label={r.tabsLabel} className="w-max">
-          <TabsTrigger value="distribution">{r.tabs.distribution}</TabsTrigger>
-          <TabsTrigger value="drivers">{r.tabs.drivers}</TabsTrigger>
-          <TabsTrigger value="advanced">{r.tabs.advanced}</TabsTrigger>
+      <div role="presentation" className="max-w-full">
+        <TabsList
+          aria-label={r.tabsLabel}
+          className="grid h-auto w-full grid-cols-2 items-stretch gap-1 p-1 sm:inline-flex sm:h-8 sm:w-max sm:grid-cols-none sm:gap-0.5 sm:p-0.5"
+        >
+          <TabsTrigger value="distribution" className="h-8 min-w-0 px-2 text-center text-xs sm:px-3 sm:text-sm">
+            {r.tabs.distribution}
+          </TabsTrigger>
+          <TabsTrigger value="drivers" className="h-8 min-w-0 px-2 text-center text-xs sm:px-3 sm:text-sm">
+            {r.tabs.drivers}
+          </TabsTrigger>
+          <TabsTrigger value="advanced" className="col-span-2 h-8 min-w-0 px-2 text-center text-xs sm:col-span-1 sm:px-3 sm:text-sm">
+            {r.tabs.advanced}
+          </TabsTrigger>
         </TabsList>
       </div>
 

@@ -33,15 +33,16 @@ export function Journey({
   const amount = (keys: ManifestKey[]) =>
     manifest.lines.filter((l) => keys.includes(l.key)).reduce((s, l) => s + l.amountUsd, 0);
 
+  // The last point is always El Alto airport ("EL ALTO" + small "aeropuerto").
   const places = isAir
     ? [
         { at: 0, name: t.origin },
-        { at: 1, name: t.airport },
+        { at: 1, name: t.elAlto, sub: t.airportSub },
       ]
     : [
         { at: 0, name: t.origin },
         { at: 0.5, name: portLabel },
-        { at: 1, name: t.destination },
+        { at: 1, name: t.elAlto, sub: t.airportSub },
       ];
 
   const stops = isAir
@@ -60,31 +61,48 @@ export function Journey({
   const delays = isAir ? [0, 0.55, 1.1] : [0, 0.55, 0.75, DURATION_S];
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-border bg-card px-4 pb-4 pt-5" aria-hidden>
-      <div className="relative mx-4 h-28">
-        <div className="absolute inset-x-0 top-9 h-px bg-border" />
+    <div className="rounded-[var(--radius-lg)] border border-border bg-card px-4 pb-3 pt-3" aria-hidden>
+      <div className="relative mx-1 h-[7.5rem]">
+        <div className="absolute inset-x-0 top-6 h-px bg-border" />
         <motion.div
-          className="absolute left-0 top-9 h-px origin-left bg-primary"
+          className="absolute left-0 top-6 h-px origin-left bg-primary"
           initial={{ width: reduce ? "100%" : "0%" }}
           animate={{ width: "100%" }}
           transition={{ duration: reduce ? 0 : DURATION_S, ease: [0.4, 0, 0.2, 1] }}
         />
 
-        {places.map((p) => (
-          <div
-            key={p.at}
-            className="absolute top-[2.0625rem] flex -translate-x-1/2 flex-col items-center"
-            style={{ left: `${p.at * 100}%` }}
-          >
-            <span className="size-2.5 rounded-full border-2 border-foreground bg-card" />
-            <span className="mt-1.5 whitespace-nowrap font-mono text-[0.625rem] uppercase tracking-wide text-muted-foreground">
-              {p.name}
-            </span>
-          </div>
-        ))}
+        {places.map((p) => {
+          const isFirst = p.at === 0;
+          const isLast = p.at === 1;
+          // First label anchored left, last anchored right, never centered off the line.
+          const style = isFirst
+            ? { left: 0 }
+            : isLast
+              ? { right: 0 }
+              : { left: "50%", transform: "translateX(-50%)" };
+          return (
+            <div
+              key={p.at}
+              className={`absolute top-[1.1875rem] flex flex-col ${
+                isFirst ? "items-start text-left" : isLast ? "items-end text-right" : "items-center text-center"
+              }`}
+              style={style}
+            >
+              <span className="size-2.5 rounded-full border-2 border-foreground bg-card" />
+              <span className="mt-1 whitespace-nowrap font-mono text-[0.625rem] uppercase tracking-wide text-muted-foreground">
+                {p.name}
+              </span>
+              {"sub" in p && p.sub ? (
+                <span className="font-mono text-[0.5625rem] lowercase leading-tight tracking-wide text-muted-foreground">
+                  {p.sub}
+                </span>
+              ) : null}
+            </div>
+          );
+        })}
 
         <motion.div
-          className="absolute top-3 -translate-x-1/2"
+          className="absolute top-0 -translate-x-1/2"
           initial={{ left: reduce ? "100%" : "0%" }}
           animate={{ left: isAir ? ["0%", "50%", "100%"] : ["0%", "50%", "50%", "100%"] }}
           transition={
@@ -106,7 +124,7 @@ export function Journey({
         </motion.div>
 
         <div
-          className={`absolute inset-x-0 top-[4.25rem] grid gap-2 ${isAir ? "grid-cols-3" : "grid-cols-4"}`}
+          className={`absolute inset-x-0 top-[4.25rem] grid gap-1.5 sm:gap-2 ${isAir ? "grid-cols-3" : "grid-cols-4"}`}
         >
           {stops.map((s, i) => (
             <motion.div
@@ -122,10 +140,10 @@ export function Journey({
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: reduce ? 0 : delays[i], duration: 0.2 }}
             >
-              <span className="rotate-[-2deg] rounded-[var(--radius-sm)] border border-foreground/70 px-1.5 py-0.5 font-mono text-[0.625rem] font-bold uppercase tracking-wide text-foreground">
+              <span className="max-w-full rotate-[-2deg] rounded-[var(--radius-sm)] border border-foreground/70 px-1 py-0.5 text-center font-mono text-[0.625rem] font-bold uppercase leading-tight tracking-wide text-foreground sm:px-1.5">
                 {s.label}
               </span>
-              <span className="mt-1 font-mono text-xs tabular-nums text-foreground">
+              <span className="mt-1 whitespace-nowrap font-mono text-[0.6875rem] tabular-nums text-foreground sm:text-xs">
                 +{usd(s.value, lang)}
               </span>
             </motion.div>

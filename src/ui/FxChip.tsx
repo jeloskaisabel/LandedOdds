@@ -35,23 +35,27 @@ export function FxChip({
   }, [pulse]);
 
   const rate = fx ?? FX_FALLBACK;
+  const rateText = fxRate(rate.rate, lang);
   const label = fx
     ? fill(rate.stale ? strings.fx.chipFallback : strings.fx.chipLive, {
-        rate: fxRate(rate.rate, lang),
+        rate: rateText,
         date: shortDate(rate.rate_date, lang),
       })
     : strings.fx.loading;
+  // Mobile 375 px: one short line ("Bs 11,74 · BCB"); the full text is in the tooltip.
+  const compact = fx ? fill(strings.fx.chipCompact, { rate: rateText }) : strings.fx.loading;
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[0.6875rem] tabular-nums text-foreground transition-colors duration-200 sm:text-xs ${
+      className={`inline-flex items-center whitespace-nowrap rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[0.6875rem] tabular-nums text-foreground transition-colors duration-200 sm:text-xs ${
         pulse ? "fx-chip-pulse" : ""
       } ${fx ? "" : "opacity-70"}`}
-      title={rate.stale ? strings.fx.staleNote : strings.fx.liveNote}
+      title={`${label} · ${rate.stale ? strings.fx.staleNote : strings.fx.liveNote}`}
       aria-live="polite"
       data-fx-stale={rate.stale ? "true" : "false"}
     >
-      {label}
+      <span className="sm:hidden">{compact}</span>
+      <span className="hidden sm:inline">{label}</span>
     </span>
   );
 }

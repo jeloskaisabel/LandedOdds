@@ -357,6 +357,11 @@
   html {
     @apply font-sans;
     }
+  /* Safety net: nothing may scroll the page sideways on mobile. */
+  html,
+  body {
+    overflow-x: clip;
+    }
 }
 
 @layer utilities;

@@ -117,12 +117,18 @@ export function AiReportCard({
         <p className="text-xs text-muted-foreground">
           {state?.source === "template" ? t.templateNote : t.note}
         </p>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="w-fit" onClick={copy} disabled={!state}>
-            <Copy className="size-3.5" aria-hidden />
+        <div className="flex min-w-0 flex-wrap gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-auto min-h-8 max-w-full whitespace-normal py-1 text-left"
+            onClick={copy}
+            disabled={!state}
+          >
+            <Copy className="size-3.5 shrink-0" aria-hidden />
             {copied ? t.copied : t.copy}
           </Button>
-          <Button variant="ghost" size="sm" className="w-fit" onClick={() => void run()}>
+          <Button variant="ghost" size="sm" className="w-fit shrink-0" onClick={() => void run()}>
             {t.retry}
           </Button>
         </div>

@@ -66,7 +66,7 @@ function Stamp({ label, tone }: { label: string; tone: Tone }) {
   return (
     <div
       key={tone}
-      className={`stamp-in pointer-events-none absolute -top-3 right-4 z-10 rotate-[-2deg] select-none rounded-[var(--radius-sm)] border-[3px] px-3 py-1 font-mono text-sm font-bold uppercase tracking-wide ${toneBorder[tone]}`}
+      className={`stamp-in pointer-events-none absolute right-4 top-4 z-10 rotate-[-2deg] select-none rounded-[var(--radius-sm)] border-[3px] px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wide sm:px-3 sm:py-1 sm:text-sm ${toneBorder[tone]}`}
       style={{ boxShadow: "var(--stamp-shadow)" }}
     >
       {label}
@@ -102,7 +102,7 @@ export function VerdictCard({
   const payback = paybackSummary(out, lang, strings);
 
   return (
-    <Card className="relative overflow-visible border-border bg-card pt-6">
+    <Card className="relative overflow-hidden border-border bg-card pt-6">
       <Stamp key={tone} label={t.stamps[tone]} tone={tone} />
 
       <CardContent className="grid gap-6">
