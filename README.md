@@ -1,5 +1,7 @@
 # LandedOdds
 
+For first-time importers in Bolivia: paste an Alibaba listing, get odds of profit after 2026 customs law, a floating dollar and freight risk, explained by open models.
+
 **Know if your import will pay off before you wire the money.**
 
 LandedOdds is a profit-and-risk simulator for first-time importers and import advisors in Bolivia. Customs calculators tell you what a product costs to bring in. LandedOdds tells you whether you will make money: your real margin range, your chance of losing money, and how many months until you get your investment back, under a floating boliviano and volatile freight.
@@ -73,6 +75,8 @@ In the app, the same Fireworks API powers two server-side calls:
 - **Classify listing text** with DeepSeek V4.1 Flash 1017 Ultra-fast (live public measurement: 580 ms in production; 952–1081 ms in local benchmarks).
 - **Explain the engine JSON** with the same Ultra-fast router and a number-fidelity guard; a live production call returned in 456 ms with 0 retries.
 - Screenshot classification uses `kimi-k3`; Alibaba search uses SearchAPI.io; the dollar rate uses AllRatesToday/BCB. Keys stay server-side.
+
+Transparency: planning, research and the demo-video edit happened in a separate assistant session on Claude Opus 5.5 (visible in Nexus Analytics on Dec 20); all app code was written by open models through Nexus Auto.
 
 ## Status
 
