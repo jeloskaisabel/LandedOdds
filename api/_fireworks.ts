@@ -19,6 +19,8 @@ export async function callFireworks(args: {
   responseFormat?: unknown;
   maxTokens?: number;
   timeoutMs?: number;
+  /** DeepSeek reasoning models: "none" skips hidden reasoning so short JSON answers don't run out of tokens. */
+  reasoningEffort?: "none" | "low" | "medium" | "high";
 }): Promise<{ content: string; model: string; ms: number }> {
   const key = serverEnv("FIREWORKS_API_KEY");
   if (!key) throw new Error("no-key");
@@ -34,6 +36,7 @@ export async function callFireworks(args: {
         messages: args.messages,
         max_tokens: args.maxTokens ?? 400,
         temperature: 0.2,
+        ...(args.reasoningEffort ? { reasoning_effort: args.reasoningEffort } : {}),
         ...(args.responseFormat ? { response_format: args.responseFormat } : {}),
       }),
       signal: controller.signal,

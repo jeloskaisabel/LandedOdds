@@ -105,8 +105,9 @@ export async function POST(req: Request): Promise<Response> {
           { role: "user", content: text.slice(0, 6000) },
         ],
         responseFormat,
-        maxTokens: 400,
+        maxTokens: 500,
         timeoutMs: 15000,
+        reasoningEffort: "none",
       });
       const parsed = sanitizeClassify(JSON.parse(res.content), { model: res.model, ms: Date.now() - t0 });
       if (parsed) return Response.json(parsed);
