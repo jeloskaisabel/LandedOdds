@@ -92,11 +92,7 @@ export function ScrubChip({
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (editing) return;
-    if (missing) {
-      startEditing();
-      return;
-    }
+    if (editing || missing) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { startX: e.clientX, startValue: value, moved: false, lastValue: value };
   };
@@ -186,6 +182,7 @@ export function ScrubChip({
       onPointerMove={onPointerMove}
       onPointerUp={(e) => endPointer(e, false)}
       onPointerCancel={(e) => endPointer(e, true)}
+      onClick={missing ? startEditing : undefined}
       onKeyDown={onKeyDown}
       className={cn(
         "inline-flex touch-none select-none items-center rounded-sm px-0.5 font-mono font-semibold tabular-nums text-foreground",
