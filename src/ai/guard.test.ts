@@ -242,6 +242,10 @@ describe("classify", () => {
     expect(r.salePriceBs).toBe(100);
     expect(r.units).toBe(500);
     expect(r.capitalUsd).toBe(2500);
+    // The capital "$us 2.500" is not the unit price; "a 4 dolares" is.
+    expect(r.fobUsd).toEqual({ min: 4, max: 4 });
+    expect(r.productName).toBe("Mochilas escolares");
+    expect(r.category).toBe("apparel");
     // A plain Alibaba listing has none of the user's own numbers.
     const listing = parseListingOffline(readFileSync("docs/demo/earbuds.txt", "utf8"));
     expect(listing.salePriceBs).toBeNull();

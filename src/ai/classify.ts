@@ -92,7 +92,7 @@ Never invent prices that are not in the listing or in the user's text.`;
 const KEYWORDS: Array<[string, RegExp]> = [
   ["electronics_small", /aud[ií]fonos?|earbuds?|auricular|bluetooth|reloj|watch|cargador|charger|parlante|speaker|c[aá]mara|camera|tablet|laptop|celular|phone|funda|case|power bank/i],
   ["toys", /juguete|toy|peluche|muñeca|doll|rompecabezas|puzzle|did[aá]ctico/i],
-  ["apparel", /polera|ropa|textil|textile|shirt|polo|pantal|jean|vestido|dress|calzado|zapat|shoe|gorra|medias|socks|tela/i],
+  ["apparel", /polera|ropa|textil|textile|shirt|polo|pantal|jean|vestido|dress|calzado|zapat|shoe|gorra|medias|socks|tela|mochila|backpack|bolso|maleta|casaca|chaqueta|jacket/i],
   ["tools_hardware", /destornillador|screwdriver|herramienta|tool|taladro|drill|llave|wrench|martillo|hammer|ferreter|hardware/i],
   ["machinery", /maquinaria|m[aá]quina|machine|tractor|torno|prensa|compresor|generador|motor\b/i],
   ["raw_materials", /materia prima|insumo|resina|granulo|acero|steel|aluminio|aluminio|pl[aá]stico|plastic|tela por rollo/i],
@@ -102,7 +102,9 @@ const KEYWORDS: Array<[string, RegExp]> = [
 export function parsePriceTier(text: string): { min: number; max: number } | null {
   const m = text.match(/(?:USD?|US\s*\$|\$)\s*(\d+(?:[.,]\d+)?)\s*(?:-|–|—|to)\s*(?:USD?\s*|\$\s*)?(\d+(?:[.,]\d+)?)/i);
   if (!m) {
-    const single = text.match(/(?:USD?|US\s*\$|\$)\s*(\d+(?:[.,]\d+)?)/i);
+    const single =
+      text.match(/(?:USD?|US\s*\$|\$)\s*(\d+(?:[.,]\d+)?)/i) ??
+      text.match(/(\d+(?:[.,]\d+)?)\s*(?:d[oó]lares|usd|dollars)\b/i);
     if (!single) return null;
     const v = Number(single[1].replace(",", "."));
     return Number.isFinite(v) ? { min: v, max: v } : null;
@@ -193,8 +195,21 @@ export function parseListingOffline(text: string): ClassifyResult {
     lines.find((l) => l.length > 12 && l.length < 140 && !skip.test(l) && !/^(USD|\$|MOQ|[?¿])/i.test(l)) ??
     lines[0] ??
     "";
-  const productName = nameLine.slice(0, 60);
-  const tier = parsePriceTier(text);
+  // The user's own sentence ("quiero traer 500 mochilas ... a 4 dolares ... con $us 2.500"):
+  // take the product noun after the quantity, and drop the capital before reading the unit price.
+  const own = text.match(
+    /(?:traer|comprar|importar|quiero|necesito|pedir)\s+\d[\d.,]*\s+([^,.;]+?)(?:\s+de\s+china|\s+a\s+|\s+por\s+|\s+para\s+|$)/i,
+  );
+  const ownName = own?.[1]?.trim();
+  const productName = (ownName
+    ? ownName.charAt(0).toUpperCase() + ownName.slice(1)
+    : nameLine
+  ).slice(0, 60);
+  const withoutCapital = text.replace(
+    /(?:con|tengo|capital(?:\s+de)?|invierto|invertir(?:\s+en)?|presupuesto(?:\s+de)?)\s*:?\s*(?:us\$|\$us|usd|\$)?\s*\d[\d.,]*\s*(?:us\$|\$us|usd|d[oó]lares|dollars)?/gi,
+    " ",
+  );
+  const tier = parsePriceTier(withoutCapital);
   const moq = parseMoqFromText(text) || 1;
   const category = guessCategory(text) || "electronics_small";
   const cat = categoryById(category);
